@@ -122,6 +122,18 @@ jobs:
         with:
           sarif_file: cli/target/spotbugsSarif.json
           category: spotbugs-cli
+      - name: Upload PMD findings of core to code scanning
+        if: always() && matrix.os == 'ubuntu-latest' && hashFiles('core/target/pmd.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: core/target/pmd.sarif.json
+          category: pmd-core
+      - name: Upload PMD findings of cli to code scanning
+        if: always() && matrix.os == 'ubuntu-latest' && hashFiles('cli/target/pmd.sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: cli/target/pmd.sarif.json
+          category: pmd-cli
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

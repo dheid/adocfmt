@@ -25,8 +25,9 @@ public class BlankLinesCollapser implements Runnable {
     int consecutiveBlank = 0;
     // Blank lines are significant in literal table cells, so tables keep all of theirs
     String openTable = null;
-    for (int readIdx = 0; readIdx < lines.size(); readIdx++) {
-      String line = lines.get(readIdx);
+    // Compacting with set() while iterating is safe: it is no structural modification, and it
+    // only writes to positions already read.
+    for (String line : lines) {
       if (openTable == null && TABLE_DELIMITER.matcher(line).matches()) {
         openTable = line.stripTrailing();
       } else if (openTable != null && openTable.equals(line.stripTrailing())) {

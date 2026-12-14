@@ -44,6 +44,9 @@ does not mean that someone works on it.
 - [SpotBugs](https://spotbugs.github.io/) with [Find Security Bugs](https://find-sec-bugs.github.io/) checks the
   bytecode in `verify`; findings fail the build and show up in code scanning. A false positive goes into
   [`config/spotbugs/exclude.xml`](config/spotbugs/exclude.xml) with its reason.
+- [PMD](https://pmd.github.io/) and its copy/paste detector CPD check the sources of both modules, tests included, in
+  `verify`; findings fail the build and show up in code scanning. The rules, the project's own among them, and the
+  reason for every exclusion are in [`config/pmd/ruleset.xml`](config/pmd/ruleset.xml).
 - [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
 - [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
   GitHub Action and the release packages.

@@ -55,11 +55,10 @@ public enum LineEnding {
       if (ch == '\r') {
         if (i + 1 < charSequence.length() && charSequence.charAt(i + 1) == '\n') {
           crlf++;
-          i++;
         } else {
           cr++;
         }
-      } else if (ch == '\n') {
+      } else if (ch == '\n' && (i == 0 || charSequence.charAt(i - 1) != '\r')) {
         lf++;
       }
     }

@@ -32,6 +32,8 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
 import org.drjekyll.adocfmt.TableBlankLines;
@@ -62,6 +64,7 @@ import picocli.CommandLine.Spec;
     version = "0.3.2", // x-release-please-version
     description = "An opinionated AsciiDoc formatter.",
     exitCodeOnExecutionException = 2)
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Option(
@@ -178,10 +181,6 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     this(new AtomicFileWriter());
   }
 
-  AsciidocFormatterCli(AtomicFileWriter fileWriter) {
-    this.fileWriter = fileWriter;
-  }
-
   /**
    * Main entry point for the CLI.
    *
@@ -203,12 +202,13 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    * @param args command-line arguments forwarded to picocli
    * @return the exit status
    */
-  @SuppressWarnings("java:S1181") // catching Error is intended: it must not exit with status 1
+  // Catching Error is intended: it must not exit with status 1.
+  @SuppressWarnings({"java:S1181", "PMD.AvoidCatchingGenericException"})
   static int run(AsciidocFormatterCli cli, String... args) {
     try {
       return new CommandLine(cli).execute(args);
     } catch (Error e) {
-      e.printStackTrace();
+      e.printStackTrace(System.err);
       return 2;
     }
   }
@@ -342,7 +342,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     try {
       return Files.isWritable(AtomicFileWriter.targetDirectory(file));
     } catch (IOException e) {
-      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e));
+      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
     }
   }
 
@@ -355,14 +355,14 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       charset = toCharset(new CharsetDetector().setText(original).detect());
     } catch (IOException e) {
       throw new FileProcessingException(
-          ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e));
+          ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e), e);
     }
     String originalText = new String(original, charset);
     String formattedText;
     try {
       formattedText = new AsciidocFormatter(config).format(originalText);
     } catch (UnsupportedLineEndingException e) {
-      throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS);
+      throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS, e);
     }
     byte[] formatted = formattedText.getBytes(charset);
 
@@ -374,7 +374,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
           fileWriter.write(file, formatted);
         } catch (IOException e) {
           // Names the operand, not the temporary file the exception may refer to.
-          throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e));
+          throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
         }
         System.out.println("Formatted " + file);
       } else if (check) {
@@ -406,7 +406,9 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     try {
       return Charset.forName(match.getName());
     } catch (IllegalArgumentException e) {
-      throw new UnsupportedEncodingException(match.getName());
+      UnsupportedEncodingException unsupported = new UnsupportedEncodingException(match.getName());
+      unsupported.initCause(e);
+      throw unsupported;
     }
   }
 
@@ -422,7 +424,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
               .sorted()
               .forEach(result::add);
         } catch (UncheckedIOException e) {
-          throw walkFailure(Objects.requireNonNull(e.getCause(), "cause"), path);
+          throw walkFailure(e, path);
         } catch (IOException e) {
           throw walkFailure(e, path);
         }
@@ -433,9 +435,14 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     return result;
   }
 
+  /** A failure while the walk is consumed arrives wrapped; reports the I/O error inside. */
+  private static FileProcessingException walkFailure(UncheckedIOException e, Path directory) {
+    return walkFailure(Objects.requireNonNull(e.getCause(), "cause"), directory);
+  }
+
   private static FileProcessingException walkFailure(IOException e, Path directory) {
     return new FileProcessingException(
-        ErrorMessages.fileOf(e, directory), ErrorMessages.walkFailure(e));
+        ErrorMessages.fileOf(e, directory), ErrorMessages.walkFailure(e), e);
   }
 
   private static boolean hasAdocExtension(String filename) {

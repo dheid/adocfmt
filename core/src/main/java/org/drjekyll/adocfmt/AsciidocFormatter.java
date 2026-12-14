@@ -60,6 +60,7 @@ public class AsciidocFormatter {
    * @param config the transformations to apply
    */
   // Written by hand: Lombok cannot give a generated constructor the Javadoc the public API needs.
+  @SuppressWarnings("PMD.UseLombokConstructor")
   public AsciidocFormatter(AsciidocFormatterConfig config) {
     this.config = config;
   }

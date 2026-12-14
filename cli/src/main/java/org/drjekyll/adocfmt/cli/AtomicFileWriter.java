@@ -23,6 +23,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFileAttributeView;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Replaces the content of a file atomically (CLI-ROB-2 to CLI-ROB-4 of {@code
@@ -34,27 +36,18 @@ import java.nio.file.attribute.PosixFileAttributeView;
  * the target gets a new inode, other hard links to it keep the old content, and owner, group, ACLs
  * and extended attributes beyond the POSIX permissions are not copied.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class AtomicFileWriter {
 
-  /** Moves a temporary file over its target. */
-  @FunctionalInterface
-  interface Mover {
-    void move(Path temp, Path target) throws IOException;
-  }
-
   /** The production move: an atomic rename that replaces the target. */
-  static final Mover ATOMIC_MOVE =
+  static final FileMover ATOMIC_MOVE =
       (temp, target) -> Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE);
 
-  private final Mover mover;
+  /** The last step of a write; tests pass another one to inject failures. */
+  private final FileMover mover;
 
   AtomicFileWriter() {
     this(ATOMIC_MOVE);
-  }
-
-  /** Creates a writer with another final step; tests use it to inject failures. */
-  AtomicFileWriter(Mover mover) {
-    this.mover = mover;
   }
 
   /**

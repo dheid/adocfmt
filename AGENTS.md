@@ -291,7 +291,24 @@ short options, and no package files below `/usr/local` or `/opt`.
 apply to production and test code, and its section 9 lists the tools that enforce them. Error Prone runs inside
 `javac` on JDK 21+ with opt-in checks as errors (listed with their reasons in the parent `pom.xml`); to fix many
 findings at once, add `-XepPatchChecks:<Check> -XepPatchLocation:IN_PLACE` to its argument for one build, then
-review the diff. Broken most easily:
+review the diff.
+
+PMD and CPD run in `verify` with [`config/pmd/ruleset.xml`](config/pmd/ruleset.xml), so run them before the tests:
+`./mvnw -B test-compile pmd:check pmd:cpd-check spotbugs:check`, then `verify` (in Claude Code, the hook
+`.claude/hooks/require-static-analysis-before-verify.sh` insists on it, because a finding after the tests costs a
+second run). The project rules at the end of the ruleset, and why they exist:
+
+- `OneTypePerFile`: a type is found by its file name, and a class that needs a helper type has a second responsibility;
+  only the Lombok builder of a public class is nested.
+- `NoInterfaceSuffix`, `NoAbstractPrefix`: names say what a thing is, not how it is declared.
+- `PrivateInstanceFields`: state is reached through behaviour.
+- `AccessorNaming`, `UseLombokAccessor`, `UseLombokConstructor`, `UseLombokEquality`: accessors, constructors and
+  equality are read at a glance and generated instead of maintained by hand.
+- `UseAssertJ`: one assertion style, with readable failure messages.
+- `UseExplicitTypes`: no `var`, lambda parameters included, so a diff is readable without an IDE.
+- `NonPrivateMethodCanBeStatic`: a method that ignores its instance says so (Error Prone covers private methods).
+
+Broken most easily:
 
 - Full English names without noise words (`Manager`, `Helper`, `Util`, `Data`, `Info`); no magic numbers or strings.
 - No `var`; `record`, `enum`, `switch` expressions and `sealed` types where they fit; `Optional` only as a return type,

@@ -10,7 +10,6 @@ import org.drjekyll.adocfmt.TableBlankLines;
 import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
-import org.jspecify.annotations.Nullable;
 
 /** Formats AsciiDoc tables. */
 @RequiredArgsConstructor
@@ -26,19 +25,21 @@ public class TableNormalizer implements Runnable {
   @Override
   public void run() {
     BlockTracker bt = new BlockTracker();
-    for (int i = 0; i < lines.size(); i++) {
+    int i = 0;
+    while (i < lines.size()) {
       String line = lines.get(i);
+      // The last line handled here: a table is formatted as a whole.
+      int last = i;
       if (bt.isOpen()) {
         bt.tryClose(line);
-        continue;
-      }
-      if (BlockDelimiter.isBlockDelimiter(line)) {
+      } else if (BlockDelimiter.isBlockDelimiter(line)) {
         if (BlockDelimiter.isTableDelimiter(line)) {
-          i = processTable(i);
+          last = processTable(i);
         } else {
           bt.open(line);
         }
       }
+      i = last + 1;
     }
   }
 
@@ -87,7 +88,7 @@ public class TableNormalizer implements Runnable {
     }
 
     List<String> formattedTable = formatTable(tableLines, explicitHeader, hasCols, numColsHint);
-    if (formattedTable != null) {
+    if (!formattedTable.isEmpty()) {
       int originalSize = end - start + 1;
       for (int i = 0; i < Math.min(originalSize, formattedTable.size()); i++) {
         lines.set(start + i, formattedTable.get(i));
@@ -147,44 +148,44 @@ public class TableNormalizer implements Runnable {
     return colsSpec.split(",").length;
   }
 
-  private @Nullable List<String> formatTable(
+  private List<String> formatTable(
       List<String> tableLines, boolean explicitHeader, boolean hasCols, int numColsHint) {
-    Table table = parseTable(tableLines, numColsHint);
-    if (table.elements.isEmpty()) {
-      return null;
+    ParsedTable table = parseTable(tableLines, numColsHint);
+    if (table.getElements().isEmpty()) {
+      return List.of();
     }
 
-    List<Row> rows = table.getRows();
-    int numCols = rows.stream().mapToInt(r -> r.cells.size()).max().orElse(0);
+    List<TableRow> rows = table.rows();
+    int numCols = rows.stream().mapToInt(r -> r.getCells().size()).max().orElse(0);
     if (numCols == 0) {
-      return null;
+      return List.of();
     }
 
     int[] colWidths = new int[numCols];
     int[] specWidths = new int[numCols];
-    for (Row row : rows) {
-      for (int i = 0; i < row.cells.size(); i++) {
-        Cell cell = row.cells.get(i);
+    for (TableRow row : rows) {
+      for (int i = 0; i < row.getCells().size(); i++) {
+        TableCell cell = row.getCells().get(i);
         colWidths[i] =
-            Math.max(colWidths[i], cell.content.codePointCount(0, cell.content.length()));
-        specWidths[i] = Math.max(specWidths[i], cell.specifier.length());
+            Math.max(colWidths[i], cell.content().codePointCount(0, cell.content().length()));
+        specWidths[i] = Math.max(specWidths[i], cell.specifier().length());
       }
     }
 
     TableLayout layout = config.getTableLayout();
     if (layout == TableLayout.AUTO) {
       int maxRowWidth = 0;
-      for (Row row : rows) {
+      for (TableRow row : rows) {
         int rowWidth = 0;
-        for (int i = 0; i < row.cells.size(); i++) {
+        for (int i = 0; i < row.getCells().size(); i++) {
           rowWidth += specWidths[i] + 2 + colWidths[i]; // [spec]| space content
-          if (i < row.cells.size() - 1) {
+          if (i < row.getCells().size() - 1) {
             rowWidth += 1; // gap
           }
         }
         maxRowWidth = Math.max(maxRowWidth, rowWidth);
       }
-      boolean anyRowSpansMultipleLines = rows.stream().anyMatch(r -> r.spansMultipleLines);
+      boolean anyRowSpansMultipleLines = rows.stream().anyMatch(TableRow::isMultiline);
       if ((maxRowWidth > config.getTableMaxLineWidth() || anyRowSpansMultipleLines) && hasCols) {
         layout = TableLayout.EXPANDED;
       } else {
@@ -202,17 +203,17 @@ public class TableNormalizer implements Runnable {
     int rowIndex = 0;
     boolean headerPhaseActive = explicitHeader;
     int headerCellsAccumulated = 0;
-    for (int i = 0; i < table.elements.size(); i++) {
-      TableElement element = table.elements.get(i);
-      if (element instanceof CommentLine commentLine) {
-        result.add(commentLine.content);
+    for (int i = 0; i < table.getElements().size(); i++) {
+      TableElement element = table.getElements().get(i);
+      if (element instanceof TableCommentLine commentLine) {
+        result.add(commentLine.content());
         continue;
       }
 
-      Row row = (Row) element;
+      TableRow row = (TableRow) element;
       if (layout == TableLayout.EXPANDED) {
-        for (Cell cell : row.cells) {
-          result.add(cell.specifier + "| " + cell.content);
+        for (TableCell cell : row.getCells()) {
+          result.add(cell.specifier() + "| " + cell.content());
         }
       } else {
         result.add(formatCompactRow(row, colWidths, specWidths));
@@ -224,7 +225,7 @@ public class TableNormalizer implements Runnable {
       // suppressed since it would otherwise split the header row itself.
       boolean headerStillOpenAfterThisRow = false;
       if (headerPhaseActive) {
-        headerCellsAccumulated += row.cells.size();
+        headerCellsAccumulated += row.getCells().size();
         if (headerCellsAccumulated < numCols) {
           headerStillOpenAfterThisRow = true;
         } else {
@@ -234,8 +235,8 @@ public class TableNormalizer implements Runnable {
 
       if (rowIndex < rows.size() - 1) {
         boolean nextIsRow = false;
-        for (int k = i + 1; k < table.elements.size(); k++) {
-          if (table.elements.get(k) instanceof Row) {
+        for (int k = i + 1; k < table.getElements().size(); k++) {
+          if (table.getElements().get(k) instanceof TableRow) {
             nextIsRow = true;
             break;
           }
@@ -250,7 +251,7 @@ public class TableNormalizer implements Runnable {
           }
 
           if (!explicitHeader && rowIndex == 0) {
-            shouldAddBlankLine = table.hasImplicitHeaderAfterFirstRow;
+            shouldAddBlankLine = table.isImplicitHeader();
           }
 
           if (headerStillOpenAfterThisRow) {
@@ -266,43 +267,41 @@ public class TableNormalizer implements Runnable {
     }
 
     result.add(tableLines.get(tableLines.size() - 1));
-    return result;
+    return List.copyOf(result);
   }
 
-  private static String formatCompactRow(Row row, int[] colWidths, int[] specWidths) {
+  private static String formatCompactRow(TableRow row, int[] colWidths, int[] specWidths) {
     StringBuilder sb = new StringBuilder();
-    for (int i = 0; i < row.cells.size(); i++) {
-      Cell cell = row.cells.get(i);
+    for (int i = 0; i < row.getCells().size(); i++) {
+      TableCell cell = row.getCells().get(i);
 
       // Reserving space for specifiers to align pipes
-      int specPadding = specWidths[i] - cell.specifier.length();
-      sb.append(" ".repeat(specPadding)).append(cell.specifier);
+      int specPadding = specWidths[i] - cell.specifier().length();
+      sb.append(" ".repeat(specPadding)).append(cell.specifier()).append("| ");
 
-      sb.append("| ");
-
-      int currentWidth = cell.content.codePointCount(0, cell.content.length());
+      int currentWidth = cell.content().codePointCount(0, cell.content().length());
       int padding = colWidths[i] - currentWidth;
 
-      if (cell.specifier.contains("^")) {
+      if (cell.specifier().contains("^")) {
         int left = padding / 2;
         int right = padding - left;
-        sb.append(" ".repeat(left)).append(cell.content).append(" ".repeat(right));
-      } else if (cell.specifier.contains(">")) {
-        sb.append(" ".repeat(padding)).append(cell.content);
+        sb.append(" ".repeat(left)).append(cell.content()).append(" ".repeat(right));
+      } else if (cell.specifier().contains(">")) {
+        sb.append(" ".repeat(padding)).append(cell.content());
       } else {
-        sb.append(cell.content).append(" ".repeat(padding));
+        sb.append(cell.content()).append(" ".repeat(padding));
       }
 
-      if (i < row.cells.size() - 1) {
-        sb.append(" ");
+      if (i < row.getCells().size() - 1) {
+        sb.append(' ');
       }
     }
     return sb.toString();
   }
 
-  private static Table parseTable(List<String> tableLines, int numColsHint) {
-    Table table = new Table();
-    Row currentRow = null;
+  private static ParsedTable parseTable(List<String> tableLines, int numColsHint) {
+    ParsedTable table = new ParsedTable();
+    TableRow currentRow = null;
     int linesContributedToCurrentRow = 0;
 
     for (int i = 1; i < tableLines.size() - 1; i++) {
@@ -313,10 +312,11 @@ public class TableNormalizer implements Runnable {
         // A blank line is purely cosmetic: it only ends the current row once that row
         // already holds a full set of cells. Otherwise a row spread across multiple
         // physical lines (with cosmetic blank lines in between) would get split apart.
-        if (currentRow != null && (numColsHint <= 0 || currentRow.cells.size() >= numColsHint)) {
-          table.elements.add(currentRow);
-          if (table.getRows().size() == 1) {
-            table.hasImplicitHeaderAfterFirstRow = true;
+        if (currentRow != null
+            && (numColsHint <= 0 || currentRow.getCells().size() >= numColsHint)) {
+          table.getElements().add(currentRow);
+          if (table.rows().size() == 1) {
+            table.setImplicitHeader(true);
           }
           currentRow = null;
           linesContributedToCurrentRow = 0;
@@ -326,52 +326,60 @@ public class TableNormalizer implements Runnable {
 
       if (trimmed.startsWith("//")) {
         if (currentRow != null) {
-          table.elements.add(currentRow);
+          table.getElements().add(currentRow);
           currentRow = null;
           linesContributedToCurrentRow = 0;
         }
-        table.elements.add(new CommentLine(line));
+        table.getElements().add(new TableCommentLine(line));
         continue;
       }
 
-      List<Cell> cellsInLine = parseCells(line);
-      if (cellsInLine.isEmpty()) continue;
+      List<TableCell> cellsInLine = parseCells(line);
+      if (cellsInLine.isEmpty()) {
+        continue;
+      }
 
       boolean startsWithCellStart =
           trimmed.startsWith("|")
               || (!trimmed.isEmpty() && isSpecifierChar(trimmed.charAt(0)) && line.contains("|"));
 
       if (currentRow == null
-          || (numColsHint > 0 ? currentRow.cells.size() >= numColsHint : startsWithCellStart)) {
+          || (numColsHint > 0
+              ? currentRow.getCells().size() >= numColsHint
+              : startsWithCellStart)) {
         if (currentRow != null) {
-          table.elements.add(currentRow);
+          table.getElements().add(currentRow);
         }
-        currentRow = new Row();
+        currentRow = new TableRow();
         linesContributedToCurrentRow = 0;
       }
-      currentRow.cells.addAll(cellsInLine);
+      currentRow.getCells().addAll(cellsInLine);
       linesContributedToCurrentRow++;
       if (linesContributedToCurrentRow > 1) {
-        currentRow.spansMultipleLines = true;
+        currentRow.setMultiline(true);
       }
     }
     if (currentRow != null) {
-      table.elements.add(currentRow);
+      table.getElements().add(currentRow);
     }
     return table;
   }
 
-  private static List<Cell> parseCells(String line) {
+  private static List<TableCell> parseCells(String line) {
     String normalizedLine = line.replace('\t', ' ').stripTrailing();
-    List<Cell> cells = new ArrayList<>();
+    List<TableCell> cells = new ArrayList<>();
     int pos = 0;
     while (pos < normalizedLine.length()) {
       int pipePos = findNextUnescapedPipe(normalizedLine, pos);
-      if (pipePos == -1) break;
+      if (pipePos == -1) {
+        break;
+      }
 
       int specStart = pipePos - 1;
       while (specStart >= 0 && isSpecifierChar(normalizedLine.charAt(specStart))) {
-        if (specStart > 0 && normalizedLine.charAt(specStart - 1) == '|') break;
+        if (specStart > 0 && normalizedLine.charAt(specStart - 1) == '|') {
+          break;
+        }
         specStart--;
       }
       String specifier = normalizedLine.substring(specStart + 1, pipePos).trim();
@@ -392,17 +400,15 @@ public class TableNormalizer implements Runnable {
       }
 
       String content = normalizedLine.substring(pipePos + 1, contentEnd).trim();
-      cells.add(new Cell(specifier, content));
+      cells.add(new TableCell(specifier, content));
     }
     return cells;
   }
 
   private static boolean hasTextBeforeFirstCell(String line) {
     int pipePos = findNextUnescapedPipe(line, 0);
-    if (pipePos == -1) {
-      return true;
-    }
-    return !line.substring(0, pipePos).trim().chars().allMatch(c -> isSpecifierChar((char) c));
+    return pipePos == -1
+        || !line.substring(0, pipePos).trim().chars().allMatch(c -> isSpecifierChar((char) c));
   }
 
   private static int findNextUnescapedPipe(String line, int start) {
@@ -416,32 +422,5 @@ public class TableNormalizer implements Runnable {
 
   private static boolean isSpecifierChar(char c) {
     return "<>=^.".indexOf(c) >= 0;
-  }
-
-  private interface TableElement {}
-
-  private static class Table {
-    List<TableElement> elements = new ArrayList<>();
-    boolean hasImplicitHeaderAfterFirstRow = false;
-
-    List<Row> getRows() {
-      return elements.stream().filter(Row.class::isInstance).map(Row.class::cast).toList();
-    }
-  }
-
-  private static class Row implements TableElement {
-    final List<Cell> cells = new ArrayList<>();
-    boolean spansMultipleLines = false;
-  }
-
-  @RequiredArgsConstructor
-  private static class CommentLine implements TableElement {
-    final String content;
-  }
-
-  @RequiredArgsConstructor
-  private static class Cell {
-    final String specifier;
-    final String content;
   }
 }

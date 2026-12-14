@@ -36,6 +36,12 @@ final class FileProcessingException extends Exception {
     this.file = file;
   }
 
+  /** Like the other constructor, keeping the failure that led to this one. */
+  FileProcessingException(String file, String message, Throwable cause) {
+    super(message, cause);
+    this.file = file;
+  }
+
   /** Returns the error line in the format {@code adocfmt: FILE: MESSAGE}. */
   String errorLine() {
     return ErrorMessages.format(file, Objects.requireNonNull(getMessage(), "message"));

@@ -51,6 +51,8 @@ class FormatterPerformanceTest {
       """;
 
   @Test
+  // The printed table is the report of this test, which only runs on request.
+  @SuppressWarnings("PMD.SystemPrintln")
   void eachTransformationStaysWithinItsBudget() {
     String document =
         IntStream.range(0, DOCUMENT_SIZE / SECTION.length() + 1)

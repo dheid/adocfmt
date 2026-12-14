@@ -40,7 +40,7 @@ class AtomicFileWriterTest {
 
   private static final byte[] NEW = "new content\n".getBytes(StandardCharsets.UTF_8);
 
-  @TempDir Path tempDir;
+  @TempDir private Path tempDir;
 
   @Test
   void replacesContent() throws Exception {

@@ -47,7 +47,7 @@ class AsciidocFormatterCliTest {
   // Content that needs the default --remove-trailing-header-equals transformation.
   private static final String UNFORMATTED = "== title ==\n";
 
-  @TempDir Path tempDir;
+  @TempDir private Path tempDir;
 
   private static String originalAnsi;
 
@@ -378,6 +378,28 @@ class AsciidocFormatterCliTest {
   }
 
   @Test
+  void unreadableStandardInputIsReportedForStandardInput() {
+    InputStream originalIn = System.in;
+    try {
+      System.setIn(
+          new InputStream() {
+            @Override
+            public int read() throws IOException {
+              throw new IOException("closed");
+            }
+
+            @Override
+            public int read(byte[] buffer, int offset, int length) throws IOException {
+              throw new IOException("closed");
+            }
+          });
+      assertThat(stderrOf()).startsWith("adocfmt: (standard input): ");
+    } finally {
+      System.setIn(originalIn);
+    }
+  }
+
+  @Test
   void emptyDirectoryReturnsExitCode0() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("emptydir"));
     assertThat(execute(dir.toString())).isEqualTo(0);
@@ -555,7 +577,7 @@ class AsciidocFormatterCliTest {
     PrintStream originalOut = System.out;
     try {
       System.setIn(new ByteArrayInputStream(input));
-      System.setOut(new PrintStream(captured));
+      System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
       assertThat(new CommandLine(new AsciidocFormatterCli()).execute()).isEqualTo(0);
     } finally {
       System.setIn(originalIn);
@@ -640,13 +662,13 @@ class AsciidocFormatterCliTest {
     assertThat(execute("--check", "-tmlw=2147483647", file.toString())).isZero();
   }
 
-  private Path writeFile(String name, String content) throws Exception {
+  private Path writeFile(String name, String content) throws IOException {
     Path file = tempDir.resolve(name);
     Files.writeString(file, content, StandardCharsets.UTF_8);
     return file;
   }
 
-  private static Path writeFileIn(Path dir, String name, String content) throws Exception {
+  private static Path writeFileIn(Path dir, String name, String content) throws IOException {
     Path file = dir.resolve(name);
     Files.writeString(file, content, StandardCharsets.UTF_8);
     return file;
@@ -680,7 +702,7 @@ class AsciidocFormatterCliTest {
   private static ByteArrayOutputStream captureStdout(Runnable action) {
     PrintStream original = System.out;
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    System.setOut(new PrintStream(baos));
+    System.setOut(new PrintStream(baos, true, StandardCharsets.UTF_8));
     try {
       action.run();
     } finally {

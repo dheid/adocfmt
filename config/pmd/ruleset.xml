@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="adocfmt" xmlns="http://pmd.sourceforge.net/ruleset/2.0.0">
+  <description>PMD rules of adocfmt (issues #78 and #119). Each exclusion says why.</description>
+
+  <rule ref="category/java/bestpractices.xml">
+    <!-- A test method calls one behaviour; AssertJ chains and several facts of one result belong
+         together. -->
+    <exclude name="UnitTestContainsTooManyAsserts"/>
+    <!-- An int[] of column widths is a value, not an argument list. -->
+    <exclude name="UseVarargs"/>
+    <!-- Configured below. -->
+    <exclude name="UnitTestShouldIncludeAssert"/>
+    <exclude name="AvoidReassigningLoopVariables"/>
+    <exclude name="SystemPrintln"/>
+    <!-- Tests restore file permissions and the System streams with try/finally, next to the
+         lines that change them. -->
+    <exclude name="ControlFlowInTest"/>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables">
+    <properties>
+      <!-- The transformers skip the lines of a setext heading with a conditional i++. -->
+      <property name="forReassign" value="skip"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/UnitTestShouldIncludeAssert">
+    <properties>
+      <!-- The assertion helpers of the tests. -->
+      <property name="extraAssertMethodNames" value="verify,assertFailure,testResource"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/bestpractices.xml/SystemPrintln">
+    <properties>
+      <!-- Writing to stdout and stderr is what the command line interface does
+           (docs/cli-guidelines.md); the library must not. -->
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::CompilationUnit[PackageDeclaration[@Name=&apos;org.drjekyll.adocfmt.cli&apos;]]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml">
+    <!-- The transformers parse text: a named constant for '\r' or '=' reads worse than the
+         character itself. -->
+    <exclude name="AvoidLiteralsInIfCondition"/>
+    <!-- null marks "nothing open" in the state machines of the transformers; NullAway checks the
+         handling. -->
+    <exclude name="NullAssignment"/>
+    <!-- Configured below. -->
+    <exclude name="AssignmentInOperand"/>
+    <!-- Configured below. -->
+    <exclude name="AvoidDuplicateLiterals"/>
+    <exclude name="CloseResource"/>
+  </rule>
+  <rule ref="category/java/errorprone.xml/CloseResource">
+    <properties>
+      <!-- False positive: a test saves System.in, out or err to restore it, not to close it. -->
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::LocalVariableDeclaration[VariableDeclarator/FieldAccess[@Name=(&apos;in&apos;, &apos;out&apos;, &apos;err&apos;)]/TypeExpression/ClassType[@SimpleName=&apos;System&apos;]]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+    <properties>
+      <!-- The names of suppressed warnings are not magic strings, and a test reads best with
+           the literal input and expected value next to each other. -->
+      <property name="skipAnnotations" value="true"/>
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::ClassDeclaration[ends-with(@SimpleName, &apos;Test&apos;)]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/AssignmentInOperand">
+    <properties>
+      <!-- lines.set(writeIdx++, line) is how a list is compacted in place. -->
+      <property name="allowIncrementDecrement" value="true"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/multithreading.xml">
+    <!-- No map is shared between threads, and LinkedHashMap keeps the insertion order. -->
+    <exclude name="UseConcurrentHashMap"/>
+  </rule>
+  <rule ref="category/java/performance.xml">
+    <!-- A parser creates an object per row and cell; FormatterPerformanceTest checks the time. -->
+    <exclude name="AvoidInstantiatingObjectsInLoops"/>
+    <!-- A guessed buffer size is a magic number; the buffer grows by itself. -->
+    <exclude name="InsufficientStringBufferDeclaration"/>
+  </rule>
+  <rule ref="category/java/security.xml"/>
+  <rule ref="category/java/design.xml">
+    <!-- Fluent APIs (streams, AssertJ, builders) and value holders trigger it everywhere. -->
+    <exclude name="LawOfDemeter"/>
+    <!-- Needs a list of packages; without one PMD warns that the rule is misconfigured. -->
+    <exclude name="LoosePackageCoupling"/>
+    <!-- Complexity limits: the parsing transformers exceed them today. Reducing the complexity is a
+         refactoring of its own; the rules are switched on with it (docs/code-quality.md, section
+         10). -->
+    <exclude name="CognitiveComplexity"/>
+    <exclude name="CyclomaticComplexity"/>
+    <exclude name="NPathComplexity"/>
+    <exclude name="NcssCount"/>
+    <exclude name="GodClass"/>
+    <exclude name="TooManyMethods"/>
+    <exclude name="AvoidDeeplyNestedIfStmts"/>
+    <exclude name="ExcessiveImports"/>
+    <exclude name="TooManyFields"/>
+  </rule>
+  <rule ref="category/java/codestyle.xml">
+    <!-- Contradicts Google Java Style: declare a variable where it is first used. -->
+    <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock"/>
+    <!-- final on locals and parameters is noise; Error Prone's UnnecessaryFinal removes it. -->
+    <exclude name="LocalVariableCouldBeFinal"/>
+    <exclude name="MethodArgumentCouldBeFinal"/>
+    <!-- Early returns are wanted (docs/code-quality.md, guard clauses). -->
+    <exclude name="OnlyOneReturn"/>
+    <!-- Name length says nothing about quality; naming is reviewed (docs/code-quality.md). -->
+    <exclude name="ShortVariable"/>
+    <exclude name="LongVariable"/>
+    <exclude name="ShortClassName"/>
+    <!-- Lombok and the implicit default constructor cover it. -->
+    <exclude name="AtLeastOneConstructor"/>
+    <!-- Replaced by the project rule of the same name, which covers lambda parameters too. -->
+    <exclude name="UseExplicitTypes"/>
+    <!-- Package-private is a deliberate choice for the classes of the cli module. -->
+    <exclude name="CommentDefaultAccessModifier"/>
+  </rule>
+  <!-- Project rules (AGENTS.md section 5, "Code quality"; issue #119). Error Prone covers private
+       methods that can be static (MethodCanBeStatic). -->
+  <rule name="OneTypePerFile" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Every class, interface, enum, record and annotation gets its own file">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//*[self::ClassDeclaration or self::EnumDeclaration or self::RecordDeclaration or self::AnnotationTypeDeclaration][not(parent::CompilationUnit)]
+  [not(ends-with(@SimpleName, 'Builder') and ancestor::ClassDeclaration/ModifierList/Annotation[@SimpleName='Builder'])]
+| (//CompilationUnit/*[self::ClassDeclaration or self::EnumDeclaration or self::RecordDeclaration or self::AnnotationTypeDeclaration])[position() > 1]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="NoInterfaceSuffix" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Do not end the name of an interface with Interface">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[@Interface=true() and (ends-with(@SimpleName, 'Interface') or ends-with(@SimpleName, 'Ifc'))]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="NoAbstractPrefix" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Do not start the name of an abstract class with Abstract">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ClassDeclaration[@Abstract=true() and @Interface=false() and starts-with(@SimpleName, 'Abstract')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="PrivateInstanceFields" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Instance fields are private; give access through methods (Lombok @Getter)">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//FieldDeclaration[@Static=false() and @Visibility != 'private']
+  [not(ancestor::ClassDeclaration[1]/ModifierList/Annotation[@SimpleName='Value'])]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="AccessorNaming" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="A method that only returns a field is named get, is, has, can or should; one that only assigns a field is named set">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[@Arity=0 and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ReturnStatement/(VariableAccess|FieldAccess[ThisExpression])[@Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][not(matches(@Name, '^(get|is|has|can|should)($|[A-Z0-9])'))]
+| //MethodDeclaration[@Arity=1 and @Void=true() and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ExpressionStatement/AssignmentExpression[@Operator='='][*[1][(self::VariableAccess or self::FieldAccess[ThisExpression]) and @Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][*[2][self::VariableAccess and @Name = ancestor::MethodDeclaration[1]/FormalParameters/FormalParameter/VariableId/@Name]]][not(matches(@Name, '^set[A-Z0-9]'))]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokAccessor" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Generate this accessor with Lombok @Getter or @Setter">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[@Arity=0 and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ReturnStatement/(VariableAccess|FieldAccess[ThisExpression])[@Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][matches(@Name, '^(get|is)($|[A-Z0-9])')]
+| //MethodDeclaration[@Arity=1 and @Void=true() and not(ModifierList/Annotation[@SimpleName='Override'])][Block[count(*)=1]/ExpressionStatement/AssignmentExpression[@Operator='='][*[1][(self::VariableAccess or self::FieldAccess[ThisExpression]) and @Name = ancestor::*[self::ClassDeclaration or self::EnumDeclaration][1]/(ClassBody|EnumBody)/FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId/@Name]][*[2][self::VariableAccess and @Name = ancestor::MethodDeclaration[1]/FormalParameters/FormalParameter/VariableId/@Name]]][matches(@Name, '^set[A-Z0-9]')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokConstructor" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="This constructor only assigns fields; generate it with Lombok @RequiredArgsConstructor or @AllArgsConstructor">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ConstructorDeclaration[@Arity > 0][Block[count(*) = ancestor::ConstructorDeclaration[1]/@Arity]]
+  [every $s in Block/* satisfies $s[self::ExpressionStatement]/AssignmentExpression[@Operator='=']
+    [*[1][self::FieldAccess[ThisExpression] or self::VariableAccess]/@Name = *[2][self::VariableAccess]/@Name]]
+  [every $p in FormalParameters/FormalParameter/VariableId/@Name satisfies Block/ExpressionStatement/AssignmentExpression/*[2]/@Name = $p]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseLombokEquality" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Generate equals and hashCode with Lombok @EqualsAndHashCode or use a record">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//MethodDeclaration[(@Name='equals' and @Arity=1) or (@Name='hashCode' and @Arity=0)]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseAssertJ" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Verify with AssertJ, not with other assertion libraries">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//ImportDeclaration[starts-with(@ImportedName, 'org.junit.jupiter.api.Assert')
+  or starts-with(@ImportedName, 'org.junit.Assert') or starts-with(@ImportedName, 'junit.framework') or starts-with(@ImportedName, 'org.hamcrest')]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <!-- Error Prone's MethodCanBeStatic only covers private methods -->
+  <rule name="NonPrivateMethodCanBeStatic" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="This method does not use its instance, so declare it static">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//(ClassDeclaration[@Interface=false() and not(ExtendsList)][not(ModifierList/Annotation[@SimpleName='UtilityClass'])]/ClassBody | EnumDeclaration/EnumBody | RecordDeclaration/RecordBody)
+  /MethodDeclaration[@Static=false() and @Abstract=false() and @Visibility != 'private']
+  [not(ModifierList/Annotation[@SimpleName = ('Override', 'Test', 'ParameterizedTest', 'RepeatedTest', 'BeforeEach', 'AfterEach', 'FuzzTest')])]
+  [not(Block//ThisExpression or Block//SuperExpression)]
+  [not(Block//(VariableAccess | FieldAccess)[@Name = ancestor::*/(FieldDeclaration[@Static=false()]/VariableDeclarator/VariableId | ancestor::RecordDeclaration/RecordComponentList/RecordComponent/VariableId)/@Name])]
+  [not(Block//VariableAccess[@Name = ancestor::RecordDeclaration/RecordComponentList/RecordComponent/VariableId/@Name])]
+  [not(Block//MethodCall[count(*) = 1][@MethodName = ancestor::*/MethodDeclaration[@Static=false()]/@Name])]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+  <rule name="UseExplicitTypes" language="java" class="net.sourceforge.pmd.lang.rule.xpath.XPathRule" message="Write the type instead of var (docs/code-quality.md, section 2)">
+    <priority>3</priority>
+    <properties>
+      <property name="xpath">
+        <value><![CDATA[
+//LocalVariableDeclaration[@TypeInferred=true()] | //LambdaParameter[@VarKeyword=true()]
+]]></value>
+      </property>
+    </properties>
+  </rule>
+</ruleset>

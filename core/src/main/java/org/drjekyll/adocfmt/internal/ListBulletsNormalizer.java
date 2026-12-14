@@ -9,13 +9,6 @@ import org.drjekyll.adocfmt.internal.block.BlockTracker;
 @RequiredArgsConstructor
 public class ListBulletsNormalizer implements Runnable {
 
-  /** A bullet-like line that continues a paragraph is paragraph text, not a list item. */
-  private enum Context {
-    BLOCK_START,
-    PARAGRAPH,
-    LIST
-  }
-
   private final List<String> lines;
 
   @Override
@@ -24,7 +17,7 @@ public class ListBulletsNormalizer implements Runnable {
     List<String> result = new ArrayList<>(lines.size());
     List<String> listBuffer = new ArrayList<>();
     boolean listHasAsterisk = false;
-    Context context = Context.BLOCK_START;
+    BulletContext context = BulletContext.BLOCK_START;
 
     for (String line : lines) {
       if (bt.isOpen()) {
@@ -33,7 +26,7 @@ public class ListBulletsNormalizer implements Runnable {
         listHasAsterisk = false;
         result.add(line);
         if (bt.tryClose(line) != null) {
-          context = Context.BLOCK_START;
+          context = BulletContext.BLOCK_START;
         }
         continue;
       }
@@ -45,12 +38,12 @@ public class ListBulletsNormalizer implements Runnable {
         bt.open(line);
         continue;
       }
-      if ((line.startsWith("- ") || line.startsWith("* ")) && context != Context.PARAGRAPH) {
+      if ((line.startsWith("- ") || line.startsWith("* ")) && context != BulletContext.PARAGRAPH) {
         if (line.startsWith("* ")) {
           listHasAsterisk = true;
         }
         listBuffer.add(line);
-        context = Context.LIST;
+        context = BulletContext.LIST;
       } else {
         flushListBuffer(result, listBuffer, listHasAsterisk);
         listBuffer.clear();
@@ -65,14 +58,14 @@ public class ListBulletsNormalizer implements Runnable {
     lines.addAll(result);
   }
 
-  private static Context next(Context context, String line) {
+  private static BulletContext next(BulletContext context, String line) {
     if (line.isBlank() || line.matches("=+ .*")) {
-      return Context.BLOCK_START;
+      return BulletContext.BLOCK_START;
     }
-    if (context == Context.BLOCK_START && isBlockMetadata(line)) {
-      return Context.BLOCK_START;
+    if (context == BulletContext.BLOCK_START && isBlockMetadata(line)) {
+      return BulletContext.BLOCK_START;
     }
-    return context == Context.LIST ? Context.LIST : Context.PARAGRAPH;
+    return context == BulletContext.LIST ? BulletContext.LIST : BulletContext.PARAGRAPH;
   }
 
   private static boolean isBlockMetadata(String line) {

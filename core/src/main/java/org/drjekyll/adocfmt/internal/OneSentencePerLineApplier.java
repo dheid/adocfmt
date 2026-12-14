@@ -433,10 +433,8 @@ public class OneSentencePerLineApplier implements Runnable {
       return true;
     }
     if (first == '.' || first == '*' || first == '-') {
-      if (line.length() > 1 && line.charAt(1) != first && line.charAt(1) != ' ') {
-        if (first == '.') {
-          return true; // Block title (.Title)
-        }
+      if (first == '.' && line.length() > 1 && line.charAt(1) != first && line.charAt(1) != ' ') {
+        return true; // Block title (.Title)
       }
       // Treat list items as special lines
       if (line.length() > 1 && line.charAt(1) == ' ') {

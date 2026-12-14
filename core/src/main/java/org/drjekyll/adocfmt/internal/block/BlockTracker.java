@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
  * #tryClose(CharSequence)} on each subsequent line to detect the matching closing delimiter.
  */
 public class BlockTracker {
-  private char delimChar = '\0';
+  private char delimChar;
 
   /**
    * Returns {@code true} when a block is open, i.e. an opening delimiter has been seen but no
