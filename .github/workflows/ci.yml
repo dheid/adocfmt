@@ -1,5 +1,8 @@
 name: Java CI with Maven
 
+# Pull requests run on Linux, Windows and macOS. Pushes to main only run on Linux; cache-warm.yml
+# fills the Windows and macOS caches for the pull requests.
+
 on:
   push:
     branches: [ main ]
@@ -12,8 +15,13 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     permissions:
       checks: write
       pull-requests: write
@@ -24,22 +32,31 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-java-maven
-      - run: ./mvnw -B -ntp verify
+      - name: Build, test, format and check coverage
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: ./mvnw -B -ntp verify
+      - name: Build and test
+        # Formatting and coverage give the same result on every system, so only Linux runs them.
+        if: matrix.os != 'ubuntu-latest'
+        shell: bash
+        run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
       - uses: dorny/test-reporter@v3
         if: always()
         with:
-          name: JUnit Tests
+          name: JUnit Tests (${{ matrix.os }})
           path: "**/target/surefire-reports/TEST-*.xml"
           reporter: java-junit
           fail-on-error: false
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: surefire-reports
+          name: surefire-reports-${{ matrix.os }}
           path: "**/target/surefire-reports"
           retention-days: 5
           if-no-files-found: ignore
       - uses: madrapps/jacoco-report@v1.8.0
+        if: matrix.os == 'ubuntu-latest'
         with:
           paths: ${{ github.workspace }}/**/target/site/jacoco/jacoco.xml
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -52,6 +69,7 @@ jobs:
         with:
           destination: ./page
       - if: github.ref == 'refs/heads/main'
+        shell: bash
         run: |
           cp -r page/. _site/
       - uses: actions/upload-pages-artifact@v5

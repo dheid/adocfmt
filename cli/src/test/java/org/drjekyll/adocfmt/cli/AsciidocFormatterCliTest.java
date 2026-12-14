@@ -126,14 +126,14 @@ class AsciidocFormatterCliTest {
 
   @Test
   void writeWithTitleCaseFormatsHeading() throws Exception {
-    Path file = writeFile("test.adoc", "== title ==");
+    Path file = writeFile("test.adoc", "== title ==\n");
     assertThat(execute("--write", "--title-case", file.toString())).isEqualTo(0);
     assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("== Title\n");
   }
 
   @Test
   void writeShortAliasWorks() throws Exception {
-    Path file = writeFile("test.adoc", "== title ==");
+    Path file = writeFile("test.adoc", "== title ==\n");
     assertThat(execute("-w", "-tc", file.toString())).isEqualTo(0);
     assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("== Title\n");
   }
@@ -147,8 +147,8 @@ class AsciidocFormatterCliTest {
 
   @Test
   void writeMultipleFilesFormatsAll() throws Exception {
-    Path a = writeFile("a.adoc", "== title ==");
-    Path b = writeFile("b.adoc", "== section ==");
+    Path a = writeFile("a.adoc", "== title ==\n");
+    Path b = writeFile("b.adoc", "== section ==\n");
     assertThat(execute("--write", a.toString(), b.toString())).isEqualTo(0);
     assertThat(Files.readString(a, StandardCharsets.UTF_8)).isEqualTo("== title\n");
     assertThat(Files.readString(b, StandardCharsets.UTF_8)).isEqualTo("== section\n");
@@ -443,7 +443,7 @@ class AsciidocFormatterCliTest {
 
   @Test
   void noFileArgumentsReadFromStdinAndWriteFormattedOutputToStdout() throws Exception {
-    byte[] input = "== title ==".getBytes(StandardCharsets.UTF_8);
+    byte[] input = "== title ==\n".getBytes(StandardCharsets.UTF_8);
     InputStream originalIn = System.in;
     ByteArrayOutputStream captured = new ByteArrayOutputStream();
     PrintStream originalOut = System.out;
