@@ -16,7 +16,9 @@
 package org.drjekyll.adocfmt.cli;
 
 import com.ibm.icu.text.CharsetDetector;
+import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -254,7 +256,10 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   private boolean processFile(Path file, AsciidocFormatterConfig config, int totalFiles)
       throws IOException, UnsupportedLineEndingException {
     byte[] original = Files.readAllBytes(file);
-    byte[] formatted = new AsciidocFormatter(config).format(original);
+    Charset charset = toCharset(new CharsetDetector().setText(original).detect(), file);
+    String originalText = new String(original, charset);
+    String formattedText = new AsciidocFormatter(config).format(originalText);
+    byte[] formatted = formattedText.getBytes(charset);
 
     boolean changed = !Arrays.equals(original, formatted);
 
@@ -263,14 +268,9 @@ public class AsciidocFormatterCli implements Callable<Integer> {
         Files.write(file, formatted);
         System.out.println("Formatted " + file);
       } else if (check) {
-        Charset charset =
-            Charset.forName(new CharsetDetector().setText(original).detect().getName());
         System.out.print(
             new DiffRenderer(CommandLine.Help.Ansi.AUTO.enabled())
-                .render(
-                    file.toString(),
-                    new String(original, charset),
-                    new String(formatted, charset)));
+                .render(file.toString(), originalText, formattedText));
       } else {
         if (totalFiles == 1) {
           System.out.write(formatted);
@@ -280,6 +280,23 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       }
     }
     return changed;
+  }
+
+  /**
+   * Returns the charset of a detection result.
+   *
+   * @throws IOException if no charset could be detected, for example for binary input, or the
+   *     detected charset is not supported by the JVM
+   */
+  static Charset toCharset(CharsetMatch match, Path file) throws IOException {
+    if (match == null) {
+      throw new IOException("Cannot detect the charset of " + file);
+    }
+    try {
+      return Charset.forName(match.getName());
+    } catch (IllegalArgumentException e) {
+      throw new UnsupportedEncodingException(match.getName());
+    }
   }
 
   private List<Path> expandToFiles(List<Path> paths) throws IOException {

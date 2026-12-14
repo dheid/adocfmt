@@ -16,10 +16,12 @@
 package org.drjekyll.adocfmt.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
@@ -56,6 +58,14 @@ class AsciidocFormatterCliTest {
     ByteArrayOutputStream captured = captureStdout(() -> execute("--check", file.toString()));
     assertThat(captured.toString(StandardCharsets.UTF_8))
         .isEqualTo("Diff in " + file + " at line 1:\n-== title ==\n+== title\n");
+  }
+
+  @Test
+  void undetectableCharsetIsReportedAsIoError() {
+    Path file = tempDir.resolve("binary.adoc");
+    assertThatThrownBy(() -> AsciidocFormatterCli.toCharset(null, file))
+        .isInstanceOf(IOException.class)
+        .hasMessage("Cannot detect the charset of " + file);
   }
 
   @Test
