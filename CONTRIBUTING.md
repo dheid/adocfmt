@@ -43,10 +43,23 @@ A repository ruleset protects `main`:
   so the required checks do not run on them.
 
 The project has a single maintainer, so the ruleset deliberately requires no approval and no code
-owner review, and Dependabot pull requests are merged automatically once the checks are green.
-Branches also need not be up to date with `main`, which would stall auto-merge. As a consequence,
-the OpenSSF Scorecard *Branch-Protection* check stays well below 10. Revisit this when there is a
-second maintainer.
+owner review. Branches also need not be up to date with `main`, which would stall auto-merge. As a
+consequence, the OpenSSF Scorecard *Branch-Protection* check stays well below 10. Revisit this when
+there is a second maintainer.
+
+### Dependabot pull requests
+
+Dependabot pull requests are merged **automatically**, without a human review, as soon as all
+required checks are green; a pull request with a failing check stays open. Changes to the
+ruleset, the review rules or the workflows must keep it that way: no required approval or code owner
+review that a Dependabot pull request cannot get, and no code owner in `.github/CODEOWNERS` for the
+files Dependabot changes.
+
+`dependabot-auto-merge.yml` enables auto-merge with the token of a GitHub App, because a merge
+enabled with the `GITHUB_TOKEN` starts no workflow on `main`. The app is installed only on this
+repository with write access to *Contents*, *Pull requests* and *Workflows*. Its client ID and
+private key are stored as `AUTO_MERGE_APP_CLIENT_ID` and `AUTO_MERGE_APP_PRIVATE_KEY`, both as
+Actions secrets and as Dependabot secrets.
 
 ### Issue Labels and Milestones
 

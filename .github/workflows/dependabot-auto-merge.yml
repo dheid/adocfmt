@@ -1,9 +1,12 @@
 name: Dependabot auto-merge
+
+# Dependabot pull requests are merged without a human review as soon as the required checks are
+# green; see "Dependabot pull requests" in CONTRIBUTING.md.
+
 on: pull_request
 
-permissions:
-  contents: write
-  pull-requests: write
+# The job only uses the GitHub App token below, so the GITHUB_TOKEN gets no permission at all.
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,10 +18,21 @@ jobs:
     timeout-minutes: 5
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     steps:
+      # A merge enabled with the GITHUB_TOKEN starts no workflow on main (no CI, CodeQL or Release
+      # Please), so auto-merge is enabled as a GitHub App instead. Dependabot runs read the
+      # Dependabot secrets, runs after a push by a person read the Actions secrets: set both.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.AUTO_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          # GitHub refuses to let an app merge changes to .github/workflows without it.
+          permission-workflows: write
       - name: Enable auto-merge for Dependabot PRs
-        # Auto-merge all update types. CI status checks MUST be configured as 
-        # required in branch protection rules to gate the actual merge.
+        # All update types. The required status checks of the ruleset gate the actual merge.
         run: gh pr merge --auto --squash "$PR_URL"
         env:
-          PR_URL: ${{github.event.pull_request.html_url}}
-          GH_TOKEN: ${{secrets.GITHUB_TOKEN}}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}

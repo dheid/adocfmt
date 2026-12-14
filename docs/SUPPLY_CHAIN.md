@@ -45,7 +45,8 @@ or release files.
   [CONTRIBUTING.md](../CONTRIBUTING.md)). If a required check is renamed, update the ruleset in the same change and tell
   the maintainer.
 - **Code-Review** ([#65](https://github.com/dheid/adocfmt/issues/65)): agents never approve or merge their own pull
-  requests; keep `.github/CODEOWNERS` current.
+  requests; keep `.github/CODEOWNERS` current. Dependabot pull requests are the exception to reviews: they are merged
+  automatically and must stay that way (see "Dependabot pull requests" in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
   workflows. Never upload hand-built artifacts and never replace files of a published release. Signatures and provenance
   are attached by the workflow.
