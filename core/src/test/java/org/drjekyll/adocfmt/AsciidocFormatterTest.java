@@ -245,6 +245,14 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  void keepsCellStyleOperatorsInTables() throws Exception {
+    testResource(
+        "fixtures/table/cellStyleOperators.adoc",
+        "fixtures/table/cellStyleOperators.adoc",
+        ALL_OPTIONS);
+  }
+
+  @Test
   void keepsPreprocessorDirectivesInTables() throws Exception {
     testResource(
         "fixtures/table/preprocessorDirectives.adoc",
