@@ -50,7 +50,9 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
     `.github/workflows/release-please.yml` when a Release Please pull request is merged; a pushed
     tag starts no workflow.
 - **Scope Limits:** Modify only files directly relevant to the current spec. Do not opportunistically
-  refactor unrelated code, reformat unrelated files, or "clean up" code outside the task's scope.
+  refactor unrelated code, reformat unrelated files, or "clean up" code outside the task's scope. The one exception is
+  the Boy Scout Rule of [docs/code-quality.md](docs/code-quality.md#7-boy-scout-rule): small, behaviour-preserving
+  cleanups in files the task already changes, in their own commit; anything larger becomes an issue.
 - **Breaking Changes:** Per `README.md` ("Versioning"), **any change to formatting output is a
   breaking change** for downstream `--check` consumers, even if it looks like a bug fix. Any
   change to public API (`core` package classes, `AsciidocFormatterConfig` fields, CLI flags,
@@ -139,8 +141,8 @@ Pause after drafting and wait for human review before writing any implementation
 7. **Verify** with the targeted commands of section 5 while working, and with the checks of section 5 ("Before a
    commit") before committing.
 8. **Review your own diff** as a strict reviewer: correctness, edge cases (empty input, protected regions, tables,
-   nested lists, line endings), the invariants of section 3, scope (section 2), and the Definition of Done
-   (section 6).
+   nested lists, line endings), the invariants of section 3, scope (section 2), the code quality rules
+   ([docs/code-quality.md](docs/code-quality.md)) and the Definition of Done (section 6).
 9. **Commit** following section 2 ("Git & Commits"): one logical change per commit, a Conventional Commits subject in
    imperative mood, a body that explains why.
 10. **Open the pull request** against `main`. The title follows Conventional Commits too, because the squash commit
@@ -251,6 +253,20 @@ output, no prompts, spinners, pagers, telemetry or network access from the jar, 
 short options, and no package files below `/usr/local` or `/opt`.
 - No disabled, skipped or weakened tests, Spotless or CI checks to make a build pass.
 
+**Code quality:** read [`docs/code-quality.md`](docs/code-quality.md) before writing or reviewing Java; its rules
+apply to production and test code, and its section 9 lists the issues whose tools will enforce them. Broken most
+easily:
+
+- Full English names without noise words (`Manager`, `Helper`, `Util`, `Data`, `Info`); no magic numbers or strings.
+- No `var`; `record`, `enum`, `switch` expressions and `sealed` types where they fit; `Optional` only as a return type,
+  never `null` for an empty result.
+- Lombok with the narrowest access level; no `@Data`, `@Value` or `@SneakyThrows`.
+- Preconditions with `Objects.requireNonNull` and `IllegalArgumentException`/`IllegalStateException`, because `core`
+  takes no new runtime dependency (no Guava).
+- No `@VisibleForTesting` and no reflection in tests: split the class instead.
+- A check finding is fixed, not suppressed; a suppression only for a provable false positive, as narrow as possible,
+  with its reason next to it and listed in the pull request.
+
 **Supply chain (`.github/`, Maven plugins and wrapper, `nfpm.yaml`, `action.yml`, release
 configuration):** read [`docs/SUPPLY_CHAIN.md`](docs/SUPPLY_CHAIN.md) first; its rules are binding
 and a change must never lower the OpenSSF Scorecard. Broken most easily:
@@ -283,6 +299,8 @@ A task is considered complete ONLY when:
   wrong or incomplete is corrected in the same change (grep the Markdown files, `docs/` and `.github/` – whose
   templates and workflows repeat rules too – for the changed behavior, option, command or file name).
 - [ ] Each fact lives in one place; other documents link to it instead of repeating it.
+- [ ] Java changes follow `docs/code-quality.md`; every new suppression is justified there and listed in the pull
+  request.
 - [ ] CLI, script, Action and packaging changes satisfy `docs/cli-guidelines.md` (review checklist
   in its section 7), and its section 6 "Known deviations" is updated when a deviation is fixed or
   introduced.
