@@ -32,6 +32,12 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-java-maven
+      - name: Diagnose Maven Wrapper (temporary)
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          command -v unzip sha256sum shasum wget curl tar mktemp || true
+          MVNW_VERBOSE=true ./mvnw -v || true
       - name: Build, test, format and check coverage
         if: matrix.os == 'ubuntu-latest'
         shell: bash
