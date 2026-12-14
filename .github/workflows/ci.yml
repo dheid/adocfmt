@@ -104,6 +104,16 @@ jobs:
           path: "**/target/surefire-reports"
           retention-days: 5
           if-no-files-found: ignore
+      - name: Upload heap dumps
+        # Written by the test JVMs on an OutOfMemoryError (Surefire's argLine in pom.xml). Large, so
+        # they are kept for one day only.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: heap-dumps-${{ matrix.os }}
+          path: "**/target/*.hprof"
+          retention-days: 1
+          if-no-files-found: ignore
       - name: Add coverage summary
         if: always() && steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
