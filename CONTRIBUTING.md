@@ -100,7 +100,8 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 - **Formatting**: [Spotless](https://github.com/diffplug/spotless) formats Java, `pom.xml` and Markdown (except the
   generated `CHANGELOG.md`). Locally, `./mvnw verify` formats the files in place; commit the result. CI runs
   `./mvnw verify -Dspotless.goal=check` instead, which changes nothing and fails on an unformatted file. To fix such a
-  failure, run `./mvnw verify` (or only `./mvnw -N spotless:apply`) and commit the changes.
+  failure, run `./mvnw verify` (or only `./mvnw -N spotless:apply`) and commit the changes. Formatting needs JDK 21
+  or later; on JDK 17 to 20 the build skips it.
 
 ## Dependency Rules
 

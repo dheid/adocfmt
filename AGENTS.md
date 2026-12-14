@@ -200,7 +200,7 @@ java -jar cli/target/adocfmt.jar --help                  # run the built CLI (af
 - **Formatting** (Java via Google Java Format, `pom.xml` via sortPom, Markdown via flexmark) is auto-applied by the
   Spotless plugin during `process-sources` — running `./mvnw verify` both formats and builds. There is no separate
   "check" formatting step to invoke manually; just run the build, and commit its output, because CI passes
-  `-Dspotless.goal=check` and fails on unformatted files. If it touches files you did not intend to change, revert
+  `-Dspotless.goal=check` and fails on unformatted files. Formatting needs JDK 21+ (older JDKs skip it). If it touches files you did not intend to change, revert
   those hunks.
 - Every glob that scans the repository (Spotless, and any future plugin or script) must exclude
   `.claude/worktrees/**`; agent worktrees live there and must not be reformatted by the main checkout.
