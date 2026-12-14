@@ -49,6 +49,23 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 - **Java**: Current LTS (21) is recommended for development; the library targets Java 11 bytecode.
 - **Maven**: Multi-module setup (`core`, `cli`).
 
+## Command-Line Interface Guidelines
+
+The `adocfmt` command, its wrapper scripts, the GitHub Action and the release packages follow
+[docs/cli-guidelines.md](docs/cli-guidelines.md). It turns POSIX, the GNU Coding Standards, clig.dev,
+12 Factor CLI Apps, the Heroku CLI Style Guide, the Thoughtworks CLI guidelines, XDG, FHS and the
+`NO_COLOR`/`FORCE_COLOR` conventions into numbered rules for this project. In short:
+
+- stdout carries only the formatted document or the `--check` diff; every message goes to stderr.
+- Exit status `0` = success, `1` = `--check` found files to change, `2` = any error.
+- Errors read `adocfmt: FILE: message` and include the system's reason.
+- New options get a long kebab-case name; a short alias only if it is a single character.
+- No prompts, spinners, telemetry or network access; color only when the stream is a terminal and
+  `NO_COLOR` is not set.
+
+If your pull request touches the CLI, copy the review checklist from section 7 of that document into
+the description.
+
 ## Correctness Invariants
 
 Any formatting change must satisfy:

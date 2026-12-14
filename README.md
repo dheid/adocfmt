@@ -345,7 +345,7 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 | `-ehlb`, `--ensure-heading-blank-lines`     | `true`  | Ensure blank lines around headings                                        |
 | `-ft`, `--format-tables`                    | `true`  | Format AsciiDoc tables                                                    |
 | `-tl`, `--table-layout`                     | `AUTO`  | Table layout (AUTO, EXPANDED, PRESERVE)                                   |
-| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables                                                 |
+| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables (minimum 1)                                     |
 | `-tbl`, `--table-blank-lines`               | `ALL`   | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                       |
 | `-tc`, `--title-case`                       | `false` | Apply title case to headings                                              |
 | `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                             |
@@ -354,11 +354,22 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 
 #### Exit Codes
 
-| Code |                             Meaning                              |
-|------|------------------------------------------------------------------|
-| `0`  | Success -- all files processed without error                     |
-| `1`  | Unformatted files detected (only when `--check` is active)       |
-| `2`  | Processing error (file not found, not readable, I/O error, etc.) |
+| Code |                                            Meaning                                             |
+|------|------------------------------------------------------------------------------------------------|
+| `0`  | Success -- all files processed without error                                                   |
+| `1`  | Unformatted files detected (only when `--check` is active)                                     |
+| `2`  | Error: usage error, file not found or not readable, I/O error, or an unexpected internal error |
+
+#### Error Messages
+
+Errors go to stderr, one line each, in the GNU format `adocfmt: FILE: message`.
+Errors caused by the operating system name the failed operation and the system's reason; standard input is called `(standard input)`:
+
+```
+adocfmt: docs/missing.adoc: No such file or directory
+adocfmt: docs/locked.adoc: cannot write: Permission denied
+adocfmt: (standard input): mixed line endings
+```
 
 #### Examples
 
@@ -543,6 +554,7 @@ PRs are squash-merged, so the PR title becomes the commit message and the change
 - **License:** [Apache License, Version 2.0](LICENSE)
 - **Author:** Daniel Heid
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **CLI Guidelines:** [docs/cli-guidelines.md](docs/cli-guidelines.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
