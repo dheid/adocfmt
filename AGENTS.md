@@ -180,7 +180,8 @@ Pause after drafting and wait for human review before writing any implementation
 **Commands** (from the repository root):
 
 ```bash
-./mvnw -B verify                                         # everything CI runs: format, compile, all tests, coverage (~30 s)
+./mvnw -B verify                                         # everything CI runs: format, compile, tests, checks (~40 s)
+./mvnw -B verify -Dquick                                 # without the static analysis, never for a commit
 ./mvnw -B test -pl core -am -Dtest=TitleCaseTransformerTest   # one test class (add #method for one test)
 ./mvnw -B test -pl core -am -Dtest='*Table*'             # all tests matching a pattern
 ./mvnw -B verify -pl cli -am                             # one module with all its checks
@@ -431,6 +432,6 @@ Rules for edits:
 Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section once they turn into a
 general rule; delete them once fixed.
 
-- 2026-12-14 – `./mvnw -B verify` of the whole project takes about 30 s and a single test class with `-pl core -am`
+- 2026-12-14 – `./mvnw -B verify` of the whole project takes about 40 s and a single test class with `-pl core -am`
   about 12 s – targeted commands save little time here, so run the full `verify` before every commit (section 5).
 
