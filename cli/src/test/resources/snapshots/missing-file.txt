@@ -1,0 +1,4 @@
+exit status: 2
+--- stdout ---
+--- stderr ---
+adocfmt: missing.adoc: No such file or directory

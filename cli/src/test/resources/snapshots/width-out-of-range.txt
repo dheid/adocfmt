@@ -1,0 +1,4 @@
+exit status: 2
+--- stdout ---
+--- stderr ---
+adocfmt: --table-max-line-width: value 0 is out of range (minimum 1)

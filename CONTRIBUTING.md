@@ -55,6 +55,20 @@ ruleset, the review rules or the workflows must keep it that way: no required ap
 review that a Dependabot pull request cannot get, and no code owner in `.github/CODEOWNERS` for the
 files Dependabot changes.
 
+This includes major versions, so the required checks have to catch what an update can break:
+
+- **Formatting output:** the fixture pairs and semantic-equivalence tests.
+- **Command line interface:** `CliSnapshotTest` compares `--help`, `--version`, exit statuses and
+  error messages with the files in `cli/src/test/resources/snapshots/`. After an intended change,
+  rewrite them with `./mvnw verify -Dadocfmt.updateSnapshots=true` and review the diff.
+- **Minimum Java version:** the Maven Enforcer rule `enforceBytecodeVersion` rejects runtime
+  dependencies that need a newer Java than `maven.compiler.release`.
+- **Licenses and vulnerabilities:** the dependency review workflow.
+
+A Dependabot pull request whose checks fail stays open, and a maintainer fixes it on its branch. If
+the fix changes the formatting output, give the pull request title `deps!:` and add a
+`BREAKING CHANGE:` footer.
+
 `dependabot-auto-merge.yml` enables auto-merge with the token of a GitHub App, because a merge
 enabled with the `GITHUB_TOKEN` starts no workflow on `main`. The app is installed only on this
 repository with write access to *Contents*, *Pull requests* and *Workflows*. Its client ID and
