@@ -311,6 +311,8 @@ Requires Java 17+. Add the core module to your project:
 
 <!-- x-release-please-end -->
 
+On the module path, the jar has the stable module name `org.drjekyll.adocfmt` (`requires org.drjekyll.adocfmt;`).
+
 Build an `AsciidocFormatterConfig` with the desired transformations enabled, then create an `AsciidocFormatter` and call
 one of its `format` overloads:
 
