@@ -48,7 +48,7 @@ public class BlockDelimiter {
     }
     char c = line.charAt(0);
     if (c == '`') {
-      return len >= 3 && line.charAt(1) == '`' && line.charAt(2) == '`';
+      return line.charAt(1) == '`' && line.charAt(2) == '`';
     }
     if (len < 4 || BLOCK_DELIMITER_CHARS.indexOf(c) < 0) {
       return false;

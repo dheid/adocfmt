@@ -41,6 +41,9 @@ does not mean that someone works on it.
 - Nullness: every package is `@NullMarked` ([JSpecify](https://jspecify.dev/); a new package needs a
   `package-info.java`), so types are non-null unless annotated `@Nullable`.
   [NullAway](https://github.com/uber/NullAway) checks this as part of Error Prone on JDK 21 and later.
+- [SpotBugs](https://spotbugs.github.io/) with [Find Security Bugs](https://find-sec-bugs.github.io/) checks the
+  bytecode in `verify`; findings fail the build and show up in code scanning. A false positive goes into
+  [`config/spotbugs/exclude.xml`](config/spotbugs/exclude.xml) with its reason.
 - [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
 - [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
   GitHub Action and the release packages.
