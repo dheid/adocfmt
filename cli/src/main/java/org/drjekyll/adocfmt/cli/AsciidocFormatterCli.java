@@ -417,7 +417,8 @@ public class AsciidocFormatterCli implements Callable<Integer> {
         try (Stream<Path> stream = Files.walk(path)) {
           stream
               .filter(p -> Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS))
-              .filter(p -> hasAdocExtension(p.getFileName().toString()))
+              .filter(
+                  p -> hasAdocExtension(Objects.requireNonNull(p.getFileName(), "name").toString()))
               .sorted()
               .forEach(result::add);
         } catch (UncheckedIOException e) {

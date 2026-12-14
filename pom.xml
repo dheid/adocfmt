@@ -63,6 +63,8 @@
     <picocli.version>4.7.7</picocli.version>
     <errorprone.version>2.54.0</errorprone.version>
     <nullaway.version>0.14.4</nullaway.version>
+    <spotbugs.version>4.10.5.0</spotbugs.version>
+    <findsecbugs.version>1.14.0</findsecbugs.version>
     <!-- Spotless formats in place; CI passes -Dspotless.goal=check to fail on unformatted files. -->
     <spotless.goal>apply</spotless.goal>
     <!-- Coverage gate of every module, the same as the CI rule (min-coverage-overall in ci.yml), so
@@ -232,6 +234,33 @@
                 <goal>delombok</goal>
               </goals>
               <phase>generate-sources</phase>
+            </execution>
+          </executions>
+        </plugin>
+        <plugin>
+          <!-- Static analysis of the bytecode, with security checks (issue #77). -->
+          <groupId>com.github.spotbugs</groupId>
+          <artifactId>spotbugs-maven-plugin</artifactId>
+          <version>${spotbugs.version}</version>
+          <configuration>
+            <effort>Max</effort>
+            <threshold>Low</threshold>
+            <excludeFilterFile>${maven.multiModuleProjectDirectory}/config/spotbugs/exclude.xml</excludeFilterFile>
+            <!-- target/spotbugsSarif.json of each module; CI uploads it to code scanning. -->
+            <sarifOutput>true</sarifOutput>
+            <plugins>
+              <plugin>
+                <groupId>com.h3xstream.findsecbugs</groupId>
+                <artifactId>findsecbugs-plugin</artifactId>
+                <version>${findsecbugs.version}</version>
+              </plugin>
+            </plugins>
+          </configuration>
+          <executions>
+            <execution>
+              <goals>
+                <goal>check</goal>
+              </goals>
             </execution>
           </executions>
         </plugin>

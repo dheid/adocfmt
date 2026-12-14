@@ -150,7 +150,7 @@ public class TableNormalizer implements Runnable {
   private @Nullable List<String> formatTable(
       List<String> tableLines, boolean explicitHeader, boolean hasCols, int numColsHint) {
     Table table = parseTable(tableLines, numColsHint);
-    if (table == null || table.elements.isEmpty()) {
+    if (table.elements.isEmpty()) {
       return null;
     }
 
