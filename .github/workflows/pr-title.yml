@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  conventional-commit:
+  semantic-title:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

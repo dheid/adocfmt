@@ -147,7 +147,7 @@ Pause after drafting and wait for human review before writing any implementation
    imperative mood, a body that explains why.
 10. **Open the pull request** against `main`. The title follows Conventional Commits too, because the squash commit
     takes it; the allowed types are listed in `.github/workflows/pr-title.yml`. Fill in
-    `.github/PULL_REQUEST_TEMPLATE.md` if the repository has one (`gh pr create --body` does not apply it by itself).
+    `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` does not apply it by itself).
 11. **Before pushing more to an earlier pull request,** check that it was not merged already, because a merge deletes
     its branch and a push recreates it on `origin`: `test "$(gh api repos/dheid/adocfmt/pulls/<n> --jq .merged)" =
     false && git push`. If it was merged, start a new branch from `origin/main`.
