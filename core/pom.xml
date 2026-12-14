@@ -56,6 +56,67 @@
         <artifactId>lombok-maven-plugin</artifactId>
       </plugin>
       <plugin>
+        <!-- Downloads the latest release from Maven Central for japicmp. A dependency would not do:
+             between releases the project has the version of the release, so Maven would hand out
+             the jar it just built. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>download-api-baseline</id>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <phase>package</phase>
+            <configuration>
+              <skip>${japicmp.skip}</skip>
+              <target>
+                <property name="release.url" value="https://repo1.maven.org/maven2/org/drjekyll/adocfmt"/>
+                <property name="baseline.directory" value="${project.build.directory}/api-baseline"/>
+                <mkdir dir="${baseline.directory}"/>
+                <get dest="${baseline.directory}/maven-metadata.xml" src="${release.url}/maven-metadata.xml"/>
+                <xmlproperty file="${baseline.directory}/maven-metadata.xml"/>
+                <get dest="${baseline.directory}/adocfmt-release.jar" src="${release.url}/${metadata.versioning.release}/adocfmt-${metadata.versioning.release}.jar"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- Fails on a change of the public API that the version does not allow (issue #82). A
+             breaking change the maintainer approved is listed under excludes until it is released. -->
+        <groupId>com.github.siom79.japicmp</groupId>
+        <artifactId>japicmp-maven-plugin</artifactId>
+        <version>${japicmp.version}</version>
+        <configuration>
+          <skip>${japicmp.skip}</skip>
+          <oldVersion>
+            <file>
+              <path>${project.build.directory}/api-baseline/adocfmt-release.jar</path>
+            </file>
+          </oldVersion>
+          <parameter>
+            <includes>
+              <include>org.drjekyll.adocfmt</include>
+            </includes>
+            <excludes>
+              <exclude>org.drjekyll.adocfmt.internal</exclude>
+            </excludes>
+            <onlyModified>true</onlyModified>
+            <breakBuildOnBinaryIncompatibleModifications>true</breakBuildOnBinaryIncompatibleModifications>
+            <breakBuildOnSourceIncompatibleModifications>true</breakBuildOnSourceIncompatibleModifications>
+          </parameter>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>cmp</goal>
+            </goals>
+            <phase>verify</phase>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
       </plugin>

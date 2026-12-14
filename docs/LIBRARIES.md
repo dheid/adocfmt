@@ -27,6 +27,7 @@ Add a row in the pull request that adds, replaces or rejects a dependency; analy
 | Error Prone                     | Build only                  | Finds bug patterns and enforces code rules while javac compiles; needs JDK 21+ to run.                        |
 | NullAway                        | Build only                  | Nullness check of the `@NullMarked` packages, as an Error Prone plugin.                                       |
 | SpotBugs, Find Security Bugs    | Build only                  | Bytecode analysis with security checks; findings in code scanning.                                            |
+| japicmp                         | Build only                  | Compares the public API of `core` with the latest release.                                                    |
 | ArchUnit                        | Test only                   | Keeps package boundaries, cycles and the library role of `core` as tests.                                     |
 | PMD and CPD                     | Build only                  | Design rules, the project's own XPath rules and duplicated code; findings in code scanning.                   |
 | extra-enforcer-rules (MojoHaus) | Build only                  | `enforceBytecodeVersion` guards the minimum Java version.                                                     |

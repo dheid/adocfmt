@@ -56,7 +56,9 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 - **Breaking Changes:** Per `README.md` ("Versioning"), **any change to formatting output is a
   breaking change** for downstream `--check` consumers, even if it looks like a bug fix. Any
   change to public API (`core` package classes, `AsciidocFormatterConfig` fields, CLI flags,
-  exit codes) requires explicit prior user approval and must be called out as breaking.
+  exit codes) requires explicit prior user approval and must be called out as breaking. `verify` compares the public
+  API of `core` with the latest release on Maven Central (japicmp, `core/pom.xml`; offline: `-Djapicmp.skip`); list an
+  approved incompatible change under its `<excludes>` and remove the entry after the release that contains it.
 - **Releases & CHANGELOG:** `CHANGELOG.md` and all version numbers are maintained by Release
   Please from the Conventional Commits on `main`. Do not edit `CHANGELOG.md` or bump versions by
   hand. Instead, propose a Conventional Commit message / PR title (`feat:`, `fix:`, `perf:`,
