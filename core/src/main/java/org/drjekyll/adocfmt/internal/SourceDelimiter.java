@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
+import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 
 /**
  * Ensures that {@code [source]} and {@code [listing]} attribute blocks are wrapped in {@code ----}
@@ -72,6 +73,8 @@ public class SourceDelimiter implements Runnable {
             result.add(next);
             bt.open(next);
             i++;
+          } else if ("--".equals(next.stripTrailing()) || VerbatimBlocks.isPlaceholder(next)) {
+            continue;
           } else if (!next.isBlank() && !next.startsWith("[")) {
             result.add("----");
             while (i < lines.size() && !lines.get(i).isBlank()) {

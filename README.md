@@ -19,11 +19,11 @@ The following transformations are available (default state shown):
 |          Transformation          | Default |                               Description                                |
 |----------------------------------|---------|--------------------------------------------------------------------------|
 | Normalize setext headings        | **on**  | Convert underline-style headings to ATX-style (`=` prefix)               |
-| Collapse consecutive blank lines | **on**  | Reduce runs of multiple blank lines to a single blank line               |
+| Collapse consecutive blank lines | **on**  | Reduce runs of blank lines to one, outside verbatim blocks and tables    |
 | One sentence per line            | **on**  | Reflow paragraphs and list items so each sentence starts on its own line |
 | Normalize block delimiters       | **on**  | Shorten delimiter lines to exactly four characters (e.g. `----`)         |
 | Remove trailing header `=` signs | **on**  | Strip trailing `=` from headings (e.g. `== Title ==` → `== Title`)       |
-| Remove trailing whitespace       | **on**  | Strip trailing whitespace from every line                                |
+| Remove trailing whitespace       | **on**  | Strip trailing whitespace from every line outside verbatim blocks        |
 | Ensure heading blank lines       | **on**  | Surround each section heading with exactly one blank line                |
 | Format tables                    | **on**  | Align table cells and format layouts                                     |
 | Title case                       | off     | Apply title-case formatting to section headings and block titles         |
@@ -34,7 +34,7 @@ The following transformations are available (default state shown):
 **Invariants guaranteed by every run:**
 
 - **Idempotent:** `format(format(x)) == format(x)`.
-- **Safe:** Delimited blocks (code, literal, passthrough), comments, directives, and YAML front matter are never modified.
+- **Safe:** The content of [verbatim blocks](#verbatim-blocks), comment blocks, directives, and YAML front matter is never modified.
 - **Semantic:** Input and output render to identical normalised HTML (verified via AsciidoctorJ in tests).
 - **Trailing Newline:** Formatted output always ends with exactly one newline.
 
@@ -129,6 +129,7 @@ Common abbreviations (e.g. `Dr.`, `etc.`, `ca.`) are recognised and do not trigg
 
 At most one consecutive blank line is permitted.
 Multiple blank lines carry no structural meaning in AsciiDoc and are collapsed to one.
+Verbatim blocks and tables keep theirs, because blank lines are significant there (e.g. in literal table cells).
 
 ```asciidoc
 // Before
@@ -143,6 +144,14 @@ First paragraph.
 
 Second paragraph.
 ```
+
+### Verbatim Blocks
+
+The content of listing (`----`), literal (`....`), passthrough (`++++`), comment (`////`) and backtick fenced blocks
+comes out byte for byte: no transformation applies to it, not even trailing whitespace removal. The same holds for
+`--` and `____` blocks styled `source`, `listing`, `literal`, `verse`, `pass`, `stem` or `comment`, and for verbatim
+blocks nested in other blocks or in table cells. An unclosed block reaches to the end of the enclosing block or of the
+document. The content of other blocks, such as example or sidebar blocks, is formatted like normal text.
 
 ### Block Delimiters
 

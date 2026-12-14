@@ -420,6 +420,7 @@ public class OneSentencePerLineApplier implements Runnable {
         || line.startsWith("<<<")
         || "'''".equals(line)
         || "+".equals(line)
+        || "--".equals(line)
         || line.endsWith(" +")) {
       return true;
     }
