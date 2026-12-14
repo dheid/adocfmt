@@ -43,7 +43,8 @@ does not mean that someone works on it.
   generated `CHANGELOG.md`). Locally, `./mvnw verify` formats the files in place; commit the result. CI runs
   `./mvnw verify -Dspotless.goal=check` instead, which changes nothing and fails on an unformatted file. To fix such a
   failure, run `./mvnw verify` (or only `./mvnw -N spotless:apply`) and commit the changes. Formatting needs JDK 21
-  or later; on JDK 17 to 20 the build skips it.
+  or later; on JDK 17 to 20 the build skips it. Spotless keeps an index of the files it formatted in `.cache/spotless/`
+  (ignored by Git, kept by `mvn clean`) and skips unchanged files; delete the folder to format every file again.
 - Every run must keep the [invariants](README.md#features): idempotent, protected regions untouched, semantically
   equivalent, one trailing newline.
 - A new or changed transformation is documented in [README *Code Style*](README.md#code-style).

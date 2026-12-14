@@ -15,3 +15,4 @@ dependency-reduced-pom.xml
 *.rpm
 *.deb
 .vscode
+.cache/

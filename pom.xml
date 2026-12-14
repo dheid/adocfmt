@@ -63,6 +63,16 @@
     <picocli.version>4.7.7</picocli.version>
     <!-- Spotless formats in place; CI passes -Dspotless.goal=check to fail on unformatted files. -->
     <spotless.goal>apply</spotless.goal>
+    <!-- Coverage gate of every module, the same as the CI rule (min-coverage-overall in ci.yml), so
+         that a local verify fails whenever CI would. A module may only raise it. -->
+    <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
+    <!-- Empty defaults for the two parts of Surefire's argLine: JaCoCo sets jacocoArgLine
+         (prepare-agent), and -DargLine=... on the command line adds JVM options. Both must exist,
+         or Surefire passes the literal text "@{jacocoArgLine}" when JaCoCo is skipped. -->
+    <jacocoArgLine/>
+    <argLine/>
+    <!-- `-pl cli -am -Dtest=SomeCliTest` must not fail in core, where no test matches. -->
+    <surefire.failIfNoSpecifiedTests>false</surefire.failIfNoSpecifiedTests>
   </properties>
 
   <dependencyManagement>
@@ -157,6 +167,17 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.7.0</version>
+          <configuration>
+            <!-- @{...} is resolved late, after prepare-agent has set jacocoArgLine; ${argLine} takes
+                 the command line value. A heap dump of an OutOfMemoryError lands in target/, where
+                 CI uploads it. -->
+            <argLine>@{jacocoArgLine} ${argLine} -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=${project.build.directory}</argLine>
+            <!-- Silences AsciidoctorJ's console logging of the invalid documents the tests use. -->
+            <systemPropertyVariables>
+              <java.util.logging.config.file>${maven.multiModuleProjectDirectory}/.mvn/test-logging.properties</java.util.logging.config.file>
+            </systemPropertyVariables>
+            <!-- forkCount stays at its default of 1: 2 forks took as long, 4 longer (2026-12). -->
+          </configuration>
         </plugin>
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
@@ -193,6 +214,12 @@
         <artifactId>spotless-maven-plugin</artifactId>
         <inherited>false</inherited>
         <configuration>
+          <!-- Skips files unchanged since the last run. The index lives outside target/, so that
+               `mvn clean` keeps it; a fresh checkout (CI) has none and checks every file. -->
+          <upToDateChecking>
+            <enabled>true</enabled>
+            <indexFile>${maven.multiModuleProjectDirectory}/.cache/spotless/${project.artifactId}.index</indexFile>
+          </upToDateChecking>
           <java>
             <includes>
               <include>**/*.java</include>
@@ -239,6 +266,61 @@
               <goal>${spotless.goal}</goal>
             </goals>
             <phase>process-sources</phase>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- Measures and checks every module; the gate is jacoco.minimum.coverage. -->
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+            <configuration>
+              <!-- Not argLine, so that -DargLine=... on the command line does not replace the agent. -->
+              <propertyName>jacocoArgLine</propertyName>
+            </configuration>
+          </execution>
+          <execution>
+            <id>report</id>
+            <goals>
+              <goal>report</goal>
+            </goals>
+            <phase>verify</phase>
+          </execution>
+          <execution>
+            <id>check</id>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <phase>verify</phase>
+            <configuration>
+              <rules>
+                <rule>
+                  <element>BUNDLE</element>
+                  <limits>
+                    <limit>
+                      <counter>INSTRUCTION</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.minimum.coverage}</minimum>
+                    </limit>
+                    <limit>
+                      <counter>LINE</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.minimum.coverage}</minimum>
+                    </limit>
+                    <limit>
+                      <counter>BRANCH</counter>
+                      <value>COVEREDRATIO</value>
+                      <minimum>${jacoco.minimum.coverage}</minimum>
+                    </limit>
+                  </limits>
+                </rule>
+              </rules>
+            </configuration>
           </execution>
         </executions>
       </plugin>

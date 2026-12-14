@@ -187,8 +187,9 @@ java -jar cli/target/adocfmt.jar --help                  # run the built CLI (af
 ```
 
 - **Never leave out `-am` with `-pl`:** without it Maven takes the other modules (for `cli`: `core`) from
-  `~/.m2/repository`, which may be outdated or come from another checkout. Add
-  `-Dsurefire.failIfNoSpecifiedTests=false` when `-Dtest` matches tests in only some of the modules built.
+  `~/.m2/repository`, which may be outdated or come from another checkout. A `-Dtest` that matches tests in only some
+  of the modules built is fine (the POM sets `surefire.failIfNoSpecifiedTests=false`); `-DargLine=...` adds options
+  to the test JVMs without switching off coverage.
 - **No `clean` before a build:** it only costs time, because the compiler recompiles changed sources and removes the
   classes of deleted ones. Add `clean` only after deleting or moving resources (fixtures included), because those stay
   in `target/` otherwise, after changing compiler options in a POM, because the compiler plugin does not recompile
@@ -207,8 +208,10 @@ java -jar cli/target/adocfmt.jar --help                  # run the built CLI (af
   those hunks.
 - Every glob that scans the repository (Spotless, and any future plugin or script) must exclude
   `.claude/worktrees/**`; agent worktrees live there and must not be reformatted by the main checkout.
-- **Coverage:** JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage** overall and on
-  changed files (`.github/workflows/ci.yml`). New code must not drop coverage below this threshold.
+- **Coverage:** JaCoCo measures every module; `./mvnw -B verify` fails below **80%** instructions, lines or branches
+  per module (property `jacoco.minimum.coverage` in the parent POM), the same rule CI enforces overall and on changed
+  files (`.github/workflows/ci.yml`). Lombok-generated code is not counted (`lombok.config`). New code must not drop
+  coverage below this threshold.
 - Coverage must never decrease ([#81](https://github.com/dheid/adocfmt/issues/81)). Do not build `main` again to
   compare: every push to `main` stores the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
   After `./mvnw -B verify`, this prints the line coverage of `main` and then of your branch:
