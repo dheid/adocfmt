@@ -126,7 +126,8 @@ Pause after drafting and wait for human review before writing any implementation
    (section 7).
 2. **Check the spec:** look for the requested behavior in `README.md`'s Code Style section and the fixtures. If no
    spec covers it, draft `spec_draft.md` (section 3) and pause for human review — do not proceed to implementation.
-3. **Analyse the impact:** transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
+3. **Analyse the impact** (read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a package or a
+   transformer, or when unsure where a class belongs; a transformation is a class of its own): transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
    `block/`, `line/`, `setext/`, and top-level per-transformer classes), are wired together in `AsciidocFormatter`,
    configured via `AsciidocFormatterConfig`, and exposed as CLI flags in `cli/.../AsciidocFormatterCli.java`. Check
    whether a change to one transformer interacts with others (e.g., blank-line handling around tables and around
