@@ -495,6 +495,45 @@ class AsciidocFormatterCliTest {
   // Helpers
   // -------------------------------------------------------------------------
 
+  @Test
+  void tableMaxLineWidthBelowMinimumIsRejected() throws Exception {
+    Path file = writeFile("a.adoc", "text   \n");
+
+    for (String value : new String[] {"0", "-5", "-99999999999"}) {
+      assertThat(stderrOf("--write", "--table-max-line-width=" + value, file.toString()))
+          .isEqualTo(
+              "adocfmt: --table-max-line-width: value "
+                  + value
+                  + " is out of range (minimum 1)"
+                  + System.lineSeparator());
+    }
+
+    assertThat(Files.readString(file)).isEqualTo("text   \n");
+  }
+
+  @Test
+  void tooLargeTableMaxLineWidthIsReportedAsOutOfRange() {
+    assertThat(stderrOf("-tmlw=99999999999", "--format-tables=false"))
+        .isEqualTo(
+            "adocfmt: --table-max-line-width: value 99999999999 is out of range (maximum 2147483647)"
+                + System.lineSeparator());
+  }
+
+  @Test
+  void nonNumericTableMaxLineWidthIsAUsageError() {
+    assertThat(stderrOf("--table-max-line-width=abc"))
+        .startsWith("Invalid value for option '--table-max-line-width': 'abc' is not an int")
+        .contains("Usage:");
+  }
+
+  @Test
+  void smallestAndLargestTableMaxLineWidthAreAccepted() throws Exception {
+    Path file = writeFile("a.adoc", "text\n");
+
+    assertThat(execute("--check", "-tmlw=1", file.toString())).isZero();
+    assertThat(execute("--check", "-tmlw=2147483647", file.toString())).isZero();
+  }
+
   private Path writeFile(String name, String content) throws Exception {
     Path file = tempDir.resolve(name);
     Files.writeString(file, content, StandardCharsets.UTF_8);

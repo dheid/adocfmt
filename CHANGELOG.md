@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Breaking:** `--table-max-line-width` rejects values below `1` with exit status `2` instead of accepting them. A number too large for the option is reported as out of range.
 - **Breaking:** error messages now follow the GNU format `adocfmt: FILE: message` and include the operating system's reason, for example `adocfmt: docs/a.adoc: cannot read: Permission denied` instead of `Not readable: docs/a.adoc`. Mixed line endings are reported as `adocfmt: docs/a.adoc: mixed line endings`, and standard input is called `(standard input)`. Scripts that match the old texts must be updated. Exit statuses are unchanged.
 - **Breaking:** `--check` no longer prints `Would format <file>`, so scripts that grep for that line will stop matching. Exit codes are unchanged.
 - `--check` now prints a diff of each change instead of only `Would format <file>`, in the style of `rustfmt --check`. Each hunk starts with `Diff in <file> at line <n>:`, followed by the removed (`-`) and added (`+`) lines with three lines of context. Removed and added lines are coloured red and green when the output is a terminal.
