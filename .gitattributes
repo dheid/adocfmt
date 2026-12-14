@@ -1,0 +1,11 @@
+# adocfmt preserves line endings, so fixtures and scripts need the same bytes on every platform.
+* text=auto eol=lf
+
+*.sh text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+
+# Byte-exact fixtures (CRLF or mixed line endings) go here: Git must never convert them.
+core/src/test/resources/fixtures/line-endings/** -text
