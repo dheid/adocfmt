@@ -61,6 +61,15 @@ is, in order of authority:
 4. **`core/src/test/resources/fixtures/**Before.adoc` / `**After.adoc` pairs** — the closest thing
    this project has to acceptance-test specs. Each transformation/option area has its own
    subdirectory (e.g. `fixtures/table/`, `fixtures/options/`).
+5. **`docs/cli-guidelines.md`** — the binding contract for everything outside the Java API: CLI
+   options and their naming, stdout/stderr usage, exit statuses, error message format, color,
+   `--help`/`--version`, file writes, environment variables, configuration locations, wrapper
+   scripts (`pre-commit/adocfmt.sh`, `cli/adocfmt-launcher.sh`, `action.yml`) and the package
+   layout (`nfpm.yaml`). It integrates POSIX Utility Conventions, the GNU Coding Standards,
+   clig.dev, 12 Factor CLI Apps, the Heroku CLI Style Guide, the Thoughtworks CLI guidelines, the
+   XDG Base Directory Specification, FHS/Debian Policy and the ANSI/`NO_COLOR`/`FORCE_COLOR`
+   conventions as numbered rules (`CLI-…`). Its section 6 lists where the current implementation
+   still deviates; fix those only through an approved spec, never as a drive-by change.
 
 **For any new feature, draft a `spec_draft.md`** (scratch, not committed) containing:
 - **User Story:** who wants this and why.
@@ -68,8 +77,12 @@ is, in order of authority:
 (matching the README's existing style) — this project's natural "Given/When/Then" is literal
 input/output text.
 - **Data Contract:** exact new/changed field(s) on `AsciidocFormatterConfig` and/or new CLI
-flag(s) (long + short alias, default value), matching the existing table conventions in
-`README.md`.
+flag(s) (long kebab-case name, optional single-character short alias, default value), matching the
+existing table conventions in `README.md` and the naming rules of `docs/cli-guidelines.md`
+(`CLI-ARG`, `CLI-NAME`).
+- **CLI impact (if the CLI, a script, the Action or the packages change):** the
+`docs/cli-guidelines.md` rules that apply, cited by ID, and the filled-in review checklist from its
+section 7.
 - **Invariant impact:** explicitly confirm the change preserves idempotence, protected regions,
 and semantic equivalence, or explain why an exception is justified.
 
@@ -85,7 +98,9 @@ Pause after drafting and wait for human review before writing any implementation
    `setext/`, and top-level per-transformer classes), are wired together in
    `AsciidocFormatter`, configured via `AsciidocFormatterConfig`, and exposed as CLI flags in
    `cli/.../AsciidocFormatterCli.java`. Check whether a change to one transformer interacts with
-   others (e.g., blank-line handling around tables and around headings).
+   others (e.g., blank-line handling around tables and around headings). For any change to the
+   CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read `docs/cli-guidelines.md` first and
+   identify the rules (`CLI-…` IDs) the change must satisfy.
 3. **Test-First Implementation:** Add fixture pairs under
    `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
    `<name>After.adoc`, and/or a focused unit test in the matching
@@ -127,7 +142,14 @@ below this threshold.
 transformations rather than adding branches to an existing class.
 - Configuration is immutable and built via the Lombok `@Builder` pattern on
 `AsciidocFormatterConfig`; new options are added as new builder fields with an explicit
-default, mirrored as a new CLI flag (long name + short alias) in `AsciidocFormatterCli`.
+default, mirrored as a new CLI flag in `AsciidocFormatterCli`: a long kebab-case name, boolean
+switches as picocli negatable options (`--x` / `--no-x`), and a short alias only if the option is
+used often and the alias is exactly one character (`docs/cli-guidelines.md`, CLI-ARG-4/5/7).
+Existing multi-character aliases such as `-nsh` stay for compatibility; do not add new ones.
+- CLI behavior follows `docs/cli-guidelines.md`: stdout carries only the product (formatted text
+or the `--check` diff), every message goes to stderr, exit statuses are 0 (ok), 1 (`--check`
+found changes, nothing else) and 2 (any error), errors read `adocfmt: FILE: message`, and color
+is decided per stream by `--color`, `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb` and TTY detection.
 - Tests favor **fixture-file pairs** (Before/After `.adoc` files) exercised through
 `AsciidocFormatterTestSupport`, plus AsciidoctorJ-based semantic-equivalence checks, over
 large inline string literals.
@@ -144,6 +166,10 @@ change per `README.md`).
 - No hardcoded secrets, credentials, or machine-specific paths.
 - No unhandled checked exceptions swallowed silently — follow the existing pattern of narrow,
 well-named exception types (e.g. `UnsupportedLineEndingException`).
+- No CLI change that violates a MUST rule of `docs/cli-guidelines.md`; in particular no messages on
+stdout, no new meaning for exit status 1, no ANSI escape sequences in files or in formatted
+output, no prompts, spinners, pagers, telemetry or network access from the jar, no multi-character
+short options, and no package files below `/usr/local` or `/opt`.
 
 ## 6. Definition of Done (DoD)
 
@@ -160,6 +186,9 @@ A task is considered complete ONLY when:
   invariants are preserved (verified by tests, not assumed).
 - [ ] `README.md` (Code Style / CLI options tables) and `CHANGELOG.md` are updated if the change
   is user-visible.
+- [ ] CLI, script, Action and packaging changes satisfy `docs/cli-guidelines.md` (review checklist
+  in its section 7), and its section 6 "Known deviations" is updated when a deviation is fixed or
+  introduced.
 - [ ] No git commits, stages, or pushes were executed by the agent.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —

@@ -512,6 +512,7 @@ adocfmt uses Semantic Versioning. Note that any change to formatting output cons
 - **License:** [Apache License, Version 2.0](LICENSE)
 - **Author:** Daniel Heid
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **CLI Guidelines:** [docs/cli-guidelines.md](docs/cli-guidelines.md)
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
