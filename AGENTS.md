@@ -23,7 +23,7 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 
 ## 2. Strict Constraints & Guardrails
 
-- **Git & Commits:** Agents MAY stage, commit and push their own work, under these rules:
+- **Git & Commits:** Agents MAY stage, commit, push and merge their own work, under these rules:
   - Commit only after `./mvnw -B verify` passed, and only the files that belong to the task — no
     scratch files such as `spec_draft.md`, no build output, no secrets.
   - Work on a feature branch; never commit or push directly to `main`.
@@ -32,6 +32,11 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
     changes with `!` or a `BREAKING CHANGE:` footer.
   - Never rewrite published history: no `git push --force`, no rebasing or amending commits that
     were already pushed.
+  - Agents MAY merge the pull request they opened for their task, without a human review: by
+    squash, once every required check is green and every review comment is addressed.
+  - Never bypass the ruleset (`gh pr merge --admin`), even if the token in use allows it.
+  - Never merge a Release Please pull request (it publishes a release) or a pull request that
+    needs a manual step by the maintainer first, such as creating a secret.
   - `git tag` stays reserved for the human developer: pushing a `v*` tag triggers the release
     workflow (`.github/workflows/release.yml`).
 - **Scope Limits:** Modify only files directly relevant to the current spec. Do not opportunistically
@@ -216,7 +221,7 @@ A task is considered complete ONLY when:
   `docs/SUPPLY_CHAIN.md`.
 - [ ] Every issue the agent created or worked on has one label from each label category and a
   milestone (see §7).
-- [ ] Commits and pushes by the agent (if any) follow §2 "Git & Commits": feature branch, after a
+- [ ] Commits, pushes and merges by the agent (if any) follow §2 "Git & Commits": feature branch, after a
   green `./mvnw -B verify`, Conventional Commits, no force-push, no tags.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —

@@ -44,8 +44,9 @@ or release files.
   request; never push to `main` or weaken the ruleset (see "Protection of `main`" in
   [CONTRIBUTING.md](../CONTRIBUTING.md)). If a required check is renamed, update the ruleset in the same change and tell
   the maintainer.
-- **Code-Review** ([#65](https://github.com/dheid/adocfmt/issues/65)): agents never approve or merge their own pull
-  requests; keep `.github/CODEOWNERS` current.
+- **Code-Review** ([#65](https://github.com/dheid/adocfmt/issues/65)): agents never approve pull requests; they merge
+  their own only under the rules of [AGENTS.md](../AGENTS.md) §2. Merges without approval keep this check low, which is
+  accepted. Keep `.github/CODEOWNERS` current.
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
   workflows. Never upload hand-built artifacts and never replace files of a published release. Signatures and provenance
   are attached by the workflow.
