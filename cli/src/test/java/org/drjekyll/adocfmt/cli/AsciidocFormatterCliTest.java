@@ -25,9 +25,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
 import java.util.function.IntSupplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -197,6 +201,88 @@ class AsciidocFormatterCliTest {
               "adocfmt: " + file + ": cannot write: Permission denied" + System.lineSeparator());
     } finally {
       file.toFile().setWritable(true);
+    }
+  }
+
+  @Test
+  void writeAlreadyFormattedFileKeepsModificationTime() throws Exception {
+    Path file = writeFile("test.adoc", FORMATTED);
+    FileTime past = FileTime.from(Instant.parse("2020-01-01T00:00:00Z"));
+    Files.setLastModifiedTime(file, past);
+
+    assertThat(execute("--write", file.toString())).isZero();
+
+    assertThat(Files.getLastModifiedTime(file)).isEqualTo(past);
+  }
+
+  @Test
+  void writeThroughSymbolicLinkFormatsTargetAndKeepsLink() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("real"));
+    Path target = writeFile(dir, "test.adoc", UNFORMATTED);
+    Path link = AtomicFileWriterTest.createSymbolicLink(tempDir.resolve("link.adoc"), target);
+
+    ByteArrayOutputStream stdout = captureStdout(() -> execute("--write", link.toString()));
+
+    assertThat(Files.isSymbolicLink(link)).isTrue();
+    assertThat(Files.readSymbolicLink(link)).isEqualTo(target);
+    assertThat(Files.readString(target, StandardCharsets.UTF_8)).isEqualTo("== title\n");
+    assertThat(stdout.toString(StandardCharsets.UTF_8))
+        .isEqualTo("Formatted " + link + System.lineSeparator());
+  }
+
+  @Test
+  void writeIgnoresLeftoverTemporaryFileOfCrashedRun() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    Path leftover = writeFile(".test.adoc.123.tmp", "partial");
+
+    assertThat(execute("--write", tempDir.toString())).isZero();
+
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("== title\n");
+    assertThat(Files.readString(leftover, StandardCharsets.UTF_8)).isEqualTo("partial");
+  }
+
+  @Test
+  void writeInReadOnlyDirectoryFailsBeforeChangingAnyFile() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("readonly"));
+    Path file = writeFile(dir, "test.adoc", UNFORMATTED);
+    assumeTrue(dir.toFile().setWritable(false), "cannot make directory read-only on this platform");
+    try {
+      assumeTrue(!Files.isWritable(dir), "write permission is not enforced (e.g. running as root)");
+      assertThat(stderrOf("--write", file.toString()))
+          .isEqualTo(
+              "adocfmt: " + file + ": cannot write: Permission denied" + System.lineSeparator());
+      assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo(UNFORMATTED);
+    } finally {
+      dir.toFile().setWritable(true);
+    }
+  }
+
+  @Test
+  void writeFailureIsReportedForOperandAndKeepsOriginal() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    AtomicFileWriter failing =
+        new AtomicFileWriter((temp, target) -> {
+          throw new FileSystemException(temp.toString(), null, "No space left on device");
+        });
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+
+    int exitCode =
+        captureStderr(
+            stderr,
+            () ->
+                new CommandLine(new AsciidocFormatterCli(failing))
+                    .execute("--write", file.toString()));
+
+    assertThat(exitCode).isEqualTo(2);
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
+        .isEqualTo(
+            "adocfmt: "
+                + file
+                + ": cannot write: No space left on device"
+                + System.lineSeparator());
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo(UNFORMATTED);
+    try (Stream<Path> files = Files.list(tempDir)) {
+      assertThat(files).containsExactly(file);
     }
   }
 

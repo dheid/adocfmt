@@ -313,7 +313,9 @@ The rules are written for what adocfmt is:
 - **CLI-ROB-2** In-place writes MUST be atomic: write the new content to a temporary file **in the same directory** as
   the target (so the rename stays on one file system), copy the original permissions, then `Files.move(…,
   ATOMIC_MOVE, REPLACE_EXISTING)`. An interrupted or failed run leaves every file either completely old or completely
-  new. [clig "crash-only", GNU §4.2]
+  new. There is no non-atomic fallback. The replaced file gets a new inode: other hard links keep the old content,
+  and owner, group, ACLs and extended attributes beyond the POSIX permissions are not copied (as with `sed -i`).
+  [clig "crash-only", GNU §4.2]
 - **CLI-ROB-3** A symbolic link operand MUST stay a link: its target's content is replaced, not the link itself.
   Unchanged files MUST NOT be written at all (their modification time stays untouched). [clig "expect misuse"]
 - **CLI-ROB-4** Temporary files are created with exclusive creation and owner-only permissions (`Files.createTempFile`)
@@ -501,7 +503,6 @@ it is changed; items marked **breaking** change behavior that scripts can observ
 | CLI-EXIT-5            | The first failing file aborts the run                                                                                                    | Process all files, report all errors                               | no           |
 | CLI-IO-5              | A file whose bytes happen to be detected as some charset (for example binary data) is formatted                                          | Reject non-text input                                              | **breaking** |
 | CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no           |
-| CLI-ROB-2             | `-w` writes with `Files.write` directly into the target                                                                                  | Atomic replace                                                     | no           |
 | CLI-SH-2              | `pre-commit/adocfmt.sh` prints `Downloading adocfmt …` to stdout; errors lack the program prefix                                         | stderr, `adocfmt:` prefix                                          | no           |
 | CLI-SH-3              | The wrapper downloads directly to the cache path; an interrupted download leaves a corrupt jar that is reused                            | Download to a temporary file, verify, then move                    | no           |
 | CLI-SH-4              | The wrapper accepts a relative `XDG_CACHE_HOME` and creates the cache with default permissions                                           | Ignore relative values, create with `0700`                         | no           |

@@ -335,7 +335,7 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 
 |                   Option                    | Default |                                Description                                |
 |---------------------------------------------|---------|---------------------------------------------------------------------------|
-| `-w`, `--write`                             | --      | Write formatted content back to files                                     |
+| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks      |
 | `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified |
 | `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                            |
 | `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                          |
