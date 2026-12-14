@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -57,7 +58,11 @@ class VerbatimBlocksTest {
         "asciidocTableCell",
         "literalTableCell",
         "nestedDelimiterLines",
-        "unclosed"
+        "unclosed",
+        "emptyBlock",
+        "sourceBeforeLongDelimiters",
+        "unclosedNestedDelimiter",
+        "nestedInCompounds"
       })
   void keepsVerbatimContent(String name) throws IOException, UnsupportedLineEndingException {
     String input = readFixture(name);
@@ -73,6 +78,14 @@ class VerbatimBlocksTest {
     String expected = readFixture("compoundAfter").replace("\n", lineEnding);
 
     assertThat(ALL_OPTIONS.format(input)).isEqualTo(expected);
+  }
+
+  @Test
+  void endsUnclosedVerbatimBlockWithItsEnclosingBlock()
+      throws IOException, UnsupportedLineEndingException {
+    String input = readFixture("unclosedInExampleBefore");
+
+    assertThat(ALL_OPTIONS.format(input)).isEqualTo(readFixture("unclosedInExampleAfter"));
   }
 
   private static String readFixture(String name) throws IOException {
