@@ -1,1 +1,13 @@
+# Every pull request automatically asks the maintainer for review ...
 * @dheid
+
+# ... except the files Dependabot changes (dependency and action bumps). Those pull requests are
+# merged automatically once the required checks are green (see
+# .github/workflows/dependabot-auto-merge.yml), so they must not ask for a review. The last
+# matching pattern wins; no owner listed = no review request.
+/pom.xml
+/*/pom.xml
+/action.yml
+/.github/workflows/
+/.github/actions/
+/.mvn/wrapper/
