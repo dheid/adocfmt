@@ -19,7 +19,7 @@ contributors and AI agents alike, and in the guides under [docs/](docs).
 - Write in English.
 
 The maintainer triages every issue with labels and a milestone ([rules](AGENTS.md#7-issue-triage-labels--milestones));
-you don't need to set them. A new issue is assigned to the maintainer automatically, which marks it for triage and
+you don't need to set them. Optional area labels and `bug prevention` group issues across milestones. A new issue is assigned to the maintainer automatically, which marks it for triage and
 does not mean that someone works on it.
 
 ## 2. Set up your machine

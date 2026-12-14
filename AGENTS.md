@@ -352,6 +352,10 @@ may be added on top.
 | Claude model  | `claude-model: haiku`, `claude-model: sonnet`, `claude-model: opus`, `claude-model: fable`                         | Recommended Claude model: Haiku for mechanical, well-specified work; Sonnet for routine engineering; Opus for design-heavy or tricky work; Fable for the hardest, open-ended work. |
 | Claude effort | `claude-effort: low`, `claude-effort: medium`, `claude-effort: high`, `claude-effort: xhigh`, `claude-effort: max` | Recommended reasoning effort for that model.                                                                                                                                       |
 
+- **Optional labels:** add the fitting area (`area: core`, `area: cli`, `area: packaging`, `area: ci`, `area: docs`,
+  `area: checks`). `area: checks` goes on every issue that introduces an automatic check, and `bug prevention` on every
+  issue that prevents defects before users see them (tests, invariant checks, fuzzing, stricter compiler, build or
+  review rules), so that this work can be planned across milestones.
 - **Milestone:** assign the milestone the issue belongs to. If none fits, propose a new milestone
   to the user instead of leaving the issue without one.
 - **Choosing values:** base size and model on the issue's acceptance criteria, not on its
