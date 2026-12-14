@@ -59,6 +59,8 @@
     <lombok.version>1.18.48</lombok.version>
     <icu4j.version>79.1</icu4j.version>
     <archunit.version>1.5.1</archunit.version>
+    <japicmp.version>0.28.0</japicmp.version>
+    <japicmp.skip>false</japicmp.skip>
     <jspecify.version>1.0.1</jspecify.version>
     <asciidoctorj.version>3.1.0</asciidoctorj.version>
     <picocli.version>4.7.7</picocli.version>

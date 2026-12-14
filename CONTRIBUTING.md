@@ -47,6 +47,8 @@ does not mean that someone works on it.
 - [PMD](https://pmd.github.io/) and its copy/paste detector CPD check the sources of both modules, tests included, in
   `verify`; findings fail the build and show up in code scanning. The rules, the project's own among them, and the
   reason for every exclusion are in [`config/pmd/ruleset.xml`](config/pmd/ruleset.xml).
+- [japicmp](https://siom79.github.io/japicmp/) fails `verify` when the public API of `core` is no longer compatible
+  with the latest release ([breaking changes](AGENTS.md#2-strict-constraints--guardrails)).
 - [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes. The
   `ArchitectureTest` classes of both modules enforce its boundaries with [ArchUnit](https://www.archunit.org/): `cli`
   uses only the public API of `core`, the packages are free of cycles, and `core` stays a library.
