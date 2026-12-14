@@ -71,10 +71,10 @@ jobs:
         if: steps.change.outputs.docs-only == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: ./mvnw -B -ntp -N spotless:check -DspotlessFiles='.*\.md'
-      - name: Build, test, format and check coverage
+      - name: Build, test, check format and coverage
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify
+        run: ./mvnw -B -ntp verify -Dspotless.goal=check
       - name: Check the shell scripts
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash

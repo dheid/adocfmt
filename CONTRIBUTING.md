@@ -97,6 +97,10 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 
 - **Java**: Current LTS (21) is recommended for development; the library targets Java 17 bytecode.
 - **Maven**: Multi-module setup (`core`, `cli`).
+- **Formatting**: [Spotless](https://github.com/diffplug/spotless) formats Java, `pom.xml` and Markdown (except the
+  generated `CHANGELOG.md`). Locally, `./mvnw verify` formats the files in place; commit the result. CI runs
+  `./mvnw verify -Dspotless.goal=check` instead, which changes nothing and fails on an unformatted file. To fix such a
+  failure, run `./mvnw verify` (or only `./mvnw -N spotless:apply`) and commit the changes.
 
 ## Dependency Rules
 
