@@ -148,6 +148,8 @@ does — this is the command that must pass before any task is considered done).
 auto-applied by the Spotless plugin during `process-sources` — running `./mvnw verify` both
 formats and builds. There is no separate "check" formatting step to invoke manually; just run
 the build.
+- Every glob that scans the repository (Spotless, and any future plugin or script) must exclude
+`.claude/worktrees/**`; agent worktrees live there and must not be reformatted by the main checkout.
 - Coverage: JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage**
 overall and on changed files (`.github/workflows/ci.yml`). New code must not drop coverage
 below this threshold.
