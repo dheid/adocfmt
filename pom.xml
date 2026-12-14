@@ -609,6 +609,9 @@
       <id>error-prone</id>
       <activation>
         <jdk>[21,)</jdk>
+        <property>
+          <name>!quick</name>
+        </property>
       </activation>
       <build>
         <pluginManagement>
@@ -669,6 +672,22 @@
       <properties>
         <spotless.apply.skip>true</spotless.apply.skip>
         <spotless.check.skip>true</spotless.check.skip>
+      </properties>
+    </profile>
+    <profile>
+      <!-- -Dquick: compile and test without the static analysis, for quick local iterations; the
+           error-prone profile is off with it, too. CI never uses it. -->
+      <id>quick</id>
+      <activation>
+        <property>
+          <name>quick</name>
+        </property>
+      </activation>
+      <properties>
+        <spotbugs.skip>true</spotbugs.skip>
+        <pmd.skip>true</pmd.skip>
+        <cpd.skip>true</cpd.skip>
+        <japicmp.skip>true</japicmp.skip>
       </properties>
     </profile>
     <profile>

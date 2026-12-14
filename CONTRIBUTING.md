@@ -38,6 +38,12 @@ does not mean that someone works on it.
 - [Test rules](AGENTS.md#5-project-facts-commands--repository-specific-rules): test-driven, with Before/After fixture
   pairs.
 - [Code quality rules](docs/code-quality.md) for Java, tests included.
+- Static analysis: every check runs in `./mvnw verify`, and a finding fails the build. `./mvnw verify -Dquick` skips
+  Error Prone, NullAway, SpotBugs, PMD, CPD and japicmp for a quick local iteration; CI never uses it. A finding is
+  fixed, not suppressed ([suppressions](docs/code-quality.md#8-suppressions-are-the-last-resort)).
+- A new check is bound to `verify`, has its version in the parent POM (so Dependabot keeps it current), fails instead
+  of only reporting, comes without a baseline of old findings, adds nothing to the runtime dependencies of `core`,
+  uploads SARIF to code scanning if it can, is switched off by `-Dquick` and is described here.
 - Nullness: every package is `@NullMarked` ([JSpecify](https://jspecify.dev/); a new package needs a
   `package-info.java`), so types are non-null unless annotated `@Nullable`.
   [NullAway](https://github.com/uber/NullAway) checks this as part of Error Prone on JDK 21 and later.
