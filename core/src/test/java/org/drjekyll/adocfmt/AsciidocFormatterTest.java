@@ -160,6 +160,38 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  void oneSentencePerLineKeepsTemplateTagsIntact() throws Exception {
+    AsciidocFormatterConfig config =
+        AsciidocFormatterConfig.builder().oneSentencePerLine(true).build();
+    testResource(
+        "fixtures/templates/templateTagsBefore.adoc",
+        "fixtures/templates/templateTagsAfter.adoc",
+        config);
+  }
+
+  @Test
+  void oneSentencePerLineWithTemplateTagsPreservesSemantics() throws Exception {
+    String input = readResource("fixtures/templates/templateTagsBefore.adoc");
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(AsciidocFormatterConfig.builder().oneSentencePerLine(true).build());
+    String output = formatter.format(input);
+    try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
+      Options options = Options.builder().safe(SafeMode.SAFE).standalone(false).build();
+      assertThat(normalizeHtml(asciidoctor.convert(output, options)))
+          .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
+    }
+  }
+
+  @Test
+  void oneSentencePerLineWithTemplateTagsIsIdempotent() throws Exception {
+    String input = readResource("fixtures/templates/templateTagsBefore.adoc");
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(AsciidocFormatterConfig.builder().oneSentencePerLine(true).build());
+    String output = formatter.format(input);
+    assertThat(formatter.format(output)).isEqualTo(output);
+  }
+
+  @Test
   void keepsFrontMatter() throws Exception {
     testResource(
         "fixtures/frontmatter/frontMatterBefore.adoc",

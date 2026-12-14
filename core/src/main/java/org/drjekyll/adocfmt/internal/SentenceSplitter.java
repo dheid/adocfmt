@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** Splits the text of a paragraph into its sentences. */
+/** Splits the text of a paragraph into its sentences, never inside a template tag. */
 final class SentenceSplitter {
 
   // Known abbreviations that end with a period but do not end a sentence
@@ -199,7 +199,10 @@ final class SentenceSplitter {
     int start = 0;
     int i = 0;
     while (i < text.length()) {
-      if (text.startsWith("..", i)) {
+      int afterTag = TemplateTags.skip(text, i);
+      if (afterTag > i) {
+        i = afterTag;
+      } else if (text.startsWith("..", i)) {
         i = skipDots(text, i);
       } else if (isTerminator(text.charAt(i))) {
         int end = skipClosingChars(text, i + 1);

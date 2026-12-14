@@ -1,0 +1,16 @@
+= Template tags
+
+See {% include note.html content="A. Bc. Def." %} for details. Next sentence.
+
+First {%- assign x = "Y. Z." -%} here. Then {{< note "A. Bc. Def." >}} here. Also {{% hint "Bc. Def." %}} here. End.
+
+Hello   {{ page.title  |  append: ". Mr. X" }} there. Bye.
+
+Version {version} is out. See {{ site.url }} for it. Done.
+
+Some text. {% include note.html
+content="Bc. Def." %} More. Last.
+
+Type {{ to start. Then more.
+
+* See {% include note.html content="A. Bc. Def." %} for details. Next sentence.
