@@ -111,6 +111,12 @@ The build enforces these rules, so `./mvnw -B verify` fails when one is broken:
 - Declare what you use and use what you declare (`dependency:analyze-only`). The exceptions are
   listed with their reason in the parent `pom.xml`.
 
+## Code Quality
+
+Java code in `core` and `cli`, tests included, follows [docs/code-quality.md](docs/code-quality.md): naming, modern
+Java, Lombok, design, honest test APIs, the Clean Code yardstick, the Boy Scout Rule and when a check finding may be
+suppressed (almost never). Its last sections list which tools will enforce which rule.
+
 ## Command-Line Interface Guidelines
 
 The `adocfmt` command, its wrapper scripts, the GitHub Action and the release packages follow
