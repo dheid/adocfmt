@@ -23,10 +23,17 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 
 ## 2. Strict Constraints & Guardrails
 
-- **Git & Commits:** DO NOT commit, stage, or push under any circumstances. `git add`,
-  `git commit`, `git push`, and `git tag` are reserved for the human developer. If asked to
-  "commit this," perform the work and stop — do not run the commit yourself unless explicitly
-  instructed per single action in that message.
+- **Git & Commits:** Agents MAY stage, commit and push their own work, under these rules:
+  - Commit only after `mvn -B verify` passed, and only the files that belong to the task — no
+    scratch files such as `spec_draft.md`, no build output, no secrets.
+  - Work on a feature branch; never commit or push directly to `main`.
+  - Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/)
+    (`feat:`, `fix:`, `docs:`, `chore:`, `build:`, …) like the existing history; mark breaking
+    changes with `!` or a `BREAKING CHANGE:` footer.
+  - Never rewrite published history: no `git push --force`, no rebasing or amending commits that
+    were already pushed.
+  - `git tag` stays reserved for the human developer: pushing a `v*` tag triggers the release
+    workflow (`.github/workflows/release.yml`).
 - **Scope Limits:** Modify only files directly relevant to the current spec. Do not opportunistically
   refactor unrelated code, reformat unrelated files, or "clean up" code outside the task's scope.
 - **Breaking Changes:** Per `README.md` ("Versioning"), **any change to formatting output is a
@@ -189,7 +196,8 @@ A task is considered complete ONLY when:
 - [ ] CLI, script, Action and packaging changes satisfy `docs/cli-guidelines.md` (review checklist
   in its section 7), and its section 6 "Known deviations" is updated when a deviation is fixed or
   introduced.
-- [ ] No git commits, stages, or pushes were executed by the agent.
+- [ ] Commits and pushes by the agent (if any) follow §2 "Git & Commits": feature branch, after a
+  green `mvn -B verify`, Conventional Commits, no force-push, no tags.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —
   remove them once the corresponding spec has been folded into `README.md`/fixtures).
