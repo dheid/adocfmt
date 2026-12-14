@@ -15,7 +15,11 @@
  */
 package org.drjekyll.adocfmt.cli;
 
+import com.ibm.icu.text.CharsetDetector;
+import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -53,7 +57,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-c", "--check"},
       description =
-          "Check if files are formatted without modifying them. Exit with 1 if any file would change.")
+          "Check if files are formatted without modifying them. Print a diff and exit with 1 if any file would change.")
   private boolean check;
 
   @Option(
@@ -252,7 +256,10 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   private boolean processFile(Path file, AsciidocFormatterConfig config, int totalFiles)
       throws IOException, UnsupportedLineEndingException {
     byte[] original = Files.readAllBytes(file);
-    byte[] formatted = new AsciidocFormatter(config).format(original);
+    Charset charset = toCharset(new CharsetDetector().setText(original).detect(), file);
+    String originalText = new String(original, charset);
+    String formattedText = new AsciidocFormatter(config).format(originalText);
+    byte[] formatted = formattedText.getBytes(charset);
 
     boolean changed = !Arrays.equals(original, formatted);
 
@@ -261,7 +268,9 @@ public class AsciidocFormatterCli implements Callable<Integer> {
         Files.write(file, formatted);
         System.out.println("Formatted " + file);
       } else if (check) {
-        System.out.println("Would format " + file);
+        System.out.print(
+            new DiffRenderer(CommandLine.Help.Ansi.AUTO.enabled())
+                .render(file.toString(), originalText, formattedText));
       } else {
         if (totalFiles == 1) {
           System.out.write(formatted);
@@ -271,6 +280,23 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       }
     }
     return changed;
+  }
+
+  /**
+   * Returns the charset of a detection result.
+   *
+   * @throws IOException if no charset could be detected, for example for binary input, or the
+   *     detected charset is not supported by the JVM
+   */
+  static Charset toCharset(CharsetMatch match, Path file) throws IOException {
+    if (match == null) {
+      throw new IOException("Cannot detect the charset of " + file);
+    }
+    try {
+      return Charset.forName(match.getName());
+    } catch (IllegalArgumentException e) {
+      throw new UnsupportedEncodingException(match.getName());
+    }
   }
 
   private List<Path> expandToFiles(List<Path> paths) throws IOException {
