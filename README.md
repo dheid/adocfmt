@@ -350,11 +350,11 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 
 #### Exit Codes
 
-| Code |                             Meaning                              |
-|------|------------------------------------------------------------------|
-| `0`  | Success -- all files processed without error                     |
-| `1`  | Unformatted files detected (only when `--check` is active)       |
-| `2`  | Processing error (file not found, not readable, I/O error, etc.) |
+| Code |                                            Meaning                                             |
+|------|------------------------------------------------------------------------------------------------|
+| `0`  | Success -- all files processed without error                                                   |
+| `1`  | Unformatted files detected (only when `--check` is active)                                     |
+| `2`  | Error: usage error, file not found or not readable, I/O error, or an unexpected internal error |
 
 #### Examples
 

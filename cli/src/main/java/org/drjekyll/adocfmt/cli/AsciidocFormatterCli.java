@@ -18,6 +18,7 @@ package org.drjekyll.adocfmt.cli;
 import com.ibm.icu.text.CharsetDetector;
 import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -51,7 +52,8 @@ import picocli.CommandLine.Parameters;
     name = "adocfmt",
     mixinStandardHelpOptions = true,
     version = "0.3.2",
-    description = "An opinionated AsciiDoc formatter.")
+    description = "An opinionated AsciiDoc formatter.",
+    exitCodeOnExecutionException = 2)
 public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Option(
@@ -165,8 +167,29 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    * @param args command-line arguments forwarded to picocli
    */
   public static void main(String[] args) {
-    int exitCode = new CommandLine(new AsciidocFormatterCli()).execute(args);
-    System.exit(exitCode);
+    System.exit(run(new AsciidocFormatterCli(), args));
+  }
+
+  /**
+   * Runs the command and returns its exit status.
+   *
+   * <p>Exceptions thrown while formatting are mapped to {@code 2} by picocli ({@code
+   * exitCodeOnExecutionException}). JVM errors such as {@link StackOverflowError} are not caught by
+   * picocli, so they are mapped to {@code 2} here; otherwise the JVM would exit with {@code 1},
+   * which means "files would change" in {@code --check} mode.
+   *
+   * @param cli the command to run
+   * @param args command-line arguments forwarded to picocli
+   * @return the exit status
+   */
+  @SuppressWarnings("java:S1181") // catching Error is intended: it must not exit with status 1
+  static int run(AsciidocFormatterCli cli, String... args) {
+    try {
+      return new CommandLine(cli).execute(args);
+    } catch (Error e) {
+      e.printStackTrace();
+      return 2;
+    }
   }
 
   /**
@@ -309,6 +332,8 @@ public class AsciidocFormatterCli implements Callable<Integer> {
               .filter(p -> hasAdocExtension(p.getFileName().toString()))
               .sorted()
               .forEach(result::add);
+        } catch (UncheckedIOException e) {
+          throw e.getCause();
         }
       } else {
         result.add(path);

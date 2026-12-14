@@ -27,6 +27,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.IntSupplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -229,6 +230,67 @@ class AsciidocFormatterCliTest {
     assertThat(execute(missing.toString(), valid.toString())).isEqualTo(2);
   }
 
+  @Test
+  void unreadableSubdirectoryReturnsExitCode2WithoutStackTrace() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("walked"));
+    writeFile(dir, "a.adoc", FORMATTED);
+    Path locked = Files.createDirectory(dir.resolve("locked"));
+    assumeTrue(locked.toFile().setReadable(false), "cannot remove read permission");
+    assumeTrue(!Files.isReadable(locked), "read permission is not enforced (e.g. running as root)");
+    try {
+      ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+      ByteArrayOutputStream stdout =
+          captureStdout(() -> {
+            int exitCode = captureStderr(stderr, () -> execute("--check", dir.toString()));
+            assertThat(exitCode).isEqualTo(2);
+          });
+      assertThat(stdout.toString(StandardCharsets.UTF_8)).isEmpty();
+      assertThat(stderr.toString(StandardCharsets.UTF_8))
+          .startsWith("Error expanding paths: ")
+          .doesNotContain("\tat ");
+    } finally {
+      locked.toFile().setReadable(true);
+    }
+  }
+
+  @Test
+  void unexpectedExceptionReturnsExitCode2() {
+    AsciidocFormatterCli failing =
+        new AsciidocFormatterCli() {
+          @Override
+          public Integer call() {
+            throw new IllegalStateException("boom");
+          }
+        };
+    int exitCode =
+        captureStderr(
+            new ByteArrayOutputStream(), () -> new CommandLine(failing).execute("--check"));
+    assertThat(exitCode).isEqualTo(2);
+  }
+
+  @Test
+  void errorReturnsExitCode2() {
+    AsciidocFormatterCli failing =
+        new AsciidocFormatterCli() {
+          @Override
+          public Integer call() {
+            throw new StackOverflowError("deep");
+          }
+        };
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    int exitCode = captureStderr(stderr, () -> AsciidocFormatterCli.run(failing, "--check"));
+    assertThat(exitCode).isEqualTo(2);
+    assertThat(stderr.toString(StandardCharsets.UTF_8)).contains("StackOverflowError: deep");
+  }
+
+  @Test
+  void runReturnsExitCodeOfCommand() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    captureStdout(() ->
+        assertThat(AsciidocFormatterCli.run(new AsciidocFormatterCli(), "--check", file.toString()))
+            .isEqualTo(1));
+  }
+
   // -------------------------------------------------------------------------
   // Directory traversal
   // -------------------------------------------------------------------------
@@ -384,6 +446,16 @@ class AsciidocFormatterCliTest {
 
   private int execute(String... args) {
     return new CommandLine(new AsciidocFormatterCli()).execute(args);
+  }
+
+  private int captureStderr(ByteArrayOutputStream target, IntSupplier action) {
+    PrintStream original = System.err;
+    System.setErr(new PrintStream(target, true, StandardCharsets.UTF_8));
+    try {
+      return action.getAsInt();
+    } finally {
+      System.setErr(original);
+    }
   }
 
   private ByteArrayOutputStream captureStdout(Runnable action) {
