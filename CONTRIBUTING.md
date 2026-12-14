@@ -38,7 +38,7 @@ A repository ruleset protects `main`:
 - Every change goes through a pull request, merged by squash or rebase, with all review threads
   resolved.
 - The `Build (ubuntu-latest)`, `Build (windows-latest)`, `Build (macos-latest)`,
-  `Analyze (java)`, `conventional-commit` (PR title) and `dependency-review` checks are required,
+  `Analyze (java-kotlin)`, `Analyze (actions)`, `conventional-commit` (PR title) and `dependency-review` checks are required,
   and CodeQL must report no new errors, warnings or high-severity security alerts.
 - The repository admin can bypass the rules only when merging a pull request, never with a direct
   push. This is needed for Release Please pull requests: they are opened with the `GITHUB_TOKEN`,

@@ -1,0 +1,91 @@
+name: CodeQL
+
+# Static security analysis of the Java code and the GitHub Actions workflows; results appear in
+# the Security tab. Requires the repository's CodeQL "default setup" to be disabled, otherwise
+# GitHub rejects the uploaded results of this advanced configuration.
+# Pull requests only analyze a language whose sources or build changed; the job still reports its
+# required check. Pushes to main and scheduled runs always analyze, so the baseline stays complete.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '27 11 * * 5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            build-mode: manual
+            relevant: >-
+              \.java$|(^|/)pom\.xml$|^\.mvn/|^mvnw(\.cmd)?$|(^|/)lombok\.config$|^\.github/(workflows/codeql\.yml$|actions/setup-java-maven/)
+          - language: actions
+            build-mode: none
+            relevant: (^|/)action\.yml$|^\.github/(workflows|actions)/
+    steps:
+      - name: Detect relevant changes
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+          RELEVANT: ${{ matrix.relevant }}
+        run: |
+          # Analyze unless all changed files are known and none of them matters (also when the lookup
+          # fails). The API lists at most 3000 files. A rename counts with its old and new name.
+          analyze=true
+          if [ -n "$PR_NUMBER" ] && [ "$CHANGED_FILES" -le 3000 ] &&
+            files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, .previous_filename // empty') &&
+            [ -n "$files" ] && ! grep -qE "$RELEVANT" <<< "$files"; then
+            analyze=false
+          fi
+          echo "Analyze: $analyze"
+          echo "analyze=$analyze" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.scope.outputs.analyze == 'true'
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java-maven
+        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
+        with:
+          # Compiling needs fewer artifacts than CI, so it must not fill the shared cache.
+          maven-cache-name: maven-codeql
+      - name: Initialize CodeQL
+        if: steps.scope.outputs.analyze == 'true'
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+      - name: Build
+        # CodeQL analyzes what javac compiles here: only the shipped code, because compiling the
+        # tests too makes the traced build much slower.
+        if: steps.scope.outputs.analyze == 'true' && matrix.build-mode == 'manual'
+        run: ./mvnw -B -ntp compile -Djacoco.skip=true -Dspotless.apply.skip=true
+      - name: Perform CodeQL analysis
+        if: steps.scope.outputs.analyze == 'true'
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}
