@@ -4,10 +4,12 @@
 
 The following versions of `adocfmt` are currently being supported with security updates:
 
-| Version |     Supported      |
-|---------|--------------------|
-| 0.1.x   | :white_check_mark: |
-| < 0.1.0 | :x:                |
+Only the latest minor release line receives security fixes. Upgrade to the newest release to get them.
+
+| Version              |     Supported      |
+|----------------------|--------------------|
+| Latest minor release | :white_check_mark: |
+| Older releases       | :x:                |
 
 ## Automated Security Checks
 
@@ -18,11 +20,21 @@ The following versions of `adocfmt` are currently being supported with security 
 
 We take the security of `adocfmt` seriously. If you discover a vulnerability, please do not open a public issue. Instead, please report it privately.
 
-To report a vulnerability, please email **mail@daniel-heid.de**.
+Please report vulnerabilities through one of these channels:
+
+1. **Preferred:** [GitHub private vulnerability reporting](https://github.com/dheid/adocfmt/security/advisories/new).
+2. **Fallback:** email **mail@daniel-heid.de** if you cannot use GitHub.
 
 Please include:
 - A description of the vulnerability.
 - Steps to reproduce (a proof-of-concept AsciiDoc file is very helpful).
 - The potential impact of the vulnerability.
+- The `adocfmt` version you tested.
 
-We will acknowledge receipt of your report within 48 hours and provide a timeline for resolution.
+### What Happens After a Report
+
+- **Acknowledgement:** we confirm receipt within 48 hours.
+- **Triage:** we confirm whether the issue is a vulnerability and assess its severity.
+- **Fix:** we aim to publish a fix within 90 days of the report, sooner for critical issues. We will tell you if we need more time.
+- **Coordinated disclosure:** we agree a disclosure date with you and do not publish details before a fix is released. We credit reporters unless they prefer to stay anonymous.
+- **Advisory:** where appropriate, we publish a GitHub Security Advisory and request a CVE.
