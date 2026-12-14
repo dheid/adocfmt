@@ -40,37 +40,48 @@ public class BlockNormalizer implements Runnable {
       String line = lines.get(i);
       if (bt.isOpen()) {
         String closed = bt.tryClose(line);
-        if (closed != null && !"`".equals(closed)) {
-          if ("|".equals(closed)) {
-            if (line.length() > 4) {
-              lines.set(i, "|===");
-            }
-          } else {
-            lines.set(i, closed.repeat(4));
-          }
+        if (closed != null) {
+          normalizeClosing(i, closed);
         }
       } else if (BlockDelimiter.isBlockDelimiter(line)) {
-        if (BlockDelimiter.isTableDelimiter(line)) {
-          if (line.length() > 4) {
-            lines.set(i, "|===");
-          }
-          bt.open(lines.get(i));
-        } else if (line.charAt(0) == '`') {
-          bt.open(line);
-        } else if (line.length() > 4) {
-          String prev = i == 0 ? null : lines.get(i - 1);
-          boolean notSetextUnderline =
-              prev == null
-                  || prev.isBlank()
-                  || SetextUnderlineDetector.detectSetextUnderline(prev, line) == null;
-          if (notSetextUnderline) {
-            lines.set(i, String.valueOf(line.charAt(0)).repeat(4));
-            bt.open(lines.get(i));
-          }
-        } else {
-          bt.open(line);
-        }
+        openBlock(bt, i);
       }
     }
+  }
+
+  private void normalizeClosing(int index, String closed) {
+    if ("|".equals(closed)) {
+      normalizeTableDelimiter(index);
+    } else if (!"`".equals(closed)) {
+      lines.set(index, closed.repeat(4));
+    }
+  }
+
+  private void normalizeTableDelimiter(int index) {
+    if (lines.get(index).length() > 4) {
+      lines.set(index, "|===");
+    }
+  }
+
+  private void openBlock(BlockTracker bt, int index) {
+    String line = lines.get(index);
+    if (BlockDelimiter.isTableDelimiter(line)) {
+      normalizeTableDelimiter(index);
+      bt.open(lines.get(index));
+    } else if (line.charAt(0) == '`' || line.length() <= 4) {
+      bt.open(line);
+    } else if (!isSetextUnderline(index)) {
+      lines.set(index, String.valueOf(line.charAt(0)).repeat(4));
+      bt.open(lines.get(index));
+    }
+  }
+
+  private boolean isSetextUnderline(int index) {
+    if (index == 0) {
+      return false;
+    }
+    String previous = lines.get(index - 1);
+    return !previous.isBlank()
+        && SetextUnderlineDetector.detectSetextUnderline(previous, lines.get(index)) != null;
   }
 }

@@ -129,7 +129,7 @@ Pause after drafting and wait for human review before writing any implementation
 3. **Analyse the impact** (read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a package or a
    transformer, or when unsure where a class belongs; a transformation is a class of its own): transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
    `block/`, `line/`, `setext/`, and top-level per-transformer classes), are wired together in `AsciidocFormatter`,
-   configured via `AsciidocFormatterConfig`, and exposed as CLI flags in `cli/.../AsciidocFormatterCli.java`. Check
+   configured via `AsciidocFormatterConfig`, and exposed as CLI flags in `cli/.../TransformationOptions.java` or `TableOptions.java`. Check
    whether a change to one transformer interacts with others (e.g., blank-line handling around tables and around
    headings). For any change to the CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read
    `docs/cli-guidelines.md` first and identify the rules (`CLI-…` IDs) the change must satisfy.
@@ -237,7 +237,7 @@ belongs there, not in the transformers.
 transformations rather than adding branches to an existing class.
 - Configuration is immutable and built via the Lombok `@Builder` pattern on
 `AsciidocFormatterConfig`; new options are added as new builder fields with an explicit
-default, mirrored as a new CLI flag in `AsciidocFormatterCli`: a long kebab-case name, boolean
+default, mirrored as a new CLI flag in `TransformationOptions` or `TableOptions`: a long kebab-case name, boolean
 switches as picocli negatable options (`--x` / `--no-x`), and a short alias only if the option is
 used often and the alias is exactly one character (`docs/cli-guidelines.md`, CLI-ARG-4/5/7).
 Existing multi-character aliases such as `-nsh` stay for compatibility; do not add new ones.

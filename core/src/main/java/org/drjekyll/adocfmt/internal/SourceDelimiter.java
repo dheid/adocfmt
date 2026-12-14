@@ -65,33 +65,48 @@ public class SourceDelimiter implements Runnable {
         continue;
       }
 
-      if (SOURCE_BLOCK_ATTR.matcher(line).matches()) {
-        result.add(line);
-        i++;
-        if (i < lines.size()) {
-          String next = lines.get(i);
-          if (BlockDelimiter.isBlockDelimiter(next)) {
-            result.add(next);
-            bt.open(next);
-            i++;
-          } else if ("--".equals(next.stripTrailing()) || VerbatimBlocks.isPlaceholder(next)) {
-            continue;
-          } else if (!next.isBlank() && !next.startsWith("[")) {
-            result.add("----");
-            while (i < lines.size() && !lines.get(i).isBlank()) {
-              result.add(lines.get(i));
-              i++;
-            }
-            result.add("----");
-          }
-        }
-        continue;
-      }
-
       result.add(line);
       i++;
+      if (SOURCE_BLOCK_ATTR.matcher(line).matches()) {
+        i = appendSourceBlock(result, bt, i);
+      }
     }
     lines.clear();
     lines.addAll(result);
+  }
+
+  /**
+   * Handles the lines after a source attribute line, from {@code start} on, and returns the index
+   * of the first line not appended.
+   */
+  private int appendSourceBlock(Collection<String> result, BlockTracker bt, int start) {
+    if (start >= lines.size()) {
+      return start;
+    }
+    String first = lines.get(start);
+    if (BlockDelimiter.isBlockDelimiter(first)) {
+      result.add(first);
+      bt.open(first);
+      return start + 1;
+    }
+    if (isLeftAlone(first)) {
+      return start;
+    }
+    result.add("----");
+    int i = start;
+    while (i < lines.size() && !lines.get(i).isBlank()) {
+      result.add(lines.get(i));
+      i++;
+    }
+    result.add("----");
+    return i;
+  }
+
+  // Open blocks, extracted verbatim content and further attribute lines need no delimiters.
+  private static boolean isLeftAlone(String line) {
+    return "--".equals(line.stripTrailing())
+        || VerbatimBlocks.isPlaceholder(line)
+        || line.isBlank()
+        || line.startsWith("[");
   }
 }

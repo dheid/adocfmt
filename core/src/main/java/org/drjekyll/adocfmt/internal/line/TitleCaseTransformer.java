@@ -66,37 +66,39 @@ public class TitleCaseTransformer implements LineTransformer {
   }
 
   private static String capitalizeWordForTitle(String word, boolean forceCapitalize) {
-    if (word.isEmpty()) {
-      return word;
-    }
-    if (word.contains("{") || word.contains("`") || word.contains("[")) {
-      return word;
-    }
-    int colonIdx = word.indexOf(':');
-    if (colonIdx > 0 && colonIdx < word.length() - 1) {
-      return word;
-    }
     int firstLetter =
         IntStream.range(0, word.length())
             .filter(i -> Character.isLetter(word.charAt(i)))
             .findFirst()
             .orElse(-1);
-    if (firstLetter < 0) {
+    if (firstLetter < 0 || isMarkup(word)) {
       return word;
     }
-    StringBuilder coreBuilder = new StringBuilder();
-    for (int i = firstLetter; i < word.length(); i++) {
-      char c = word.charAt(i);
-      if (Character.isLetter(c)) {
-        coreBuilder.append(Character.toLowerCase(c));
-      }
-    }
-    String core = coreBuilder.toString();
-    if (!forceCapitalize && TITLE_CASE_LOWERCASE.contains(core)) {
+    if (!forceCapitalize && TITLE_CASE_LOWERCASE.contains(lowercaseLetters(word))) {
       return word.toLowerCase(Locale.ROOT);
     }
     return word.substring(0, firstLetter)
         + Character.toUpperCase(word.charAt(firstLetter))
         + word.substring(firstLetter + 1);
+  }
+
+  // Attribute references, inline code and macros keep their spelling.
+  private static boolean isMarkup(String word) {
+    int colon = word.indexOf(':');
+    return word.contains("{")
+        || word.contains("`")
+        || word.contains("[")
+        || (colon > 0 && colon < word.length() - 1);
+  }
+
+  private static String lowercaseLetters(String word) {
+    StringBuilder letters = new StringBuilder();
+    for (int i = 0; i < word.length(); i++) {
+      char c = word.charAt(i);
+      if (Character.isLetter(c)) {
+        letters.append(Character.toLowerCase(c));
+      }
+    }
+    return letters.toString();
   }
 }

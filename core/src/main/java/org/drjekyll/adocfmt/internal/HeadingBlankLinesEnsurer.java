@@ -16,11 +16,13 @@
 package org.drjekyll.adocfmt.internal;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
 import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Ensures that every section heading is surrounded by exactly one blank line.
@@ -43,50 +45,66 @@ public class HeadingBlankLinesEnsurer implements Runnable {
 
     for (int i = 0; i < lines.size(); i++) {
       String line = lines.get(i);
-
       if (bt.isOpen()) {
         result.add(line);
         bt.tryClose(line);
         continue;
       }
-
-      if (i + 1 < lines.size()) {
-        Integer setextLevel = SetextUnderlineDetector.detectSetextUnderline(line, lines.get(i + 1));
-        if (setextLevel != null) {
-          boolean isDocumentTitle = setextLevel == 0;
-          if (!isDocumentTitle && !result.isEmpty() && !result.get(result.size() - 1).isEmpty()) {
-            result.add("");
-          }
-          result.add(line);
-          result.add(lines.get(i + 1));
-          if (!isDocumentTitle && i + 2 < lines.size() && !lines.get(i + 2).isEmpty()) {
-            result.add("");
-          }
-          i++;
-          continue;
-        }
-      }
-
-      if (BlockDelimiter.isBlockDelimiter(line)) {
+      Integer setextLevel = setextLevel(i);
+      if (setextLevel != null) {
+        appendSetextHeading(result, i, setextLevel == 0);
+        i++;
+      } else if (BlockDelimiter.isBlockDelimiter(line)) {
         result.add(line);
         bt.open(line);
-        continue;
-      }
-
-      if (SectionHeadingMatcher.createSectionHeadingMatcher(line).matches()) {
-        boolean isDocumentTitle = result.isEmpty() && line.startsWith("= ");
-        if (!isDocumentTitle && !result.isEmpty() && !result.get(result.size() - 1).isEmpty()) {
-          result.add("");
-        }
-        result.add(line);
-        if (!isDocumentTitle && i + 1 < lines.size() && !lines.get(i + 1).isEmpty()) {
-          result.add("");
-        }
+      } else if (SectionHeadingMatcher.createSectionHeadingMatcher(line).matches()) {
+        appendAtxHeading(result, i);
       } else {
         result.add(line);
       }
     }
     lines.clear();
     lines.addAll(result);
+  }
+
+  private @Nullable Integer setextLevel(int index) {
+    return index + 1 < lines.size()
+        ? SetextUnderlineDetector.detectSetextUnderline(lines.get(index), lines.get(index + 1))
+        : null;
+  }
+
+  private void appendSetextHeading(List<String> result, int index, boolean documentTitle) {
+    if (!documentTitle) {
+      separateFromPreviousLine(result);
+    }
+    result.add(lines.get(index));
+    result.add(lines.get(index + 1));
+    if (!documentTitle) {
+      separateFromNextLine(result, index + 2);
+    }
+  }
+
+  private void appendAtxHeading(List<String> result, int index) {
+    String line = lines.get(index);
+    boolean documentTitle = result.isEmpty() && line.startsWith("= ");
+    if (!documentTitle) {
+      separateFromPreviousLine(result);
+    }
+    result.add(line);
+    if (!documentTitle) {
+      separateFromNextLine(result, index + 1);
+    }
+  }
+
+  private static void separateFromPreviousLine(List<String> result) {
+    if (!result.isEmpty() && !result.get(result.size() - 1).isEmpty()) {
+      result.add("");
+    }
+  }
+
+  private void separateFromNextLine(Collection<String> result, int next) {
+    if (next < lines.size() && !lines.get(next).isEmpty()) {
+      result.add("");
+    }
   }
 }

@@ -18,8 +18,6 @@ package org.drjekyll.adocfmt.internal;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -46,178 +44,13 @@ public class OneSentencePerLineApplier implements Runnable {
   // A list marker and the whitespace after it, as in "* ", "** ", ". ", "- " or "1. ".
   private static final Pattern LIST_ITEM_MARKER =
       Pattern.compile("^(?:\\*{1,5}|\\.{1,5}|-|\\d+\\.)[ \t]+");
+  // First characters of headings, attribute lines, table rows and indented (literal) lines.
+  private static final String SPECIAL_LINE_STARTS = "=[| \t";
+  private static final Pattern ORDERED_LIST_ITEM = Pattern.compile("\\p{Nd}+\\.[ \t]");
+  private static final Pattern BLOCK_MACRO_OR_TERM = Pattern.compile("[a-zA-Z0-9_]+::");
   private static final Pattern CHECKLIST_BOX = Pattern.compile("^\\[[ xX*]][ \t]");
 
   private final List<String> lines;
-
-  // Known abbreviations that end with a period but do not end a sentence
-  private static final Set<String> ABBREVIATIONS =
-      Set.of(
-          // English -- titles and honorifics
-          "mr",
-          "mrs",
-          "ms",
-          "dr",
-          "prof",
-          "sr",
-          "jr",
-          "capt",
-          "col",
-          "gen",
-          "gov",
-          "hon",
-          "maj",
-          "sgt",
-          "atty",
-          "esq",
-          // English -- Latin / scholarly
-          "eg",
-          "ie",
-          "etc",
-          "cf",
-          "viz",
-          "ibid",
-          "nb",
-          "vs",
-          "al",
-          "ed",
-          "eds",
-          "pp",
-          "et",
-          // English -- months
-          "jan",
-          "feb",
-          "mar",
-          "apr",
-          "jun",
-          "jul",
-          "aug",
-          "sep",
-          "sept",
-          "oct",
-          "nov",
-          "dec",
-          // English -- organisations and business
-          "co",
-          "corp",
-          "inc",
-          "ltd",
-          "llc",
-          "bros",
-          "assn",
-          "assoc",
-          "mfg",
-          "mfr",
-          "mgr",
-          "dir",
-          "admin",
-          "govt",
-          "natl",
-          "intl",
-          "univ",
-          "dept",
-          // English -- document and publishing
-          "anon",
-          "app",
-          "bk",
-          "ch",
-          "diss",
-          "fig",
-          "intro",
-          "misc",
-          "no",
-          "orig",
-          "proc",
-          "pub",
-          "ref",
-          "repr",
-          "rev",
-          "sec",
-          "ser",
-          "supp",
-          "trans",
-          "vol",
-          // English -- addresses and geography
-          "apt",
-          "ave",
-          "bldg",
-          "blvd",
-          "ft",
-          "hwy",
-          "ln",
-          "mt",
-          "pkwy",
-          "pl",
-          "rd",
-          "rte",
-          "st",
-          "ste",
-          "terr",
-          // English -- general and technical
-          "approx",
-          "art",
-          "avg",
-          "cont",
-          "diam",
-          "est",
-          "ext",
-          "freq",
-          "hr",
-          "hrs",
-          "ht",
-          "max",
-          "min",
-          "pt",
-          "qty",
-          "spec",
-          "sq",
-          "tech",
-          "temp",
-          "wt",
-          "yr",
-          "yrs",
-          // German -- general
-          "ca",
-          "bzw",
-          "bspw",
-          "bzgl",
-          "dh",
-          "evtl",
-          "ggf",
-          "ggü",
-          "gem",
-          "lt",
-          "sog",
-          "usw",
-          "ua",
-          "uvm",
-          "va",
-          "vgl",
-          "zt",
-          "zzt",
-          "zzgl",
-          "allg",
-          "betr",
-          "einschl",
-          "entspr",
-          "exkl",
-          "inkl",
-          "insb",
-          "insg",
-          "mind",
-          // German -- document structure
-          "abb",
-          "abs",
-          "abt",
-          "anm",
-          "aufl",
-          "ebd",
-          "hrsg",
-          "jg",
-          "jh",
-          "kap",
-          "nr",
-          "tab");
 
   /** Performs the one-sentence-per-line transformation. */
   @Override
@@ -294,7 +127,7 @@ public class OneSentencePerLineApplier implements Runnable {
       buffer.set(0, buffer.get(0).substring(marker.end()));
     }
     String joined = MULTI_WHITESPACE.matcher(String.join(" ", buffer)).replaceAll(" ").trim();
-    List<String> sentences = splitIntoSentences(joined);
+    List<String> sentences = SentenceSplitter.split(joined);
     if (listItem) {
       sentences = keepListMarkersInline(sentences);
       result.add(marker.group() + sentences.get(0));
@@ -320,164 +153,54 @@ public class OneSentencePerLineApplier implements Runnable {
     return merged;
   }
 
-  private static List<String> splitIntoSentences(String text) {
-    List<String> sentences = new ArrayList<>();
-    if (text.isEmpty()) {
-      return sentences;
-    }
-
-    int start = 0;
-    int i = 0;
-
-    while (i < text.length()) {
-      char c = text.charAt(i);
-
-      if (c == '.' || c == '!' || c == '?') {
-
-        if (c == '.' && i + 1 < text.length() && text.charAt(i + 1) == '.') {
-          i++;
-          while (i < text.length() && text.charAt(i) == '.') {
-            i++;
-          }
-          continue;
-        }
-
-        if (c == '.' && isAbbreviationContext(text, i)) {
-          i++;
-          continue;
-        }
-
-        int j = i + 1;
-        while (j < text.length() && isSentenceClosingChar(text.charAt(j))) {
-          j++;
-        }
-
-        if (j >= text.length()) {
-          i = j;
-          continue;
-        }
-
-        if (Character.isWhitespace(text.charAt(j))) {
-          int k = j;
-          while (k < text.length() && Character.isWhitespace(text.charAt(k))) {
-            k++;
-          }
-          // For '.' require uppercase/digit to avoid splitting on abbreviations.
-          // For '!' and '?' always split -- they are unambiguous sentence terminators.
-          if (c != '.'
-              || k >= text.length()
-              || Character.isUpperCase(text.charAt(k))
-              || Character.isDigit(text.charAt(k))) {
-            String sentence = text.substring(start, j).trim();
-            if (!sentence.isEmpty()) {
-              sentences.add(sentence);
-            }
-            start = k;
-            i = k;
-            continue;
-          }
-        }
-      }
-
-      i++;
-    }
-
-    String remaining = text.substring(start).trim();
-    if (!remaining.isEmpty()) {
-      sentences.add(remaining);
-    }
-    return sentences;
-  }
-
-  private static boolean isAbbreviationContext(String text, int dotPos) {
-    if (dotPos > 0 && Character.isDigit(text.charAt(dotPos - 1))) {
-      return true;
-    }
-    int wordStart = dotPos - 1;
-    while (wordStart >= 0 && Character.isLetter(text.charAt(wordStart))) {
-      wordStart--;
-    }
-    wordStart++;
-    if (wordStart >= dotPos) {
-      return false;
-    }
-    String word = text.substring(wordStart, dotPos);
-    return word.length() == 1
-        || ABBREVIATIONS.contains(word.toLowerCase(Locale.ROOT)); // Initials (e.g., A. Smith)
-  }
-
-  private static boolean isSentenceClosingChar(char c) {
-    return c == ')' || c == ']' || c == '"' || c == '\'' || c == '\u2019' || c == '\u201D';
-  }
-
   static boolean isSpecialLine(String line) {
     if (line.isEmpty()) {
       return false;
     }
     char first = line.charAt(0);
-    if (first == '=' || first == '[' || first == '|' || first == ' ' || first == '\t') {
+    if (SPECIAL_LINE_STARTS.indexOf(first) >= 0 || isSpecialMarkup(line)) {
       return true;
     }
-    if (first == '<' && CALLOUT_LIST.matcher(line).find()) {
-      return true;
+    if (first == '.' || first == '*' || first == '-') {
+      return isBlockTitleOrListItem(line);
     }
-    if (line.startsWith("//")
+    if (Character.isDigit(first)) {
+      return ORDERED_LIST_ITEM.matcher(line).lookingAt();
+    }
+    return BLOCK_MACRO_OR_TERM.matcher(line).lookingAt() || isDescriptionList(line);
+  }
+
+  // Callout list items, comments, page and thematic breaks, list continuations, open blocks, hard
+  // line breaks and attribute entries.
+  private static boolean isSpecialMarkup(String line) {
+    return CALLOUT_LIST.matcher(line).find()
+        || line.startsWith("//")
         || line.startsWith("<<<")
         || "'''".equals(line)
         || "+".equals(line)
         || "--".equals(line)
-        || line.endsWith(" +")) {
-      return true;
-    }
-    if (first == ':' && line.length() > 1 && line.charAt(1) != ':') {
-      return true;
-    }
-    if (first == '.' || first == '*' || first == '-') {
-      if (first == '.' && line.length() > 1 && line.charAt(1) != first && line.charAt(1) != ' ') {
-        return true; // Block title (.Title)
-      }
-      // Treat list items as special lines
-      if (line.length() > 1 && line.charAt(1) == ' ') {
-        return true;
-      }
-      int i = 1;
-      while (i < line.length() && line.charAt(i) == first) {
-        i++;
-      }
-      return (i == line.length() && i >= 3)
-          || (i < line.length() && line.charAt(i) == ' '); // Horizontal rule (--- or ***)
-    }
-    if (Character.isDigit(first)) {
-      int i = 1;
-      while (i < line.length() && Character.isDigit(line.charAt(i))) {
-        i++;
-      }
-      return i + 1 < line.length()
-          && line.charAt(i) == '.'
-          && (line.charAt(i + 1) == ' ' || line.charAt(i + 1) == '\t');
-    }
-    return isBlockMacroOrTerm(line) || isDescriptionList(line);
+        || line.endsWith(" +")
+        || (line.length() > 1 && line.charAt(0) == ':' && line.charAt(1) != ':');
   }
 
-  private static boolean isBlockMacroOrTerm(CharSequence line) {
-    int len = line.length();
-    int i = 0;
-    while (i < len) {
-      char c = line.charAt(i);
-      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (c >= '0' && c <= '9')) {
-        i++;
-      } else {
-        break;
-      }
+  // A line starting with '.', '*' or '-': block title, list item or thematic break.
+  private static boolean isBlockTitleOrListItem(String line) {
+    if (line.length() == 1) {
+      return false;
     }
-    return i > 0 && i + 1 < len && line.charAt(i) == ':' && line.charAt(i + 1) == ':';
+    char first = line.charAt(0);
+    char second = line.charAt(1);
+    if (second == ' ' || (first == '.' && second != first)) {
+      return true;
+    }
+    int i = 1;
+    while (i < line.length() && line.charAt(i) == first) {
+      i++;
+    }
+    return i == line.length() ? i >= 3 : line.charAt(i) == ' ';
   }
 
   private static boolean isDescriptionList(String line) {
-    if (line.contains("::") || line.contains(";;")) {
-      Matcher matcher = DESCRIPTION_LIST.matcher(line);
-      return matcher.find();
-    }
-    return false;
+    return (line.contains("::") || line.contains(";;")) && DESCRIPTION_LIST.matcher(line).find();
   }
 }

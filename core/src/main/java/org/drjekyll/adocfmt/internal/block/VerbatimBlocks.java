@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
 
 /**
  * Takes the content of verbatim blocks out of a document and puts it back afterwards, so that no
@@ -43,23 +42,10 @@ public final class VerbatimBlocks {
 
   private static final String PLACEHOLDER_PREFIX = "//\u0000";
 
-  private static final String OPEN_BLOCK_DELIMITER = "--";
-
-  private static final String FENCE = "```";
-
-  private static final Pattern VERBATIM_DELIMITER = Pattern.compile("-{4,}|\\.{4,}|\\+{4,}|/{4,}");
+  static final String FENCE = "```";
 
   private static final Pattern COMPOUND_DELIMITER =
       Pattern.compile("={4,}|\\*{4,}|_{4,}|--|[|,:!]={3,}");
-
-  private static final Pattern QUOTE_DELIMITER = Pattern.compile("_{4,}");
-
-  // [source], [verse, author], [literal%nowrap] and the source shorthand [,java]
-  private static final Pattern VERBATIM_STYLE =
-      Pattern.compile(
-          "\\[(?:(?:source|listing|literal|verse|pass|stem|latexmath|asciimath|comment)[,\\]%#.]|,).*");
-
-  private static final Pattern BLOCK_METADATA = Pattern.compile("\\[.*]|\\.[^. ].*");
 
   private static final int DELIMITER_LENGTH = 4;
 
@@ -87,32 +73,11 @@ public final class VerbatimBlocks {
     Deque<String> enclosing = new ArrayDeque<>();
     int i = 0;
     while (i < lines.size()) {
-      String line = lines.get(i);
-      String delimiter = line.stripTrailing();
-      if (opensVerbatimBlock(lines, i, enclosing)) {
-        int end = findEnd(lines, i, enclosing);
-        boolean closed =
-            end < lines.size() && closingDelimiter(delimiter).equals(strip(lines, end));
-        List<String> content = lines.subList(i + 1, end);
-        // Shortening the delimiters would end a block early if its content holds the short form
-        if (containsShortForm(content, delimiter)) {
-          addPlaceholder(result, contents, lines.subList(i, closed ? end + 1 : end));
-        } else {
-          result.add(line);
-          addPlaceholder(result, contents, content);
-          if (closed) {
-            result.add(lines.get(end));
-          }
-        }
-        i = closed ? end + 1 : end;
+      if (VerbatimOpenings.opens(lines, i, enclosing)) {
+        i = extractBlock(lines, i, enclosing, result, contents);
       } else {
-        if (delimiter.equals(enclosing.peek())) {
-          enclosing.pop();
-        } else if (COMPOUND_DELIMITER.matcher(delimiter).matches()
-            && (!enclosing.isEmpty() || !isSetextUnderline(lines, i))) {
-          enclosing.push(delimiter);
-        }
-        result.add(line);
+        trackNesting(lines, i, enclosing);
+        result.add(lines.get(i));
         i++;
       }
     }
@@ -146,49 +111,47 @@ public final class VerbatimBlocks {
     lines.addAll(result);
   }
 
+  /** Extracts the block that opens at {@code start} and returns the index of the next line. */
+  private static int extractBlock(
+      List<String> lines,
+      int start,
+      Collection<String> enclosing,
+      Collection<String> result,
+      List<List<String>> contents) {
+    String delimiter = strip(lines, start);
+    int end = findEnd(lines, start, enclosing);
+    boolean closed = end < lines.size() && closingDelimiter(delimiter).equals(strip(lines, end));
+    int next = closed ? end + 1 : end;
+    List<String> content = lines.subList(start + 1, end);
+    // Shortening the delimiters would end a block early if its content holds the short form
+    if (containsShortForm(content, delimiter)) {
+      addPlaceholder(result, contents, lines.subList(start, next));
+    } else {
+      result.add(lines.get(start));
+      addPlaceholder(result, contents, content);
+      if (closed) {
+        result.add(lines.get(end));
+      }
+    }
+    return next;
+  }
+
+  private static void trackNesting(List<String> lines, int index, Deque<String> enclosing) {
+    String delimiter = strip(lines, index);
+    if (delimiter.equals(enclosing.peek())) {
+      enclosing.pop();
+    } else if (COMPOUND_DELIMITER.matcher(delimiter).matches()
+        && (!enclosing.isEmpty() || !VerbatimOpenings.isSetextUnderline(lines, index))) {
+      enclosing.push(delimiter);
+    }
+  }
+
   private static void addPlaceholder(
       Collection<String> result, List<List<String>> contents, List<String> content) {
     if (!content.isEmpty()) {
       result.add(PLACEHOLDER_PREFIX + contents.size());
       contents.add(List.copyOf(content));
     }
-  }
-
-  private static boolean opensVerbatimBlock(
-      List<String> lines, int index, Collection<String> enclosing) {
-    String line = strip(lines, index);
-    if (line.startsWith(FENCE)) {
-      return true;
-    }
-    if (VERBATIM_DELIMITER.matcher(line).matches()) {
-      return !enclosing.isEmpty() || !isSetextUnderline(lines, index);
-    }
-    boolean styleable =
-        OPEN_BLOCK_DELIMITER.equals(line) || QUOTE_DELIMITER.matcher(line).matches();
-    return styleable && !enclosing.contains(line) && hasVerbatimStyle(lines, index);
-  }
-
-  // Setext headings cannot occur inside blocks, so callers only ask outside of them
-  private static boolean isSetextUnderline(List<String> lines, int index) {
-    if (index == 0) {
-      return false;
-    }
-    String previous = strip(lines, index - 1);
-    return !BlockDelimiter.isBlockDelimiter(previous)
-        && SetextUnderlineDetector.detectSetextUnderline(previous, strip(lines, index)) != null;
-  }
-
-  private static boolean hasVerbatimStyle(List<String> lines, int index) {
-    for (int i = index - 1; i >= 0; i--) {
-      String line = strip(lines, i);
-      if (!BLOCK_METADATA.matcher(line).matches()) {
-        return false;
-      }
-      if (VERBATIM_STYLE.matcher(line).matches()) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private static int findEnd(List<String> lines, int start, Collection<String> enclosing) {

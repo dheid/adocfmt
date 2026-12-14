@@ -1,5 +1,7 @@
 package org.drjekyll.adocfmt.internal.line;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
 
 /**
@@ -7,6 +9,8 @@ import org.drjekyll.adocfmt.AsciidocFormatterConfig;
  * auto-numbering marker {@code . }.
  */
 public class OrderedListMarkerNormalizer implements LineTransformer {
+
+  private static final Pattern EXPLICIT_MARKER = Pattern.compile("[0-9]+\\.[ \t]");
 
   /** {@inheritDoc} */
   @Override
@@ -17,20 +21,7 @@ public class OrderedListMarkerNormalizer implements LineTransformer {
   /** {@inheritDoc} */
   @Override
   public String transform(String line) {
-    if (line.isEmpty() || line.charAt(0) < '0' || line.charAt(0) > '9') {
-      return line;
-    }
-    int i = 1;
-    while (i < line.length() && line.charAt(i) >= '0' && line.charAt(i) <= '9') {
-      i++;
-    }
-    if (i + 1 >= line.length() || line.charAt(i) != '.') {
-      return line;
-    }
-    char sep = line.charAt(i + 1);
-    if (sep != ' ' && sep != '\t') {
-      return line;
-    }
-    return ". " + line.substring(i + 2);
+    Matcher marker = EXPLICIT_MARKER.matcher(line);
+    return marker.lookingAt() ? ". " + line.substring(marker.end()) : line;
   }
 }

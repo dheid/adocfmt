@@ -15,36 +15,21 @@
  */
 package org.drjekyll.adocfmt.cli;
 
-import com.ibm.icu.text.CharsetDetector;
-import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.io.UnsupportedEncodingException;
-import java.math.BigInteger;
-import java.nio.charset.Charset;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
-import java.util.Objects;
 import java.util.concurrent.Callable;
-import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
-import org.drjekyll.adocfmt.TableBlankLines;
-import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
-import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
-import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
 import picocli.CommandLine.Spec;
 
@@ -78,98 +63,11 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       description = "Write formatted content back to files.")
   private boolean write;
 
-  @Option(
-      names = {"-nsh", "--normalize-setext-headings"},
-      defaultValue = "true",
-      description = "Normalize setext headings to ATX. Default: ${DEFAULT-VALUE}")
-  private boolean normalizeSetextHeadings;
+  @Mixin private final TransformationOptions transformations = new TransformationOptions();
 
-  @Option(
-      names = {"-cbl", "--collapse-blank-lines"},
-      defaultValue = "true",
-      description = "Collapse consecutive blank lines. Default: ${DEFAULT-VALUE}")
-  private boolean collapseBlankLines;
-
-  @Option(
-      names = {"-ols", "--one-sentence-per-line"},
-      defaultValue = "true",
-      description = "One sentence per line. Default: ${DEFAULT-VALUE}")
-  private boolean oneSentencePerLine;
-
-  @Option(
-      names = {"-nbd", "--normalize-block-delimiters"},
-      defaultValue = "true",
-      description = "Normalize block delimiters. Default: ${DEFAULT-VALUE}")
-  private boolean normalizeBlockDelimiters;
-
-  @Option(
-      names = {"-rthe", "--remove-trailing-header-equals"},
-      defaultValue = "true",
-      description = "Remove trailing header equals sign. Default: ${DEFAULT-VALUE}")
-  private boolean removeTrailingHeaderEquals;
-
-  @Option(
-      names = {"-tc", "--title-case"},
-      defaultValue = "false",
-      description = "Apply title case to headings. Default: ${DEFAULT-VALUE}")
-  private boolean titleCase;
-
-  @Option(
-      names = {"-rtrw", "--remove-trailing-whitespace"},
-      defaultValue = "true",
-      description = "Remove trailing whitespace. Default: ${DEFAULT-VALUE}")
-  private boolean removeTrailingWhitespace;
-
-  @Option(
-      names = {"-nlb", "--normalize-list-bullets"},
-      defaultValue = "false",
-      description = "Normalize list bullets. Default: ${DEFAULT-VALUE}")
-  private boolean normalizeListBullets;
-
-  @Option(
-      names = {"-nolm", "--normalize-ordered-list-markers"},
-      defaultValue = "false",
-      description = "Normalize ordered list markers. Default: ${DEFAULT-VALUE}")
-  private boolean normalizeOrderedListMarkers;
-
-  @Option(
-      names = {"-ehlb", "--ensure-heading-blank-lines"},
-      defaultValue = "true",
-      description = "Ensure blank lines around headings. Default: ${DEFAULT-VALUE}")
-  private boolean ensureHeadingBlankLines;
-
-  @Option(
-      names = {"-esd", "--ensure-source-delimiters"},
-      defaultValue = "false",
-      description = "Ensure source delimiters. Default: ${DEFAULT-VALUE}")
-  private boolean ensureSourceDelimiters;
-
-  @Option(
-      names = {"-ft", "--format-tables"},
-      defaultValue = "true",
-      description = "Format tables. Default: ${DEFAULT-VALUE}")
-  private boolean formatTables;
-
-  @Option(
-      names = {"-tl", "--table-layout"},
-      defaultValue = "AUTO",
-      description = "Table layout (AUTO, EXPANDED, PRESERVE). Default: ${DEFAULT-VALUE}")
-  private TableLayout tableLayout;
-
-  @Option(
-      names = {"-tmlw", "--table-max-line-width"},
-      defaultValue = "120",
-      description = "Max line width for tables (minimum 1). Default: ${DEFAULT-VALUE}")
-  private String tableMaxLineWidth;
+  @Mixin private final TableOptions tables = new TableOptions();
 
   @Spec private CommandSpec spec;
-
-  @Option(
-      names = {"-tbl", "--table-blank-lines"},
-      defaultValue = "ALL",
-      description =
-          "Blank lines in tables (NONE, HEADER, ALL, PRESERVE). Default: ${DEFAULT-VALUE}")
-  private TableBlankLines tableBlankLines;
 
   @Parameters(description = "Files to format. If empty, reads from stdin.")
   private List<Path> files = new ArrayList<>();
@@ -221,7 +119,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    */
   @Override
   public Integer call() {
-    int maxLineWidth = parseTableMaxLineWidth();
+    int maxLineWidth = tables.parseMaxLineWidth(spec.commandLine());
     if (maxLineWidth < 1) {
       return 2;
     }
@@ -233,10 +131,10 @@ public class AsciidocFormatterCli implements Callable<Integer> {
 
     boolean anyChanged = false;
     try {
-      List<Path> resolvedFiles = expandToFiles(files);
+      List<Path> resolvedFiles = AsciidocFiles.expand(files);
+      FileProcessor processor = new FileProcessor(config, check, write, fileWriter);
       for (Path file : resolvedFiles) {
-        checkAccess(file);
-        if (processFile(file, config, resolvedFiles.size())) {
+        if (processor.process(file, resolvedFiles.size())) {
           anyChanged = true;
         }
       }
@@ -252,59 +150,11 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     return 0;
   }
 
-  /**
-   * Parses {@code --table-max-line-width}. The option is declared as text so that a number that
-   * does not fit into an {@code int} is reported as out of range instead of as a syntax error.
-   *
-   * @return the width, or {@code -1} if it is out of range and the error has been printed
-   * @throws ParameterException if the value is not a number
-   */
-  private int parseTableMaxLineWidth() {
-    BigInteger width;
-    try {
-      width = new BigInteger(tableMaxLineWidth);
-    } catch (NumberFormatException e) {
-      throw new ParameterException(
-          spec.commandLine(),
-          "Invalid value for option '--table-max-line-width': '"
-              + tableMaxLineWidth
-              + "' is not an int",
-          e);
-    }
-    String limit = null;
-    if (width.signum() < 1) {
-      limit = "minimum 1";
-    } else if (width.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
-      limit = "maximum " + Integer.MAX_VALUE;
-    }
-    if (limit == null) {
-      return width.intValue();
-    }
-    System.err.println(
-        ErrorMessages.format(
-            "--table-max-line-width",
-            "value " + tableMaxLineWidth + " is out of range (" + limit + ")"));
-    return -1;
-  }
-
   private AsciidocFormatterConfig createConfig(int maxLineWidth) {
     AsciidocFormatterConfig.AsciidocFormatterConfigBuilder builder =
-        AsciidocFormatterConfig.builder()
-            .normalizeSetextHeadings(normalizeSetextHeadings)
-            .collapseConsecutiveBlankLines(collapseBlankLines)
-            .oneSentencePerLine(oneSentencePerLine)
-            .normalizeBlockDelimiters(normalizeBlockDelimiters)
-            .removeTrailingHeaderEqualsSign(removeTrailingHeaderEquals)
-            .titleCase(titleCase)
-            .removeTrailingWhitespace(removeTrailingWhitespace)
-            .normalizeListBullets(normalizeListBullets)
-            .normalizeOrderedListMarkers(normalizeOrderedListMarkers)
-            .ensureHeadingBlankLines(ensureHeadingBlankLines)
-            .ensureSourceDelimiters(ensureSourceDelimiters)
-            .formatTables(formatTables)
-            .tableLayout(tableLayout)
-            .tableMaxLineWidth(maxLineWidth)
-            .tableBlankLines(tableBlankLines);
+        AsciidocFormatterConfig.builder();
+    transformations.applyTo(builder);
+    tables.applyTo(builder, maxLineWidth);
     return builder.build();
   }
 
@@ -321,132 +171,5 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       return 2;
     }
     return 0;
-  }
-
-  private void checkAccess(Path file) throws FileProcessingException {
-    if (!Files.exists(file)) {
-      throw new FileProcessingException(file.toString(), ErrorMessages.NO_SUCH_FILE);
-    }
-    if (!Files.isReadable(file)) {
-      throw new FileProcessingException(
-          file.toString(), "cannot read: " + ErrorMessages.PERMISSION_DENIED);
-    }
-    if (write && !(Files.isWritable(file) && isTargetDirectoryWritable(file))) {
-      throw new FileProcessingException(
-          file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
-    }
-  }
-
-  /** Checks the directory {@link AtomicFileWriter} creates its temporary file in. */
-  private static boolean isTargetDirectoryWritable(Path file) throws FileProcessingException {
-    try {
-      return Files.isWritable(AtomicFileWriter.targetDirectory(file));
-    } catch (IOException e) {
-      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
-    }
-  }
-
-  private boolean processFile(Path file, AsciidocFormatterConfig config, int totalFiles)
-      throws FileProcessingException {
-    byte[] original;
-    Charset charset;
-    try {
-      original = Files.readAllBytes(file);
-      charset = toCharset(new CharsetDetector().setText(original).detect());
-    } catch (IOException e) {
-      throw new FileProcessingException(
-          ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e), e);
-    }
-    String originalText = new String(original, charset);
-    String formattedText;
-    try {
-      formattedText = new AsciidocFormatter(config).format(originalText);
-    } catch (UnsupportedLineEndingException e) {
-      throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS, e);
-    }
-    byte[] formatted = formattedText.getBytes(charset);
-
-    boolean changed = !Arrays.equals(original, formatted);
-
-    if (changed) {
-      if (write) {
-        try {
-          fileWriter.write(file, formatted);
-        } catch (IOException e) {
-          // Names the operand, not the temporary file the exception may refer to.
-          throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
-        }
-        System.out.println("Formatted " + file);
-      } else if (check) {
-        System.out.print(
-            new DiffRenderer(CommandLine.Help.Ansi.AUTO.enabled())
-                .render(file.toString(), originalText, formattedText));
-      } else {
-        if (totalFiles == 1) {
-          System.out.write(formatted, 0, formatted.length);
-        } else {
-          System.out.println("Would format " + file + " (use -w to write)");
-        }
-      }
-    }
-    return changed;
-  }
-
-  /**
-   * Returns the charset of a detection result.
-   *
-   * @throws UndetectableCharsetException if no charset could be detected, for example for binary
-   *     input
-   * @throws UnsupportedEncodingException if the detected charset is not supported by the JVM
-   */
-  static Charset toCharset(@Nullable CharsetMatch match) throws IOException {
-    if (match == null) {
-      throw new UndetectableCharsetException();
-    }
-    try {
-      return Charset.forName(match.getName());
-    } catch (IllegalArgumentException e) {
-      UnsupportedEncodingException unsupported = new UnsupportedEncodingException(match.getName());
-      unsupported.initCause(e);
-      throw unsupported;
-    }
-  }
-
-  private static List<Path> expandToFiles(List<Path> paths) throws FileProcessingException {
-    List<Path> result = new ArrayList<>();
-    for (Path path : paths) {
-      if (Files.isDirectory(path)) {
-        try (Stream<Path> stream = Files.walk(path)) {
-          stream
-              .filter(p -> Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS))
-              .filter(
-                  p -> hasAdocExtension(Objects.requireNonNull(p.getFileName(), "name").toString()))
-              .sorted()
-              .forEach(result::add);
-        } catch (UncheckedIOException e) {
-          throw walkFailure(e, path);
-        } catch (IOException e) {
-          throw walkFailure(e, path);
-        }
-      } else {
-        result.add(path);
-      }
-    }
-    return result;
-  }
-
-  /** A failure while the walk is consumed arrives wrapped; reports the I/O error inside. */
-  private static FileProcessingException walkFailure(UncheckedIOException e, Path directory) {
-    return walkFailure(Objects.requireNonNull(e.getCause(), "cause"), directory);
-  }
-
-  private static FileProcessingException walkFailure(IOException e, Path directory) {
-    return new FileProcessingException(
-        ErrorMessages.fileOf(e, directory), ErrorMessages.walkFailure(e), e);
-  }
-
-  private static boolean hasAdocExtension(String filename) {
-    String lower = filename.toLowerCase(Locale.ROOT);
-    return lower.endsWith(".adoc") || lower.endsWith(".asciidoc");
   }
 }

@@ -1,6 +1,9 @@
 package org.drjekyll.adocfmt;
 
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -47,34 +50,24 @@ public enum LineEnding {
    */
   public static Optional<LineEnding> determineLineEnding(CharSequence charSequence)
       throws UnsupportedLineEndingException {
-    int crlf = 0;
-    int lf = 0;
-    int cr = 0;
+    Set<LineEnding> found = EnumSet.noneOf(LineEnding.class);
     for (int i = 0; i < charSequence.length(); i++) {
-      char ch = charSequence.charAt(i);
-      if (ch == '\r') {
-        if (i + 1 < charSequence.length() && charSequence.charAt(i + 1) == '\n') {
-          crlf++;
-        } else {
-          cr++;
-        }
-      } else if (ch == '\n' && (i == 0 || charSequence.charAt(i - 1) != '\r')) {
-        lf++;
-      }
+      addStyleAt(charSequence, i, found);
     }
-    int styles = (crlf > 0 ? 1 : 0) + (lf > 0 ? 1 : 0) + (cr > 0 ? 1 : 0);
-    if (styles == 0) {
-      return Optional.empty();
-    }
-    if (styles > 1) {
+    if (found.size() > 1) {
       throw new UnsupportedLineEndingException("Mixed line endings in file");
     }
-    if (crlf > 0) {
-      return Optional.of(CRLF);
+    return found.stream().findFirst();
+  }
+
+  /** Adds the style of the line ending that starts at {@code index}, if one does. */
+  private static void addStyleAt(CharSequence text, int index, Collection<LineEnding> found) {
+    char ch = text.charAt(index);
+    if (ch == '\r') {
+      boolean followedByLineFeed = index + 1 < text.length() && text.charAt(index + 1) == '\n';
+      found.add(followedByLineFeed ? CRLF : CR);
+    } else if (ch == '\n' && (index == 0 || text.charAt(index - 1) != '\r')) {
+      found.add(LF);
     }
-    if (lf > 0) {
-      return Optional.of(LF);
-    }
-    return Optional.of(CR);
   }
 }

@@ -157,7 +157,4 @@ not have to catch them. Until then, the review catches them. Rules not listed st
 
 - `AsciidocFormatterConfig` uses `@Value` (section 3). It is public API, so replacing it is a breaking change that
   needs the maintainer's approval ([AGENTS.md](../AGENTS.md) section 2); it stays until then.
-- The transformers that parse text exceed PMD's size and complexity limits, so `CognitiveComplexity`,
-  `CyclomaticComplexity`, `NPathComplexity`, `NcssCount`, `GodClass`, `TooManyMethods`, `TooManyFields`,
-  `ExcessiveImports` and `AvoidDeeplyNestedIfStmts` are off until they are refactored.
 
