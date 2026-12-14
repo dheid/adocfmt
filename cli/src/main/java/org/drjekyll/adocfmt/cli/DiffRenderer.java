@@ -17,6 +17,8 @@ package org.drjekyll.adocfmt.cli;
 
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Renders the difference between an original and a formatted document as line-based hunks, in the
@@ -26,6 +28,7 @@ import java.util.List;
  * line in the original file where the hunk begins. Removed lines are prefixed with {@code -}, added
  * lines with {@code +}, and unchanged context lines with a space.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class DiffRenderer {
 
   private static final int CONTEXT = 3;
@@ -34,14 +37,8 @@ final class DiffRenderer {
   private static final String GREEN = "\u001B[32m";
   private static final String RESET = "\u001B[0m";
 
+  /** Whether to highlight removed and added lines with ANSI colors. */
   private final boolean color;
-
-  /**
-   * @param color whether to highlight removed and added lines with ANSI colors
-   */
-  DiffRenderer(boolean color) {
-    this.color = color;
-  }
 
   /**
    * Renders all hunks that differ between {@code original} and {@code formatted}.
@@ -52,11 +49,11 @@ final class DiffRenderer {
    * @return the rendered hunks, or an empty string if both documents are identical
    */
   String render(String label, String original, String formatted) {
-    List<Op> ops = diff(splitLines(original), splitLines(formatted));
+    List<DiffOp> ops = diff(splitLines(original), splitLines(formatted));
     StringBuilder out = new StringBuilder();
     int i = 0;
     while (i < ops.size()) {
-      if (ops.get(i).kind() == Kind.EQUAL) {
+      if (ops.get(i).kind() == DiffKind.EQUAL) {
         i++;
         continue;
       }
@@ -67,7 +64,7 @@ final class DiffRenderer {
           .append(" at line ")
           .append(ops.get(start).oldPos() + 1)
           .append(":\n");
-      for (Op op : ops.subList(start, stop)) {
+      for (DiffOp op : ops.subList(start, stop)) {
         appendLine(out, op);
       }
       i = stop;
@@ -75,17 +72,17 @@ final class DiffRenderer {
     return out.toString();
   }
 
-  private static int lastChangeOfHunk(List<Op> ops, int firstChange) {
+  private static int lastChangeOfHunk(List<DiffOp> ops, int firstChange) {
     int last = firstChange;
     int j = firstChange;
     while (j < ops.size()) {
-      if (ops.get(j).kind() != Kind.EQUAL) {
+      if (ops.get(j).kind() != DiffKind.EQUAL) {
         last = j;
         j++;
         continue;
       }
       int run = 0;
-      while (j + run < ops.size() && ops.get(j + run).kind() == Kind.EQUAL) {
+      while (j + run < ops.size() && ops.get(j + run).kind() == DiffKind.EQUAL) {
         run++;
       }
       if (j + run == ops.size() || run > 2 * CONTEXT) {
@@ -96,7 +93,7 @@ final class DiffRenderer {
     return last;
   }
 
-  private void appendLine(StringBuilder out, Op op) {
+  private void appendLine(StringBuilder out, DiffOp op) {
     String text = op.line().display();
     switch (op.kind()) {
       case DELETE -> appendColored(out, RED, "-" + text);
@@ -117,15 +114,15 @@ final class DiffRenderer {
     }
   }
 
-  private static List<Line> splitLines(String text) {
+  private static List<DiffLine> splitLines(String text) {
     String[] parts = text.split("\n", -1);
-    List<Line> lines = new ArrayList<>(parts.length);
+    List<DiffLine> lines = new ArrayList<>(parts.length);
     for (int i = 0; i < parts.length - 1; i++) {
-      lines.add(new Line(parts[i], /* terminated= */ true));
+      lines.add(new DiffLine(parts[i], /* terminated= */ true));
     }
     String last = parts[parts.length - 1];
     if (!last.isEmpty()) {
-      lines.add(new Line(last, /* terminated= */ false));
+      lines.add(new DiffLine(last, /* terminated= */ false));
     }
     return lines;
   }
@@ -136,23 +133,23 @@ final class DiffRenderer {
    * finds the same diff as a minimal diff algorithm, and its cost depends on the size of each
    * change rather than on the total number of changes.
    */
-  private static List<Op> diff(List<Line> a, List<Line> b) {
-    List<Op> ops = new ArrayList<>();
+  private static List<DiffOp> diff(List<DiffLine> a, List<DiffLine> b) {
+    List<DiffOp> ops = new ArrayList<>();
     int i = 0;
     int j = 0;
     while (i < a.size() || j < b.size()) {
       if (i < a.size() && j < b.size() && a.get(i).equals(b.get(j))) {
-        ops.add(new Op(Kind.EQUAL, a.get(i), i));
+        ops.add(new DiffOp(DiffKind.EQUAL, a.get(i), i));
         i++;
         j++;
         continue;
       }
       int[] next = nextMatch(a, b, i, j);
       for (; i < next[0]; i++) {
-        ops.add(new Op(Kind.DELETE, a.get(i), i));
+        ops.add(new DiffOp(DiffKind.DELETE, a.get(i), i));
       }
       for (; j < next[1]; j++) {
-        ops.add(new Op(Kind.INSERT, b.get(j), i));
+        ops.add(new DiffOp(DiffKind.INSERT, b.get(j), i));
       }
     }
     return ops;
@@ -164,8 +161,8 @@ final class DiffRenderer {
    * if no pair is found within that window, the next {@code MAX_DISTANCE / 2} lines of both
    * documents are reported as changed and the search resumes after them.
    */
-  private static int[] nextMatch(List<Line> a, List<Line> b, int i, int j) {
-    int remaining = (a.size() - i) + (b.size() - j);
+  private static int[] nextMatch(List<DiffLine> a, List<DiffLine> b, int i, int j) {
+    int remaining = a.size() - i + b.size() - j;
     int maxDistance = Math.min(MAX_DISTANCE, remaining);
     for (int distance = 1; distance <= maxDistance; distance++) {
       for (int skipA = 0; skipA <= distance; skipA++) {
@@ -182,28 +179,5 @@ final class DiffRenderer {
     return new int[] {
       Math.min(a.size(), i + MAX_DISTANCE / 2), Math.min(b.size(), j + MAX_DISTANCE / 2)
     };
-  }
-
-  private enum Kind {
-    EQUAL,
-    DELETE,
-    INSERT
-  }
-
-  /**
-   * @param kind the edit type
-   * @param line the line the edit applies to
-   * @param oldPos the zero-based position in the original document where the edit applies
-   */
-  private record Op(Kind kind, Line line, int oldPos) {}
-
-  /**
-   * @param raw the line content without its {@code \n} terminator
-   * @param terminated whether the line ends with {@code \n}
-   */
-  private record Line(String raw, boolean terminated) {
-    String display() {
-      return raw.endsWith("\r") ? raw.substring(0, raw.length() - 1) : raw;
-    }
   }
 }

@@ -65,6 +65,7 @@
     <nullaway.version>0.14.4</nullaway.version>
     <spotbugs.version>4.10.5.0</spotbugs.version>
     <findsecbugs.version>1.14.0</findsecbugs.version>
+    <pmd.version>7.30.0</pmd.version>
     <!-- Spotless formats in place; CI passes -Dspotless.goal=check to fail on unformatted files. -->
     <spotless.goal>apply</spotless.goal>
     <!-- Coverage gate of every module, the same as the CI rule (min-coverage-overall in ci.yml), so
@@ -260,6 +261,63 @@
             <execution>
               <goals>
                 <goal>check</goal>
+              </goals>
+            </execution>
+          </executions>
+        </plugin>
+        <plugin>
+          <!-- Design smells, dead code and duplicated logic (issues #78 and #119). Declared in the
+               modules with Java sources. -->
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-pmd-plugin</artifactId>
+          <version>3.28.0</version>
+          <configuration>
+            <rulesets>
+              <ruleset>${maven.multiModuleProjectDirectory}/config/pmd/ruleset.xml</ruleset>
+            </rulesets>
+            <targetJdk>${maven.compiler.release}</targetJdk>
+            <includeTests>true</includeTests>
+            <printFailingErrors>true</printFailingErrors>
+            <!-- No cross-reference report is published. -->
+            <linkXRef>false</linkXRef>
+            <!-- PMD warns that it takes the platform classes from the running JDK, which is fine for
+                 analysis; .mvn/jvm.config silences that one logger, because CI fails on warnings. -->
+            <!-- Incremental analysis, cached in target/pmd/pmd.cache. -->
+            <analysisCache>true</analysisCache>
+            <minimumTokens>100</minimumTokens>
+            <excludeRoots>
+              <excludeRoot>${delombok.output}</excludeRoot>
+            </excludeRoots>
+          </configuration>
+          <dependencies>
+            <dependency>
+              <groupId>net.sourceforge.pmd</groupId>
+              <artifactId>pmd-core</artifactId>
+              <version>${pmd.version}</version>
+            </dependency>
+            <dependency>
+              <groupId>net.sourceforge.pmd</groupId>
+              <artifactId>pmd-java</artifactId>
+              <version>${pmd.version}</version>
+            </dependency>
+          </dependencies>
+          <executions>
+            <!-- pmd.sarif.json for code scanning. First, so it is written before the check fails;
+                 the analysis cache makes the second run of PMD cheap. -->
+            <execution>
+              <id>sarif</id>
+              <goals>
+                <goal>pmd</goal>
+              </goals>
+              <phase>verify</phase>
+              <configuration>
+                <format>net.sourceforge.pmd.renderers.SarifRenderer</format>
+              </configuration>
+            </execution>
+            <execution>
+              <goals>
+                <goal>check</goal>
+                <goal>cpd-check</goal>
               </goals>
             </execution>
           </executions>

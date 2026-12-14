@@ -41,7 +41,7 @@ class CliSnapshotTest {
 
   private static final Path SNAPSHOTS = Path.of("src/test/resources/snapshots");
 
-  private static final Map<String, String> originalProperties = new HashMap<>();
+  private static final Map<String, String> ORIGINAL_PROPERTIES = new HashMap<>();
 
   // Color and line width must not depend on the terminal or the environment of the build.
   @BeforeAll
@@ -52,7 +52,7 @@ class CliSnapshotTest {
 
   @AfterAll
   static void restoreOutputSettings() {
-    originalProperties.forEach((name, value) -> {
+    ORIGINAL_PROPERTIES.forEach((name, value) -> {
       if (value == null) {
         System.clearProperty(name);
       } else {
@@ -109,6 +109,6 @@ class CliSnapshotTest {
   }
 
   private static void setProperty(String name, String value) {
-    originalProperties.put(name, System.setProperty(name, value));
+    ORIGINAL_PROPERTIES.put(name, System.setProperty(name, value));
   }
 }

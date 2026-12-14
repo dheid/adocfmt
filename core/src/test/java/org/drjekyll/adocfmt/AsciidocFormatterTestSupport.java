@@ -21,7 +21,7 @@ public class AsciidocFormatterTestSupport {
       boolean hasLineEnding = input.indexOf('\n') >= 0 || input.indexOf('\r') >= 0;
       return hasLineEnding ? output : output.replace(System.lineSeparator(), "\n");
     } catch (UnsupportedLineEndingException e) {
-      throw new RuntimeException(e);
+      throw new IllegalArgumentException(e);
     }
   }
 }

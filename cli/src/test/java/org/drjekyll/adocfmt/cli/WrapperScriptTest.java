@@ -33,12 +33,10 @@ class WrapperScriptTest {
       cp "$REMOTE/${4##*/}" "$3" || exit 22
       """;
 
-  @TempDir Path dir;
+  @TempDir private Path dir;
   private Path bin;
   private Path remote;
   private Path home;
-
-  private record Result(int status, String stdout, String stderr) {}
 
   @BeforeEach
   void setUp() throws Exception {
@@ -59,7 +57,7 @@ class WrapperScriptTest {
 
   @Test
   void downloadsVerifiesAndRunsTheJar() throws Exception {
-    Result result = run(Map.of("JAVA_EXIT", "1"), "--check", "a b.adoc");
+    ScriptResult result = run(Map.of("JAVA_EXIT", "1"), "--check", "a b.adoc");
 
     Path jar = cachedJar(home.resolve(".cache"));
     assertThat(result.status()).isEqualTo(1);
@@ -86,7 +84,7 @@ class WrapperScriptTest {
     run(Map.of());
     Files.delete(bin.resolve("curl"));
 
-    Result result = run(Map.of());
+    ScriptResult result = run(Map.of());
 
     assertThat(result.status()).isZero();
     assertThat(result.stderr()).isEmpty();
@@ -139,7 +137,7 @@ class WrapperScriptTest {
   void rejectsMissingJava() throws Exception {
     Files.delete(bin.resolve("java"));
 
-    Result result = run(Map.of("ADOCFMT_JAR", "my.jar"));
+    ScriptResult result = run(Map.of("ADOCFMT_JAR", "my.jar"));
 
     assertThat(result.status()).isEqualTo(2);
     assertThat(result.stderr())
@@ -150,7 +148,7 @@ class WrapperScriptTest {
   void rejectsUnusableCacheDirectory() throws Exception {
     Path file = Files.writeString(dir.resolve("file"), "");
 
-    Result result = run(Map.of("XDG_CACHE_HOME", file.toString()));
+    ScriptResult result = run(Map.of("XDG_CACHE_HOME", file.toString()));
 
     assertThat(result.status()).isEqualTo(2);
     assertThat(result.stderr()).contains("adocfmt: cannot create cache directory");
@@ -158,7 +156,7 @@ class WrapperScriptTest {
 
   @Test
   void runsTheJarFromAdocfmtJarWithoutDownloading() throws Exception {
-    Result result = run(Map.of("ADOCFMT_JAR", "my.jar"));
+    ScriptResult result = run(Map.of("ADOCFMT_JAR", "my.jar"));
 
     assertThat(result.stdout()).isEqualTo("java -jar my.jar\n");
     assertThat(result.stderr()).isEmpty();
@@ -194,7 +192,7 @@ class WrapperScriptTest {
     assertThat(dir.resolve("relative")).doesNotExist();
   }
 
-  private void assertFailure(Result result, String message) throws IOException {
+  private void assertFailure(ScriptResult result, String message) throws IOException {
     assertThat(result.status()).isEqualTo(2);
     assertThat(result.stdout()).isEmpty();
     assertThat(result.stderr()).contains(message);
@@ -204,7 +202,8 @@ class WrapperScriptTest {
     }
   }
 
-  private Result run(Map<String, String> environment, String... args) throws Exception {
+  private ScriptResult run(Map<String, String> environment, String... args)
+      throws IOException, InterruptedException {
     Path stdout = dir.resolve("stdout");
     Path stderr = dir.resolve("stderr");
     ProcessBuilder builder =
@@ -221,7 +220,8 @@ class WrapperScriptTest {
     builder.environment().putAll(environment);
     Process process = builder.start();
     assertThat(process.waitFor(30, TimeUnit.SECONDS)).isTrue();
-    return new Result(process.exitValue(), Files.readString(stdout), Files.readString(stderr));
+    return new ScriptResult(
+        process.exitValue(), Files.readString(stdout), Files.readString(stderr));
   }
 
   private boolean link(String tool) throws IOException {

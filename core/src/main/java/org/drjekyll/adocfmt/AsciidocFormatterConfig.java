@@ -162,7 +162,11 @@ public class AsciidocFormatterConfig {
   // are written by hand because Lombok cannot give generated ones the Javadoc the public API needs.
   // False positive: Lombok gives all fields it adds to this class the source position of @Builder,
   // so Error Prone takes them for one declaration of several variables.
-  @SuppressWarnings("MultiVariableDeclaration")
+  @SuppressWarnings({
+    "MultiVariableDeclaration",
+    // False positive: PMD does not see that the setters Lombok generates assign these fields.
+    "PMD.ImmutableField"
+  })
   public static class AsciidocFormatterConfigBuilder {
 
     private static final int DEFAULT_TABLE_MAX_LINE_WIDTH = 120;
