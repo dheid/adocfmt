@@ -63,8 +63,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
   `deps:`, `chore:`, `test:`, `ci:`, …) and mark breaking changes (including any change to
   formatting output) with `!` or a `BREAKING CHANGE:` footer.
 - **Zero Runtime Dependencies:** `core` intentionally ships with a minimal dependency footprint
-  (`icu4j` for text/locale handling, `jspecify` for nullability annotations, both consumed at
-  runtime; `lombok` is compile-time only). Do not add new runtime dependencies to `core` without
+  (`icu4j` for text/locale handling, consumed at runtime; `jspecify` nullness annotations and
+  `lombok` are compile-time only). Do not add new runtime dependencies to `core` without
   explicit approval — this is a deliberate architectural constraint, not an oversight. Read
   [`docs/LIBRARIES.md`](docs/LIBRARIES.md) before proposing a library, and add a row there for every decision.
 - **No New Root Files:** Do not create planning documents, scratch notes, or summary `.md` files

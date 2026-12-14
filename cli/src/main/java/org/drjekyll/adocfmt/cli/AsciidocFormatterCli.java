@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 import org.drjekyll.adocfmt.AsciidocFormatter;
@@ -36,6 +37,7 @@ import org.drjekyll.adocfmt.AsciidocFormatterConfig;
 import org.drjekyll.adocfmt.TableBlankLines;
 import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
+import org.jspecify.annotations.Nullable;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Model.CommandSpec;
@@ -397,7 +399,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    *     input
    * @throws UnsupportedEncodingException if the detected charset is not supported by the JVM
    */
-  static Charset toCharset(CharsetMatch match) throws IOException {
+  static Charset toCharset(@Nullable CharsetMatch match) throws IOException {
     if (match == null) {
       throw new UndetectableCharsetException();
     }
@@ -419,7 +421,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
               .sorted()
               .forEach(result::add);
         } catch (UncheckedIOException e) {
-          throw walkFailure(e.getCause(), path);
+          throw walkFailure(Objects.requireNonNull(e.getCause(), "cause"), path);
         } catch (IOException e) {
           throw walkFailure(e, path);
         }

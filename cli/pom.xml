@@ -26,6 +26,12 @@
       <artifactId>picocli</artifactId>
     </dependency>
     <dependency>
+      <!-- Only for the compiler: the nullness annotations are not needed at run time. -->
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
       <scope>test</scope>

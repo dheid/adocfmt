@@ -38,6 +38,9 @@ does not mean that someone works on it.
 - [Test rules](AGENTS.md#5-project-facts-commands--repository-specific-rules): test-driven, with Before/After fixture
   pairs.
 - [Code quality rules](docs/code-quality.md) for Java, tests included.
+- Nullness: every package is `@NullMarked` ([JSpecify](https://jspecify.dev/); a new package needs a
+  `package-info.java`), so types are non-null unless annotated `@Nullable`.
+  [NullAway](https://github.com/uber/NullAway) checks this as part of Error Prone on JDK 21 and later.
 - [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
 - [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
   GitHub Action and the release packages.

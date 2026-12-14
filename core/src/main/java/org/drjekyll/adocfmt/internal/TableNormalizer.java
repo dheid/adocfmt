@@ -10,6 +10,7 @@ import org.drjekyll.adocfmt.TableBlankLines;
 import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
+import org.jspecify.annotations.Nullable;
 
 /** Formats AsciiDoc tables. */
 @RequiredArgsConstructor
@@ -146,7 +147,7 @@ public class TableNormalizer implements Runnable {
     return colsSpec.split(",").length;
   }
 
-  private List<String> formatTable(
+  private @Nullable List<String> formatTable(
       List<String> tableLines, boolean explicitHeader, boolean hasCols, int numColsHint) {
     Table table = parseTable(tableLines, numColsHint);
     if (table == null || table.elements.isEmpty()) {
@@ -340,14 +341,8 @@ public class TableNormalizer implements Runnable {
           trimmed.startsWith("|")
               || (!trimmed.isEmpty() && isSpecifierChar(trimmed.charAt(0)) && line.contains("|"));
 
-      boolean shouldStartNewRow;
-      if (numColsHint > 0) {
-        shouldStartNewRow = currentRow == null || currentRow.cells.size() >= numColsHint;
-      } else {
-        shouldStartNewRow = startsWithCellStart || currentRow == null;
-      }
-
-      if (shouldStartNewRow) {
+      if (currentRow == null
+          || (numColsHint > 0 ? currentRow.cells.size() >= numColsHint : startsWithCellStart)) {
         if (currentRow != null) {
           table.elements.add(currentRow);
         }

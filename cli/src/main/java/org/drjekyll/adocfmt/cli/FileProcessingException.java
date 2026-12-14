@@ -15,6 +15,8 @@
  */
 package org.drjekyll.adocfmt.cli;
 
+import java.util.Objects;
+
 /**
  * Signals that a file could not be processed, carrying the file and the message to report as {@code
  * adocfmt: FILE: MESSAGE}.
@@ -36,6 +38,6 @@ final class FileProcessingException extends Exception {
 
   /** Returns the error line in the format {@code adocfmt: FILE: MESSAGE}. */
   String errorLine() {
-    return ErrorMessages.format(file, getMessage());
+    return ErrorMessages.format(file, Objects.requireNonNull(getMessage(), "message"));
   }
 }

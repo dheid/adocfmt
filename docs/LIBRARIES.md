@@ -15,16 +15,16 @@ one.
 
 Add a row in the pull request that adds, replaces or rejects a dependency; analysis tools get theirs when they arrive.
 
-|            Candidate            |         Decision          |                                                    Reason                                                     |
-|---------------------------------|---------------------------|---------------------------------------------------------------------------------------------------------------|
-| ICU4J (`com.ibm.icu:icu4j`)     | Runtime, `core` and `cli` | Charset detection and locale-aware title casing, which the JDK lacks.                                         |
-| JSpecify (`org.jspecify`)       | Compile only, `core`      | Standard nullness annotations; not needed at runtime.                                                         |
-| Lombok                          | Compile only              | Builder and other boilerplate without a runtime dependency.                                                   |
-| picocli                         | Runtime, `cli`            | Option parsing, help and negatable switches; the JDK has no command line parser.                              |
-| AsciidoctorJ                    | Test only                 | Reference renderer for the semantic equivalence tests.                                                        |
-| JUnit Jupiter                   | Test only                 | Test framework.                                                                                               |
-| AssertJ                         | Test only                 | Fluent assertions with readable failure messages.                                                             |
-| extra-enforcer-rules (MojoHaus) | Build only                | `enforceBytecodeVersion` guards the minimum Java version.                                                     |
-| Guava                           | Rejected                  | `Objects.requireNonNull` and standard exceptions cover the preconditions; no new runtime dependency.          |
-| JMH                             | Rejected for now          | The budgets concern milliseconds per document; a timed test without a new dependency is enough (PERFORMANCE). |
+|            Candidate            |          Decision           |                                                    Reason                                                     |
+|---------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------|
+| ICU4J (`com.ibm.icu:icu4j`)     | Runtime, `core` and `cli`   | Charset detection and locale-aware title casing, which the JDK lacks.                                         |
+| JSpecify (`org.jspecify`)       | Compile only, `core`, `cli` | Standard nullness annotations; not needed at runtime.                                                         |
+| Lombok                          | Compile only                | Builder and other boilerplate without a runtime dependency.                                                   |
+| picocli                         | Runtime, `cli`              | Option parsing, help and negatable switches; the JDK has no command line parser.                              |
+| AsciidoctorJ                    | Test only                   | Reference renderer for the semantic equivalence tests.                                                        |
+| JUnit Jupiter                   | Test only                   | Test framework.                                                                                               |
+| AssertJ                         | Test only                   | Fluent assertions with readable failure messages.                                                             |
+| extra-enforcer-rules (MojoHaus) | Build only                  | `enforceBytecodeVersion` guards the minimum Java version.                                                     |
+| Guava                           | Rejected                    | `Objects.requireNonNull` and standard exceptions cover the preconditions; no new runtime dependency.          |
+| JMH                             | Rejected for now            | The budgets concern milliseconds per document; a timed test without a new dependency is enough (PERFORMANCE). |
 
