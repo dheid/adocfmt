@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Breaking:** `--check` no longer prints `Would format <file>`, so scripts that grep for that line will stop matching. Exit codes are unchanged.
 - `--check` now prints a diff of each change instead of only `Would format <file>`, in the style of `rustfmt --check`. Each hunk starts with `Diff in <file> at line <n>:`, followed by the removed (`-`) and added (`+`) lines with three lines of context. Removed and added lines are coloured red and green when the output is a terminal.
+- One-sentence-per-line now reflows list item text the same way as paragraph text. Before, the list item line was left as is and only the lines after it were reflowed, so a wrapped item ended up half reflowed. A sentence that would start with a list marker (such as `2.`) stays on the line before. This changes the output for documents with multi-line or multi-sentence list items, so `--check` fails on those files until they are reformatted.
 
 ## [0.3.2] - 2026-10-30
 
