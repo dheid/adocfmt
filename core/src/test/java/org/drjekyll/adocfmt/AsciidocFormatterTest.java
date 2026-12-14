@@ -228,6 +228,22 @@ class AsciidocFormatterTest {
         ALL_OPTIONS);
   }
 
+  @Test
+  void keepsCellContinuationLines() throws Exception {
+    testResource(
+        "fixtures/table/continuationLines.adoc",
+        "fixtures/table/continuationLines.adoc",
+        ALL_OPTIONS);
+  }
+
+  @Test
+  void keepsPreprocessorDirectivesInTables() throws Exception {
+    testResource(
+        "fixtures/table/preprocessorDirectives.adoc",
+        "fixtures/table/preprocessorDirectives.adoc",
+        ALL_OPTIONS);
+  }
+
   // -------------------------------------------------------------------------
   // format(CharSequence)
   // -------------------------------------------------------------------------
