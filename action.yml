@@ -28,12 +28,15 @@ runs:
       shell: bash
       env:
         ADOCFMT_VERSION: ${{ inputs.version }}
+        # Inputs reach the script only through env, so the shell never evaluates them as code
+        ADOCFMT_MODE: ${{ inputs.mode }}
+        ADOCFMT_PATHS: ${{ inputs.paths }}
       run: |
-        if [ "${{ inputs.mode }}" = "write" ]; then
+        if [ "$ADOCFMT_MODE" = "write" ]; then
           FLAG="--write"
         else
           FLAG="--check"
         fi
         # Word-splitting on paths is intentional: the input is space-separated entries
         # shellcheck disable=SC2086
-        "${{ github.action_path }}/pre-commit/adocfmt.sh" "$FLAG" ${{ inputs.paths }}
+        "${{ github.action_path }}/pre-commit/adocfmt.sh" "$FLAG" $ADOCFMT_PATHS
