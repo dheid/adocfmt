@@ -90,14 +90,14 @@ final class FileProcessor {
       // Names the operand, not the temporary file the exception may refer to.
       throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
     }
-    System.out.println("Formatted " + file);
+    System.err.println("Formatted " + file);
   }
 
   private static void preview(Path file, byte[] formatted, int totalFiles) {
     if (totalFiles == 1) {
       System.out.write(formatted, 0, formatted.length);
     } else {
-      System.out.println("Would format " + file + " (use -w to write)");
+      System.err.println("Would format " + file + " (use -w to write)");
     }
   }
 

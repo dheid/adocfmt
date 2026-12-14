@@ -221,12 +221,14 @@ class AsciidocFormatterCliTest {
     Path target = writeFileIn(dir, "test.adoc", UNFORMATTED);
     Path link = AtomicFileWriterTest.createSymbolicLink(tempDir.resolve("link.adoc"), target);
 
-    ByteArrayOutputStream stdout = captureStdout(() -> execute("--write", link.toString()));
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+
+    captureStderr(stderr, () -> execute("--write", link.toString()));
 
     assertThat(Files.isSymbolicLink(link)).isTrue();
     assertThat(Files.readSymbolicLink(link)).isEqualTo(target);
     assertThat(Files.readString(target, StandardCharsets.UTF_8)).isEqualTo("== title\n");
-    assertThat(stdout.toString(StandardCharsets.UTF_8))
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
         .isEqualTo("Formatted " + link + System.lineSeparator());
   }
 
@@ -304,13 +306,37 @@ class AsciidocFormatterCliTest {
   }
 
   @Test
-  void noFlagsMultipleFilesOneChangedPrintsWarningToStdout() throws Exception {
+  void noFlagsMultipleFilesOneChangedPrintsWarningToStderr() throws Exception {
     Path a = writeFile("a.adoc", FORMATTED);
     Path b = writeFile("b.adoc", UNFORMATTED);
-    ByteArrayOutputStream captured = captureStdout(() -> execute(a.toString(), b.toString()));
-    assertThat(captured.toString(StandardCharsets.UTF_8))
-        .contains("Would format")
-        .contains(b.toString());
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    captureStderr(stderr, () -> execute(a.toString(), b.toString()));
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
+        .isEqualTo("Would format " + b + " (use -w to write)" + System.lineSeparator());
+  }
+
+  @Test
+  void noFlagsMultipleFilesOneChangedPrintsNothingToStdout() throws Exception {
+    Path a = writeFile("a.adoc", FORMATTED);
+    Path b = writeFile("b.adoc", UNFORMATTED);
+    ByteArrayOutputStream stdout = captureStdout(() -> execute(a.toString(), b.toString()));
+    assertThat(stdout.toString(StandardCharsets.UTF_8)).isEmpty();
+  }
+
+  @Test
+  void writePrintsStatusLineToStderr() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    captureStderr(stderr, () -> execute("--write", file.toString()));
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
+        .isEqualTo("Formatted " + file + System.lineSeparator());
+  }
+
+  @Test
+  void writePrintsNothingToStdout() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    ByteArrayOutputStream stdout = captureStdout(() -> execute("--write", file.toString()));
+    assertThat(stdout.toString(StandardCharsets.UTF_8)).isEmpty();
   }
 
   @Test
