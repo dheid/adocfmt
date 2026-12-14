@@ -28,6 +28,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.IntSupplier;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -42,6 +44,24 @@ class AsciidocFormatterCliTest {
   private static final String UNFORMATTED = "== title ==\n";
 
   @TempDir Path tempDir;
+
+  private static String originalAnsi;
+
+  // The tests compare plain text. Without this, picocli colors captured output where its heuristic
+  // says so, for example on the Windows runner or with CLICOLOR_FORCE set.
+  @BeforeAll
+  static void disableColor() {
+    originalAnsi = System.setProperty("picocli.ansi", "false");
+  }
+
+  @AfterAll
+  static void restoreColor() {
+    if (originalAnsi == null) {
+      System.clearProperty("picocli.ansi");
+    } else {
+      System.setProperty("picocli.ansi", originalAnsi);
+    }
+  }
 
   // -------------------------------------------------------------------------
   // --check
