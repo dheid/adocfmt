@@ -192,7 +192,8 @@ java -jar cli/target/adocfmt.jar --help                  # run the built CLI (af
   to the test JVMs without switching off coverage.
 - **No `clean` before a build:** it only costs time, because the compiler recompiles changed sources and removes the
   classes of deleted ones. Add `clean` only after deleting or moving resources (fixtures included), because those stay
-  in `target/` otherwise, or when a build behaves inexplicably.
+  in `target/` otherwise, after changing compiler options in a POM, because the compiler plugin does not recompile
+  unchanged sources for them, or when a build behaves inexplicably.
 - **Maven Daemon:** use `./mvnw`, not `mvnd` (maintainer decision for this project): the full build takes about
   30 s, so a warm JVM gains little, and one daemon serves every worktree, whose model cache can hand a worktree build
   the parent POM of another checkout.

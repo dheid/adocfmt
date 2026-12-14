@@ -23,8 +23,18 @@ public enum LineEnding {
   /** Legacy Mac line ending ({@code \r}). */
   CR("\r", Pattern.compile("\r"));
 
+  /**
+   * The characters that end a line in this style.
+   *
+   * @return the line ending characters, for example {@code "\r\n"}
+   */
   private final String lineEnding;
 
+  /**
+   * A pattern that matches one line ending of this style, for splitting text into lines.
+   *
+   * @return the compiled pattern
+   */
   private final Pattern splitPattern;
 
   /**

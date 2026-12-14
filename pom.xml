@@ -185,6 +185,13 @@
           <version>3.16.0</version>
           <configuration>
             <parameters>true</parameters>
+            <!-- Every warning fails the build (main and test sources), so none pile up. -->
+            <failOnWarning>true</failOnWarning>
+            <compilerArgs>
+              <!-- -processing: javac warns that no annotation processor claims picocli's annotations.
+                   picocli reads them by reflection at run time; there is nothing to fix. -->
+              <arg>-Xlint:all,-processing</arg>
+            </compilerArgs>
             <annotationProcessorPaths>
               <path>
                 <groupId>org.projectlombok</groupId>
@@ -407,12 +414,46 @@
         </executions>
       </plugin>
       <plugin>
+        <!-- The Javadoc plugin skips its run while its stale data is unchanged, and that data only
+             records the file list and the timestamp of the delombok directory: an incremental build
+             skipped Javadoc, and its doclint warnings, after an edit to an existing file. Deleting
+             the stale data before the package phase makes Javadoc run in every build. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-clean-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>remove-javadoc-stale-data</id>
+            <goals>
+              <goal>clean</goal>
+            </goals>
+            <phase>prepare-package</phase>
+            <configuration>
+              <excludeDefaultDirectories>true</excludeDefaultDirectories>
+              <filesets>
+                <fileset>
+                  <directory>${project.build.directory}</directory>
+                  <includes>
+                    <include>maven-javadoc-plugin-stale-data.txt</include>
+                  </includes>
+                </fileset>
+              </filesets>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
         <version>3.12.0</version>
         <configuration>
           <sourcepath>${delombok.output}</sourcepath>
-          <doclint>none</doclint>
+          <!-- Every doclint group, missing comments included, for the public API only: the root
+               package org.drjekyll.adocfmt, not internal or cli. Any warning fails the build. -->
+          <doclint>all</doclint>
+          <additionalOptions>
+            <additionalOption>-Xdoclint/package:org.drjekyll.adocfmt</additionalOption>
+          </additionalOptions>
+          <failOnWarnings>true</failOnWarnings>
         </configuration>
         <executions>
           <execution>
