@@ -186,6 +186,12 @@
         <artifactId>spotless-maven-plugin</artifactId>
         <inherited>false</inherited>
         <configuration>
+          <!-- Skips files unchanged since the last run. The index lives outside target/, so that
+               `mvn clean` keeps it; a fresh checkout (CI) has none and checks every file. -->
+          <upToDateChecking>
+            <enabled>true</enabled>
+            <indexFile>${maven.multiModuleProjectDirectory}/.cache/spotless/${project.artifactId}.index</indexFile>
+          </upToDateChecking>
           <java>
             <includes>
               <include>**/*.java</include>
