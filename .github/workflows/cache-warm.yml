@@ -37,6 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-java-maven
-      # Same flags as the pull request build, so exactly the needed artifacts are cached.
-      - run: ./mvnw -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
+      # Same command as the pull request build, so exactly the needed artifacts are cached (see
+      # ci.yml for why Windows uses mvnw.cmd).
+      - run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
         shell: bash
