@@ -218,6 +218,9 @@ awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main
 awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' */target/site/jacoco/jacoco.csv
 ```
 
+**Performance:** read [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) before changing a transformer's algorithm or a
+regular expression, and before optimizing anything; it holds the budgets and how to measure them.
+
 **Architectural patterns:**
 - Each transformation is its own small, single-responsibility class under
 `core/.../internal/` (e.g. `TrailingWhitespaceRemover`, `TitleCaseTransformer`,
