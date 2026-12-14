@@ -181,7 +181,7 @@
         <version>3.7.0</version>
         <executions>
           <execution>
-            <id>enforce-maven</id>
+            <id>enforce-build-rules</id>
             <goals>
               <goal>enforce</goal>
             </goals>
@@ -190,7 +190,49 @@
                 <requireMavenVersion>
                   <version>3.9.0</version>
                 </requireMavenVersion>
+                <requireJavaVersion>
+                  <version>[17,)</version>
+                </requireJavaVersion>
+                <requirePluginVersions/>
+                <dependencyConvergence/>
+                <requireUpperBoundDeps/>
+                <banDuplicatePomDependencyVersions/>
+                <banDynamicVersions/>
+                <reactorModuleConvergence/>
               </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.11.0</version>
+        <executions>
+          <execution>
+            <id>analyze-dependencies</id>
+            <goals>
+              <goal>analyze-only</goal>
+            </goals>
+            <phase>verify</phase>
+            <configuration>
+              <failOnWarning>true</failOnWarning>
+              <ignoredUnusedDeclaredDependencies>
+                <!-- Annotation-only: the annotations are processed at compile time or are not
+                     needed in the class files, so the bytecode analysis cannot see the usage. -->
+                <ignoredUnusedDeclaredDependency>org.projectlombok:lombok</ignoredUnusedDeclaredDependency>
+                <ignoredUnusedDeclaredDependency>org.jspecify:jspecify</ignoredUnusedDeclaredDependency>
+                <!-- junit-jupiter is an aggregator without classes of its own ... -->
+                <ignoredUnusedDeclaredDependency>org.junit.jupiter:junit-jupiter</ignoredUnusedDeclaredDependency>
+                <!-- asciidoctorj is the implementation the tests run against ... -->
+                <ignoredUnusedDeclaredDependency>org.asciidoctor:asciidoctorj</ignoredUnusedDeclaredDependency>
+              </ignoredUnusedDeclaredDependencies>
+              <ignoredUsedUndeclaredDependencies>
+                <!-- ... so the artifacts it brings in are used without being declared. -->
+                <ignoredUsedUndeclaredDependency>org.junit.jupiter:junit-jupiter-*</ignoredUsedUndeclaredDependency>
+                <!-- ... while they compile against the API it brings in. -->
+                <ignoredUsedUndeclaredDependency>org.asciidoctor:asciidoctorj-api</ignoredUsedUndeclaredDependency>
+              </ignoredUsedUndeclaredDependencies>
             </configuration>
           </execution>
         </executions>

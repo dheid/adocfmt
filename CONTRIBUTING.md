@@ -49,6 +49,19 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 - **Java**: Current LTS (21) is recommended for development; the library targets Java 11 bytecode.
 - **Maven**: Multi-module setup (`core`, `cli`).
 
+## Dependency Rules
+
+The build enforces these rules, so `mvn -B verify` fails when one is broken:
+
+- `core` ships with `com.ibm.icu:icu4j` as its only runtime dependency. Any other dependency in
+  `compile` or `runtime` scope is rejected; adding one needs the maintainer's approval
+  ([AGENTS.md](AGENTS.md#2-strict-constraints--guardrails)).
+- Every plugin has a pinned version, and dependency versions are neither dynamic nor declared
+  twice.
+- Transitive dependencies converge on one version, and all modules share the parent's version.
+- Declare what you use and use what you declare (`dependency:analyze-only`). The exceptions are
+  listed with their reason in the parent `pom.xml`.
+
 ## Command-Line Interface Guidelines
 
 The `adocfmt` command, its wrapper scripts, the GitHub Action and the release packages follow
