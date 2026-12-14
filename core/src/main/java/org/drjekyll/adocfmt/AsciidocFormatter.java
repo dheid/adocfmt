@@ -28,6 +28,7 @@ import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.*;
 import org.drjekyll.adocfmt.internal.block.BlockNormalizer;
+import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 import org.drjekyll.adocfmt.internal.line.PerLineTransformer;
 import org.drjekyll.adocfmt.internal.setext.SetextHeadingsNormalizer;
 
@@ -138,6 +139,7 @@ public class AsciidocFormatter {
 
   private List<String> formatDocument(List<String> lines) {
     List<String> result = new ArrayList<>(lines);
+    VerbatimBlocks verbatimBlocks = VerbatimBlocks.extract(result);
 
     applyFormatting(result, config::isNormalizeSetextHeadings, SetextHeadingsNormalizer::new);
     applyFormatting(result, config::isEnsureSourceDelimiters, SourceDelimiter::new);
@@ -153,6 +155,7 @@ public class AsciidocFormatter {
     applyFormatting(result, config::isOneSentencePerLine, OneSentencePerLineApplier::new);
     applyFormatting(result, config::isCollapseConsecutiveBlankLines, BlankLinesCollapser::new);
 
+    verbatimBlocks.restore(result);
     return result;
   }
 

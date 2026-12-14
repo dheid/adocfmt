@@ -218,6 +218,9 @@ awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' */target/si
 ```
 
 **Architectural patterns:**
+- `VerbatimBlocks` takes the content of verbatim blocks out of the document before the first
+transformation and puts it back after the last one, so a transformation never sees it; a new verbatim block kind
+belongs there, not in the transformers.
 - Each transformation is its own small, single-responsibility class under
 `core/.../internal/` (e.g. `TrailingWhitespaceRemover`, `TitleCaseTransformer`,
 `BlankLinesCollapser`), composed together in `AsciidocFormatter`. Follow this pattern for new
