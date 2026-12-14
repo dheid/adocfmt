@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.List;
 import org.asciidoctor.Asciidoctor;
+import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
@@ -131,6 +132,93 @@ class AsciidocFormatterTest {
       assertThat(normalizeHtml(asciidoctor.convert(output, options)))
           .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
     }
+  }
+
+  @Test
+  void keepsFrontMatter() throws Exception {
+    testResource(
+        "fixtures/frontmatter/frontMatterBefore.adoc",
+        "fixtures/frontmatter/frontMatterAfter.adoc",
+        ALL_OPTIONS);
+  }
+
+  @Test
+  void keepsFrontMatterWithDefaultOptions() throws Exception {
+    String input = readResource("fixtures/frontmatter/frontMatterBefore.adoc");
+    String frontMatter = input.substring(0, input.indexOf("= Doc"));
+    assertThat(new AsciidocFormatter(AsciidocFormatterConfig.builder().build()).format(input))
+        .startsWith(frontMatter + "= Doc\n");
+  }
+
+  @Test
+  void frontMatterIsIdempotentAndPreservesSemantics() throws Exception {
+    String input = readResource("fixtures/frontmatter/frontMatterBefore.adoc");
+    // title case changes the text of headings on purpose, so it is left out here
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(
+            AsciidocFormatterConfig.builder()
+                .normalizeSetextHeadings(true)
+                .collapseConsecutiveBlankLines(true)
+                .oneSentencePerLine(true)
+                .normalizeBlockDelimiters(true)
+                .removeTrailingHeaderEqualsSign(true)
+                .removeTrailingWhitespace(true)
+                .normalizeListBullets(true)
+                .normalizeOrderedListMarkers(true)
+                .ensureHeadingBlankLines(true)
+                .ensureSourceDelimiters(true)
+                .build());
+    String output = formatter.format(input);
+    assertThat(output).startsWith(input.substring(0, input.indexOf("= Doc")));
+    assertThat(formatter.format(output)).as("idempotent").isEqualTo(output);
+    assertThat(output).as("trailing newline").endsWith("\n").doesNotEndWith("\n\n");
+    try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
+      Options options = Options.builder().safe(SafeMode.SAFE).standalone(false).build();
+      Options skipFrontMatter =
+          Options.builder()
+              .safe(SafeMode.SAFE)
+              .standalone(false)
+              .attributes(Attributes.builder().attribute("skip-front-matter").build())
+              .build();
+      assertThat(normalizeHtml(asciidoctor.convert(output, options)))
+          .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
+      assertThat(normalizeHtml(asciidoctor.convert(output, skipFrontMatter)))
+          .isEqualTo(normalizeHtml(asciidoctor.convert(input, skipFrontMatter)));
+    }
+  }
+
+  @Test
+  void keepsTrailingWhitespaceInFrontMatter() throws UnsupportedLineEndingException {
+    String input = "---\ntitle: Foo.  \n---\nText.  \n";
+    assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
+        .isEqualTo("---\ntitle: Foo.  \n---\nText.\n");
+  }
+
+  @Test
+  void keepsFrontMatterWithoutDocument() throws UnsupportedLineEndingException {
+    String input = "---\ntitle: Foo. Bar baz.\n---\n";
+    assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input)).isEqualTo(input);
+  }
+
+  @Test
+  void keepsFrontMatterWithCrlfLineEndings() throws UnsupportedLineEndingException {
+    String input = "---\r\ntitle: Foo. Bar baz.\r\n---\r\nOne. Two.\r\n";
+    assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
+        .isEqualTo("---\r\ntitle: Foo. Bar baz.\r\n---\r\nOne.\r\nTwo.\r\n");
+  }
+
+  @Test
+  void formatsUnclosedFrontMatterAsDocument() throws UnsupportedLineEndingException {
+    String input = "---\ntitle: Foo. Bar baz.\n";
+    assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
+        .isEqualTo("---\ntitle: Foo.\nBar baz.\n");
+  }
+
+  @Test
+  void formatsDashesThatDoNotStartTheDocument() throws UnsupportedLineEndingException {
+    String input = "Intro.\n\n---\ntitle: Foo. Bar baz.\n---\n";
+    assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
+        .isEqualTo("Intro.\n\n---\ntitle: Foo.\nBar baz.\n---\n");
   }
 
   @Test

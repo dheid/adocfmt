@@ -33,7 +33,7 @@ The following transformations are available (default state shown):
 **Invariants guaranteed by every run:**
 
 - **Idempotent:** `format(format(x)) == format(x)`.
-- **Safe:** Delimited blocks (code, literal, passthrough), comments, and directives are never modified.
+- **Safe:** Delimited blocks (code, literal, passthrough), comments, directives, and YAML front matter are never modified.
 - **Semantic:** Input and output render to identical normalised HTML (verified via AsciidoctorJ in tests).
 - **Trailing Newline:** Formatted output always ends with exactly one newline.
 
@@ -158,6 +158,36 @@ $ echo hello
 ----
 $ echo hello
 ----
+```
+
+### Front Matter
+
+A YAML front matter block, as used by Jekyll (jekyll-asciidoc), Antora extensions and any
+tool that sets `skip-front-matter`, is kept as it is.
+It starts with a first line that is exactly `---` and ends with the next line that is exactly `---`;
+without that closing line there is no front matter.
+The lines after the block are formatted as a document of their own: no blank line is inserted
+between the closing `---` and the document title.
+
+```asciidoc
+// Before
+---
+title: Foo. Bar baz.
+layout: post
+---
+= Doc
+
+First sentence. Second sentence.
+
+// After
+---
+title: Foo. Bar baz.
+layout: post
+---
+= Doc
+
+First sentence.
+Second sentence.
 ```
 
 ### Source Blocks (optional, off by default)

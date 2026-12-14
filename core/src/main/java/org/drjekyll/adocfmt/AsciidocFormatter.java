@@ -121,13 +121,22 @@ public class AsciidocFormatter {
    * Formats a pre-split sequence of AsciiDoc lines by applying all enabled transformations.
    *
    * <p>Lines must not contain trailing line separators. Transformations are applied in the order
-   * defined by the configuration.
+   * defined by the configuration. A front matter block at the start of the document (see {@link
+   * FrontMatter}) is kept as it is; the lines after it are formatted as a document of their own.
    *
    * @param lines the lines to format; must not be {@code null}
    * @return the formatted lines (a new list; the input collection is not modified)
    */
   @org.jspecify.annotations.NonNull
   public List<String> format(@NonNull Collection<String> lines) {
+    List<String> all = new ArrayList<>(lines);
+    int frontMatterLength = FrontMatter.length(all);
+    List<String> result = new ArrayList<>(all.subList(0, frontMatterLength));
+    result.addAll(formatDocument(all.subList(frontMatterLength, all.size())));
+    return result;
+  }
+
+  private List<String> formatDocument(List<String> lines) {
     List<String> result = new ArrayList<>(lines);
 
     applyFormatting(result, config::isNormalizeSetextHeadings, SetextHeadingsNormalizer::new);

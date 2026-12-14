@@ -132,7 +132,7 @@ the description.
 
 Any formatting change must satisfy:
 1.  **Idempotence**: `format(format(x)) == format(x)`.
-2.  **Protected Regions**: Never modify content inside blocks like `----`, `....`, `++++`, `////`, or `[source]`.
+2.  **Protected Regions**: Never modify content inside blocks like `----`, `....`, `++++`, `////`, or `[source]`, nor YAML front matter at the start of a document.
 3.  **Semantic Equivalence**: The normalized HTML output must remain identical.
 
 Thank you for making `adocfmt` better!

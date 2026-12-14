@@ -71,7 +71,7 @@ is, in order of authority:
    Invariants"** — the non-negotiable contract every transformation must satisfy:
    - **Idempotent:** `format(format(x)) == format(x)`.
    - **Safe / Protected Regions:** content inside delimited blocks (`----`, `....`, `++++`,
-     `////`), comments, and directives is never modified.
+     `////`), comments, directives, and YAML front matter is never modified.
    - **Semantic Equivalence:** input and output render to identical AsciidoctorJ HTML.
    - **Trailing Newline:** output always ends with exactly one newline.
 3. **`AsciidocFormatterConfig` (core)** — the executable data contract for which transformations
