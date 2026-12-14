@@ -1,34 +1,62 @@
 # Contributing to adocfmt
 
-Thank you for your interest in contributing to `adocfmt`! We welcome all contributions, from bug reports and documentation improvements to new features and formatting rules.
+Thank you for your interest in contributing to `adocfmt`! We welcome all contributions, from bug reports and
+documentation improvements to new features and formatting rules. By participating, you agree to abide by our
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Code of Conduct
+This guide follows the path of a contribution. The rules themselves live in [AGENTS.md](AGENTS.md), which binds human
+contributors and AI agents alike, and in the guides under [docs/](docs).
 
-By participating in this project, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
+## 1. Start with an issue
 
-## How Can I Contribute?
+- [Search the issues](https://github.com/dheid/adocfmt/issues?q=is%3Aissue) first.
+- Report bugs with the [bug report form](https://github.com/dheid/adocfmt/issues/new?template=bug_report.yml) and
+  include the AsciiDoc input and the expected and actual output. Suggest changes with the
+  [feature request form](https://github.com/dheid/adocfmt/issues/new?template=feature_request.yml) and explain why.
+  Ask questions in [Discussions](https://github.com/dheid/adocfmt/discussions).
+- Say on the issue that you want to work on it before you start. For size L and up, and for any change to formatting
+  output, agree on the approach there first. Small fixes need no issue.
+- Write in English.
 
-### Reporting Bugs
+The maintainer triages every issue with labels and a milestone ([rules](AGENTS.md#7-issue-triage-labels--milestones));
+you don't need to set them. A new issue is assigned to the maintainer automatically, which marks it for triage and
+does not mean that someone works on it.
 
-- Use the [Bug Report template](https://github.com/dheid/adocfmt/issues/new?template=bug_report.yml).
-- Include as much detail as possible, especially the AsciiDoc input and the expected vs. actual output.
+## 2. Set up your machine
 
-### Suggesting Enhancements
+- A JDK: Java 17 is the minimum, the current LTS (21) is recommended.
+- Maven needs no installation: use the wrapper `./mvnw` (`mvnw.cmd` on Windows).
+- In your IDE, enable annotation processing for [Lombok](https://projectlombok.org/).
+- `shellcheck`, if you change a shell script.
 
-- Use the [Feature Request template](https://github.com/dheid/adocfmt/issues/new?template=feature_request.yml).
-- Explain the "why" behind the suggestion and how it would improve the tool.
+## 3. Work on it
 
-### Pull Requests
+- [Commands](AGENTS.md#5-project-facts-commands--repository-specific-rules) for building and testing, and the
+  [README](README.md#development) for running the CLI.
+- [Test rules](AGENTS.md#5-project-facts-commands--repository-specific-rules): test-driven, with Before/After fixture
+  pairs.
+- [Code quality rules](docs/code-quality.md) for Java, tests included.
+- [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
+- [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
+  GitHub Action and the release packages.
+- Every run must keep the [invariants](README.md#features): idempotent, protected regions untouched, semantically
+  equivalent, one trailing newline.
+- A new or changed transformation is documented in [README *Code Style*](README.md#code-style).
 
-1. **Fork the repo** and create your branch from `main`.
-2. **Add tests** for your changes. We maintain high standards for idempotence and semantic equivalence.
-3. **Run the full suite**: `./mvnw verify` should pass.
-4. **Follow the style**: Adhere to the existing coding style and project architecture (zero runtime dependencies for the core library).
-5. **Small is better**: We prefer small, focused PRs.
-6. **Use a Conventional Commit PR title**, such as `fix: keep tables with text before the first cell`. PRs are squash-merged, so the title becomes the commit message, and [Release Please](https://github.com/googleapis/release-please) builds the version and `CHANGELOG.md` from it. Do not edit `CHANGELOG.md` by hand.
-7. **Mark breaking changes**: any change to formatting output is breaking (see *Versioning* in the README), even a bug fix. Use `!` after the type (`fix!: …`) or a `BREAKING CHANGE:` footer that says what changes for `--check` users.
+## 4. Open a pull request
 
-A pull request that changes only Markdown, `docs/`, issue templates or `CODEOWNERS` skips the build and tests in CI; CI then only checks the Markdown format (`./mvnw verify` formats it locally).
+1. Fork the repository and create your branch from `main`.
+2. Make sure `./mvnw -B verify` passes; keep the pull request small and focused.
+3. Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+4. Use a [Conventional Commit](https://www.conventionalcommits.org/) title, such as
+   `fix: keep tables with text before the first cell`. Pull requests are squash-merged, so the title becomes the commit
+   message and the changelog entry; how types and breaking changes affect the version is described in
+   [README *Versioning*](README.md#versioning). Do not edit `CHANGELOG.md` by hand.
+
+A pull request that changes only Markdown, `docs/`, issue templates or `CODEOWNERS` skips the build and tests in CI;
+CI then only checks the Markdown format (`./mvnw verify` formats it locally).
+
+## 5. Review and merge
 
 ### Protection of `main`
 
@@ -77,68 +105,19 @@ repository with write access to *Contents*, *Pull requests* and *Workflows*. Its
 private key are stored as `AUTO_MERGE_APP_CLIENT_ID` and `AUTO_MERGE_APP_PRIVATE_KEY`, both as
 Actions secrets and as Dependabot secrets.
 
-### Issue Labels and Milestones
+## 6. Releases (maintainers)
 
-Maintainers triage every issue. A triaged issue has exactly one label from each of these
-categories and a milestone:
+[Release Please](README.md#versioning) publishes a release when its pull request is merged. Tags are reserved for the
+maintainer.
 
-- **Priority:** `priority: critical`, `priority: high`, `priority: medium`, `priority: low`
-- **Size** (expected effort): `size: XXS`, `size: XS`, `size: S`, `size: M`, `size: L`,
-  `size: XL`, `size: XXL`
-- **Claude model** (recommended model for AI-assisted work): `claude-model: haiku`,
-  `claude-model: sonnet`, `claude-model: opus`, `claude-model: fable`
-- **Claude effort** (recommended reasoning effort): `claude-effort: low`, `claude-effort: medium`,
-  `claude-effort: high`, `claude-effort: xhigh`, `claude-effort: max`
+## 7. Dependencies and security
 
-You don't need to set these when you open an issue; a maintainer adds them during triage. The
-full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--milestones).
-
-## Development Environment
-
-- **Java**: Current LTS (21) is recommended for development; the library targets Java 17 bytecode.
-- **Maven**: Multi-module setup (`core`, `cli`).
-
-## Dependency Rules
-
-The build enforces these rules, so `./mvnw -B verify` fails when one is broken:
-
-- `core` ships with `com.ibm.icu:icu4j` as its only runtime dependency. Any other dependency in
-  `compile` or `runtime` scope is rejected; adding one needs the maintainer's approval
-  ([AGENTS.md](AGENTS.md#2-strict-constraints--guardrails)).
-- Every plugin has a pinned version, and dependency versions are neither dynamic nor declared
-  twice.
-- Transitive dependencies converge on one version, and all modules share the parent's version.
-- Declare what you use and use what you declare (`dependency:analyze-only`). The exceptions are
-  listed with their reason in the parent `pom.xml`.
-
-## Code Quality
-
-Java code in `core` and `cli`, tests included, follows [docs/code-quality.md](docs/code-quality.md): naming, modern
-Java, Lombok, design, honest test APIs, the Clean Code yardstick, the Boy Scout Rule and when a check finding may be
-suppressed (almost never). Its last sections list which tools will enforce which rule.
-
-## Command-Line Interface Guidelines
-
-The `adocfmt` command, its wrapper scripts, the GitHub Action and the release packages follow
-[docs/cli-guidelines.md](docs/cli-guidelines.md). It turns POSIX, the GNU Coding Standards, clig.dev,
-12 Factor CLI Apps, the Heroku CLI Style Guide, the Thoughtworks CLI guidelines, XDG, FHS and the
-`NO_COLOR`/`FORCE_COLOR` conventions into numbered rules for this project. In short:
-
-- stdout carries only the formatted document or the `--check` diff; every message goes to stderr.
-- Exit status `0` = success, `1` = `--check` found files to change, `2` = any error.
-- Errors read `adocfmt: FILE: message` and include the system's reason.
-- New options get a long kebab-case name; a short alias only if it is a single character.
-- No prompts, spinners, telemetry or network access; color only when the stream is a terminal and
-  `NO_COLOR` is not set.
-
-If your pull request touches the CLI, copy the review checklist from section 7 of that document into
-the description.
-
-## Correctness Invariants
-
-Any formatting change must satisfy:
-1.  **Idempotence**: `format(format(x)) == format(x)`.
-2.  **Protected Regions**: Never modify content inside blocks like `----`, `....`, `++++`, `////`, or `[source]`, nor YAML front matter at the start of a document.
-3.  **Semantic Equivalence**: The normalized HTML output must remain identical.
+- `core` has a single runtime dependency, `com.ibm.icu:icu4j`; a new one needs the maintainer's approval. The reasons
+  behind each dependency are in [docs/LIBRARIES.md](docs/LIBRARIES.md).
+- The build enforces the dependency rules, so `./mvnw -B verify` fails when one is broken: pinned plugin versions,
+  neither dynamic nor duplicate versions, converging transitive dependencies, and every used dependency declared
+  (`dependency:analyze-only`, with the exceptions explained in the parent `pom.xml`).
+- Changes to workflows, Maven plugins or the release configuration follow [docs/SUPPLY_CHAIN.md](docs/SUPPLY_CHAIN.md).
+- Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 Thank you for making `adocfmt` better!

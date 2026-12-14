@@ -80,8 +80,7 @@ is, in order of authority:
 1. **`README.md` → "Code Style" section** — the canonical description of every transformation,
    with Before/After AsciiDoc examples and its default on/off state. Any new or changed
    transformation MUST be documented here in the same format.
-2. **`README.md` → "Invariants guaranteed by every run"** and **`CONTRIBUTING.md` → "Correctness
-   Invariants"** — the non-negotiable contract every transformation must satisfy:
+2. **`README.md` → "Invariants guaranteed by every run"** — the non-negotiable contract every transformation must satisfy:
    - **Idempotent:** `format(format(x)) == format(x)`.
    - **Safe / Protected Regions:** content inside delimited blocks (`----`, `....`, `++++`,
      `////`), comments, directives, and YAML front matter is never modified.
