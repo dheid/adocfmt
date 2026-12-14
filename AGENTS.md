@@ -153,6 +153,16 @@ the build.
 - Coverage: JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage**
 overall and on changed files (`.github/workflows/ci.yml`). New code must not drop coverage
 below this threshold.
+- Coverage must never decrease ([#81](https://github.com/dheid/adocfmt/issues/81)). Do not build `main` again to
+compare: every push to `main` stores the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
+After `./mvnw -B verify`, this prints the line coverage of `main` and then of your branch:
+
+```bash
+rm -rf target/main-coverage
+gh run download -R dheid/adocfmt -n module-coverage -D target/main-coverage
+awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main-coverage/*.csv
+awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' */target/site/jacoco/jacoco.csv
+```
 
 **Architectural patterns:**
 - Each transformation is its own small, single-responsibility class under
