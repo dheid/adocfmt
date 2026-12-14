@@ -13,8 +13,8 @@ curl -sf https://api.securityscorecards.dev/projects/github.com/dheid/adocfmt \
   | jq -r '.score, (.checks[] | "\(.score)\t\(.name)\t\(.reason)")'
 ```
 
-The command prints nothing and fails until the Scorecard workflow has published a first result
-([#55](https://github.com/dheid/adocfmt/issues/55)). Look at the result before and after touching CI, build, packaging
+The [Scorecard workflow](../.github/workflows/scorecard.yml) publishes the result on every push to `main` and weekly;
+its findings also appear under *Security → Code scanning*. Look at the result before and after touching CI, build, packaging
 or release files.
 
 ## One rule per check

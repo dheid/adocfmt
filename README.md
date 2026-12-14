@@ -2,6 +2,7 @@
 
 [![Java CI with Maven](https://github.com/dheid/adocfmt/actions/workflows/ci.yml/badge.svg)](https://github.com/dheid/adocfmt/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdheid%2Fadocfmt%2Fbadges%2Fcoverage.json)](https://github.com/dheid/adocfmt/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/dheid/adocfmt/badge)](https://scorecard.dev/viewer/?uri=github.com/dheid/adocfmt)
 [![Maven Central](https://img.shields.io/maven-central/v/org.drjekyll/adocfmt)](https://central.sonatype.com/artifact/org.drjekyll/adocfmt)
 [![GitHub Release](https://img.shields.io/github/v/release/dheid/adocfmt)](https://github.com/dheid/adocfmt/releases/latest)
 [![Java](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net/)
