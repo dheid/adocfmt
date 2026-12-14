@@ -28,7 +28,7 @@ or release files.
   `[trusted=yes]` package sources.
 - **Dangerous-Workflow**: no `pull_request_target` or `workflow_run` workflow that checks out or runs pull request code.
   Never put `${{ github.event.* }}` or `${{ github.head_ref }}` into `run:` – pass such values through `env:`.
-- **SAST**: CodeQL (`Analyze (java)`) stays a required check on every pull request. Fix its alerts; dismiss one only
+- **SAST**: CodeQL (`Analyze (java-kotlin)`, `Analyze (actions)`) stays a required check on every pull request. Fix its alerts; dismiss one only
   with a written reason, and never weaken or delete the workflow to get green.
 - **Vulnerabilities** ([#66](https://github.com/dheid/adocfmt/issues/66)): no dependency with a known vulnerability
   (`dependency-review` blocks it). Handle Dependabot security pull requests before anything else.

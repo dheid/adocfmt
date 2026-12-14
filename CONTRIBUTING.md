@@ -38,7 +38,7 @@ A repository ruleset protects `main`:
 - Every change goes through a pull request, merged by squash or rebase, with all review threads
   resolved.
 - The `Build (ubuntu-latest)`, `Build (windows-latest)`, `Build (macos-latest)`,
-  `Analyze (java)`, `conventional-commit` (PR title) and `dependency-review` checks are required,
+  `Analyze (java-kotlin)`, `Analyze (actions)`, `conventional-commit` (PR title) and `dependency-review` checks are required,
   and CodeQL must report no new errors, warnings or high-severity security alerts.
 - The repository admin can bypass the rules only when merging a pull request, never with a direct
   push. This is needed for Release Please pull requests: they are opened with the `GITHUB_TOKEN`,
@@ -114,6 +114,12 @@ The build enforces these rules, so `./mvnw -B verify` fails when one is broken:
 - Transitive dependencies converge on one version, and all modules share the parent's version.
 - Declare what you use and use what you declare (`dependency:analyze-only`). The exceptions are
   listed with their reason in the parent `pom.xml`.
+
+## Code Quality
+
+Java code in `core` and `cli`, tests included, follows [docs/code-quality.md](docs/code-quality.md): naming, modern
+Java, Lombok, design, honest test APIs, the Clean Code yardstick, the Boy Scout Rule and when a check finding may be
+suppressed (almost never). Its last sections list which tools will enforce which rule.
 
 ## Command-Line Interface Guidelines
 
