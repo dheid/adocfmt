@@ -39,6 +39,11 @@ does not mean that someone works on it.
 - [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
 - [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
   GitHub Action and the release packages.
+- Formatting: [Spotless](https://github.com/diffplug/spotless) formats Java, `pom.xml` and Markdown (except the
+  generated `CHANGELOG.md`). Locally, `./mvnw verify` formats the files in place; commit the result. CI runs
+  `./mvnw verify -Dspotless.goal=check` instead, which changes nothing and fails on an unformatted file. To fix such a
+  failure, run `./mvnw verify` (or only `./mvnw -N spotless:apply`) and commit the changes. Formatting needs JDK 21
+  or later; on JDK 17 to 20 the build skips it.
 - Every run must keep the [invariants](README.md#features): idempotent, protected regions untouched, semantically
   equivalent, one trailing newline.
 - A new or changed transformation is documented in [README *Code Style*](README.md#code-style).

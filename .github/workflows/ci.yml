@@ -66,15 +66,19 @@ jobs:
       - uses: ./.github/actions/setup-java-maven
         # A documentation-only change still needs Java on Linux, to check the Markdown format.
         if: steps.change.outputs.docs-only != 'true' || matrix.os == 'ubuntu-latest'
+        with:
+          # Linux also needs 21 for the formatter; the last version listed runs Maven.
+          java-version: ${{ fromJSON(matrix.os == 'ubuntu-latest' && '"17\n21"' || '"17"') }}
       - name: Check the Markdown format
         # README.md is part of the specification, so its format is checked without the full build.
         if: steps.change.outputs.docs-only == 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: ./mvnw -B -ntp -N spotless:check -DspotlessFiles='.*\.md'
-      - name: Build, test, format and check coverage
+      - name: Build, test, check format and coverage
+        # Maven runs on 21 for the formatter, the tests on 17, the oldest supported version.
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify
+        run: ./mvnw -B -ntp verify -Dspotless.goal=check -Djvm="$JAVA_HOME_17_X64/bin/java"
       - name: Check the shell scripts
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
