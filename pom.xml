@@ -186,6 +186,7 @@
             </includes>
             <excludes>
               <exclude>**/target/**/*.java</exclude>
+              <exclude>.claude/worktrees/**</exclude>
             </excludes>
             <googleJavaFormat/>
             <removeUnusedImports/>
@@ -194,6 +195,9 @@
             <includes>
               <include>**/pom.xml</include>
             </includes>
+            <excludes>
+              <exclude>.claude/worktrees/**</exclude>
+            </excludes>
             <sortPom>
               <expandEmptyElements>false</expandEmptyElements>
             </sortPom>
@@ -202,6 +206,9 @@
             <includes>
               <include>**/*.md</include>
             </includes>
+            <excludes>
+              <exclude>.claude/worktrees/**</exclude>
+            </excludes>
             <flexmark/>
           </markdown>
         </configuration>
