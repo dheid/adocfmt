@@ -55,7 +55,7 @@ import picocli.CommandLine.Spec;
 @Command(
     name = "adocfmt",
     mixinStandardHelpOptions = true,
-    version = "0.3.2",
+    version = "0.3.2", // x-release-please-version
     description = "An opinionated AsciiDoc formatter.",
     exitCodeOnExecutionException = 2)
 public class AsciidocFormatterCli implements Callable<Integer> {
