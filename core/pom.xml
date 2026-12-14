@@ -61,7 +61,6 @@
              the jar it just built. -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-antrun-plugin</artifactId>
-        <version>3.2.0</version>
         <executions>
           <execution>
             <id>download-api-baseline</id>
