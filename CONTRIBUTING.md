@@ -95,7 +95,7 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 
 ## Development Environment
 
-- **Java**: Current LTS (21) is recommended for development; the library targets Java 11 bytecode.
+- **Java**: Current LTS (21) is recommended for development; the library targets Java 17 bytecode.
 - **Maven**: Multi-module setup (`core`, `cli`).
 
 ## Dependency Rules

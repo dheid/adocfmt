@@ -1,12 +1,20 @@
 # AGENTS.md
 
-Instructions for any AI coding agent working in this repository.
-This file governs agent behavior. It does not override explicit, in-session instructions from
-the human operator, but absent such instructions, these rules are mandatory.
+The rulebook of **adocfmt**, the AsciiDoc formatter, for AI coding agents and human contributors alike. Read it
+completely before your first change in a session. Explicit instructions from the maintainer in the conversation
+override it; absent such instructions, its rules are mandatory. [CONTRIBUTING.md](CONTRIBUTING.md) describes the
+workflow around it and links here for the rules.
+
+This is a **living document**: agents extend it on their own (section 8).
 
 ---
 
 ## 1. Mission & Core Directives (Spec-Driven Development)
+
+Make adocfmt the formatter people trust with their documents: its output is **safe** (protected regions untouched),
+**idempotent** and **semantically equivalent** to its input, its `--check` behaviour stays **stable** from release to
+release, and it stays **fast** on large documents. Every change leaves the code measurably better than it was found:
+clearer, better tested, safer or faster – never worse in any of these.
 
 This repository follows **Spec-Driven Development (SDD)**. adocfmt formats other people's
 source-controlled documents and gates CI pipelines (`--check` mode); an unreviewed behavioral
@@ -16,7 +24,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
   This applies to new transformations, CLI flags, config options, and any change to formatting
   output — not to pure refactors, typo fixes, or dependency bumps with no behavioral change.
 - **Workflow Sequence:** Every non-trivial task MUST follow:
-  `Draft/Update Spec` -> `User Review & Approval` -> `Write Tests (TDD)` -> `Implement` -> `Verify`.
+  `Draft/Update Spec` -> `User Review & Approval` -> `Write Tests (TDD)` -> `Implement` -> `Verify`
+  (section 4).
 - **No Speculation:** Do not guess at ambiguous requirements (e.g., "should this rule apply
   inside tables?", "does this option interact with `oneSentencePerLine`?"). Ask a clarifying
   question instead of assuming.
@@ -24,8 +33,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 ## 2. Strict Constraints & Guardrails
 
 - **Git & Commits:** Agents MAY stage, commit, push and merge their own work, under these rules:
-  - Commit only after `./mvnw -B verify` passed, and only the files that belong to the task — no
-    scratch files such as `spec_draft.md`, no build output, no secrets.
+  - Commit only after the checks of section 5 ("Before a commit") passed, and only the files that belong to the
+    task — no scratch files such as `spec_draft.md`, no build output, no secrets.
   - Work on a feature branch; never commit or push directly to `main`.
   - Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/)
     (`feat:`, `fix:`, `docs:`, `chore:`, `build:`, …) like the existing history; mark breaking
@@ -57,6 +66,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
   explicit approval — this is a deliberate architectural constraint, not an oversight.
 - **No New Root Files:** Do not create planning documents, scratch notes, or summary `.md` files
   in the repo root unless the user asks for them.
+- **Language:** English everywhere – code, comments, commit messages, pull requests, issues and documentation – so
+  that every contributor can read it, whatever language the conversation is in.
 
 ## 3. Specification Standards & Hierarchy
 
@@ -106,57 +117,95 @@ and semantic equivalence, or explain why an exception is justified.
 
 Pause after drafting and wait for human review before writing any implementation code.
 
-## 4. Execution Workflow for Agents
+## 4. Agent Workflow
 
-1. **Spec Verification:** Check `README.md`'s Code Style section and existing fixtures for
-   coverage of the requested behavior. If no spec exists, draft `spec_draft.md` as described
-   above and pause for human review — do not proceed to implementation.
-2. **Impact Analysis:** Identify affected classes. Transformations live in
-   `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into `block/`, `line/`,
-   `setext/`, and top-level per-transformer classes), are wired together in
-   `AsciidocFormatter`, configured via `AsciidocFormatterConfig`, and exposed as CLI flags in
-   `cli/.../AsciidocFormatterCli.java`. Check whether a change to one transformer interacts with
-   others (e.g., blank-line handling around tables and around headings). For any change to the
-   CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read `docs/cli-guidelines.md` first and
-   identify the rules (`CLI-…` IDs) the change must satisfy.
-3. **Test-First Implementation:** Add fixture pairs under
-   `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
-   `<name>After.adoc`, and/or a focused unit test in the matching
-   `core/src/test/java/.../internal/**/*Test.java` class, before writing implementation code.
-   Confirm the new test fails first.
-4. **Minimal Implementation:** Implement the smallest change that satisfies the spec's
-   acceptance criteria in the appropriate `internal` transformer class. Follow existing patterns
-   (small, single-responsibility transformer classes composed in `AsciidocFormatter`). No
-   speculative generalization.
-5. **Quality Verification:** Run `./mvnw -B verify` from the repo root (see §5) and confirm all
-   tests pass, coverage thresholds hold, and Spotless formatting is clean before reporting the
-   task done.
+1. **Understand before changing:** search (`rg`, IDE) for usages, read the relevant code, fixtures and tests, check
+   `git log` for context. Do not read the whole repository without need. Check the issue's labels and milestone
+   (section 7).
+2. **Check the spec:** look for the requested behavior in `README.md`'s Code Style section and the fixtures. If no
+   spec covers it, draft `spec_draft.md` (section 3) and pause for human review — do not proceed to implementation.
+3. **Analyse the impact:** transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
+   `block/`, `line/`, `setext/`, and top-level per-transformer classes), are wired together in `AsciidocFormatter`,
+   configured via `AsciidocFormatterConfig`, and exposed as CLI flags in `cli/.../AsciidocFormatterCli.java`. Check
+   whether a change to one transformer interacts with others (e.g., blank-line handling around tables and around
+   headings). For any change to the CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read
+   `docs/cli-guidelines.md` first and identify the rules (`CLI-…` IDs) the change must satisfy.
+4. **Plan small:** prefer a sequence of small, reviewable, green commits over one big change.
+5. **Test first:** add fixture pairs under `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
+   `<name>After.adoc`, and/or a focused unit test in the matching `core/src/test/java/.../internal/**/*Test.java`
+   class, before writing implementation code. Run it and see it fail for the right reason.
+6. **Implement minimally:** the smallest change that satisfies the spec's acceptance criteria, in the appropriate
+   `internal` transformer class, following the patterns of section 5. No speculative generalization.
+7. **Verify** with the targeted commands of section 5 while working, and with the checks of section 5 ("Before a
+   commit") before committing.
+8. **Review your own diff** as a strict reviewer: correctness, edge cases (empty input, protected regions, tables,
+   nested lists, line endings), the invariants of section 3, scope (section 2), and the Definition of Done
+   (section 6).
+9. **Commit** following section 2 ("Git & Commits"): one logical change per commit, a Conventional Commits subject in
+   imperative mood, a body that explains why.
+10. **Open the pull request** against `main`. The title follows Conventional Commits too, because the squash commit
+    takes it; the allowed types are listed in `.github/workflows/pr-title.yml`. Fill in
+    `.github/PULL_REQUEST_TEMPLATE.md` if the repository has one (`gh pr create --body` does not apply it by itself).
+11. **Before pushing more to an earlier pull request,** check that it was not merged already, because a merge deletes
+    its branch and a push recreates it on `origin`: `test "$(gh api repos/dheid/adocfmt/pulls/<n> --jq .merged)" =
+    false && git push`. If it was merged, start a new branch from `origin/main`.
+12. **Report honestly** what was and was not verified, with the commands that ran.
+13. **Update this file** if you learned something future agents need (section 8).
 
-## 5. Repository-Specific Rules
+## 5. Project Facts, Commands & Repository-Specific Rules
 
-**Stack:** Java 17+ (compiled at `--release 17`; README states runtime targets Java 17+, dev
-guidance recommends Java 21), multi-module Maven (`adocfmt-parent` → `core`, `cli`), Lombok
-(compile-time codegen), JSpecify (nullability annotations), ICU4J (locale-aware text
-processing in `core`), Picocli (CLI parsing in `cli`), AsciidoctorJ (test-only, for semantic
-HTML-equivalence assertions), JUnit 5 + AssertJ (testing).
+**Project facts:**
 
-**Commands:**
-- Build everything and run the full test suite: `./mvnw clean install` (or `./mvnw -B verify`, as CI
-does — this is the command that must pass before any task is considered done).
-- Run a single module's tests: `./mvnw -pl core test` / `./mvnw -pl cli test`.
-- Run the built CLI: `java -jar cli/target/adocfmt.jar --help`.
-- Formatting (Java via Google Java Format, `pom.xml` via sortPom, Markdown via flexmark) is
-auto-applied by the Spotless plugin during `process-sources` — running `./mvnw verify` both
-formats and builds. There is no separate "check" formatting step to invoke manually; just run
-the build.
+- **Language / runtime:** Java, compiled with `maven.compiler.release` 17, so it runs on Java 17+; Java 21 is
+  recommended for development.
+- **Build:** multi-module Maven via the Maven Wrapper `./mvnw` (`adocfmt-parent` → `core`, `cli`).
+- **Libraries:** Lombok (compile-time codegen), JSpecify (nullability annotations), ICU4J (locale-aware text
+  processing in `core`), Picocli (CLI parsing in `cli`).
+- **Tests:** JUnit 5 + AssertJ, AsciidoctorJ (test-only, for semantic HTML-equivalence assertions), coverage via
+  JaCoCo.
+- **Formatting:** Spotless: Google Java Format, `sortPom`, flexmark for `*.md`.
+- **CI:** `.github/workflows/ci.yml` runs `./mvnw -B verify` for every pull request on Linux, Windows and macOS (Linux
+  only on `main`) plus `shellcheck`; also CodeQL, dependency review, the PR title check, OpenSSF Scorecard and Release
+  Please (`.github/workflows/`).
+- **Main class:** `org.drjekyll.adocfmt.cli.AsciidocFormatterCli`; the runnable jar is `cli/target/adocfmt.jar`.
+- **License:** Apache License 2.0 (`LICENSE`).
+
+**Commands** (from the repository root):
+
+```bash
+./mvnw -B verify                                         # everything CI runs: format, compile, all tests, coverage (~30 s)
+./mvnw -B test -pl core -am -Dtest=TitleCaseTransformerTest   # one test class (add #method for one test)
+./mvnw -B test -pl core -am -Dtest='*Table*'             # all tests matching a pattern
+./mvnw -B verify -pl cli -am                             # one module with all its checks
+./mvnw -B -N spotless:apply -DspotlessFiles='.*\.md'     # format the Markdown files only
+shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh # check the shell scripts (CI does)
+java -jar cli/target/adocfmt.jar --help                  # run the built CLI (after package)
+```
+
+- **Never leave out `-am` with `-pl`:** without it Maven takes the other modules (for `cli`: `core`) from
+  `~/.m2/repository`, which may be outdated or come from another checkout. Add
+  `-Dsurefire.failIfNoSpecifiedTests=false` when `-Dtest` matches tests in only some of the modules built.
+- **No `clean` before a build:** it only costs time, because the compiler recompiles changed sources and removes the
+  classes of deleted ones. Add `clean` only after deleting or moving resources (fixtures included), because those stay
+  in `target/` otherwise, or when a build behaves inexplicably.
+- **Maven Daemon:** use `./mvnw`, not `mvnd` (maintainer decision for this project): the full build takes about
+  30 s, so a warm JVM gains little, and one daemon serves every worktree, whose model cache can hand a worktree build
+  the parent POM of another checkout.
+- **Before a commit** that changes more than Markdown, `./mvnw -B verify` passes with zero test failures (and
+  `shellcheck` if a script changed); the targeted commands above are for work in progress. A commit that changes only
+  Markdown files (`*.md`, `docs/`) needs only the Markdown formatting command above, because CI checks nothing else
+  for such pull requests.
+- **Formatting** (Java via Google Java Format, `pom.xml` via sortPom, Markdown via flexmark) is auto-applied by the
+  Spotless plugin during `process-sources` — running `./mvnw verify` both formats and builds. There is no separate
+  "check" formatting step to invoke manually; just run the build, and commit its output. If it touches files you did
+  not intend to change, revert those hunks.
 - Every glob that scans the repository (Spotless, and any future plugin or script) must exclude
-`.claude/worktrees/**`; agent worktrees live there and must not be reformatted by the main checkout.
-- Coverage: JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage**
-overall and on changed files (`.github/workflows/ci.yml`). New code must not drop coverage
-below this threshold.
+  `.claude/worktrees/**`; agent worktrees live there and must not be reformatted by the main checkout.
+- **Coverage:** JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage** overall and on
+  changed files (`.github/workflows/ci.yml`). New code must not drop coverage below this threshold.
 - Coverage must never decrease ([#81](https://github.com/dheid/adocfmt/issues/81)). Do not build `main` again to
-compare: every push to `main` stores the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
-After `./mvnw -B verify`, this prints the line coverage of `main` and then of your branch:
+  compare: every push to `main` stores the `jacoco.csv` of each module as artifact `module-coverage` (30 days).
+  After `./mvnw -B verify`, this prints the line coverage of `main` and then of your branch:
 
 ```bash
 rm -rf target/main-coverage
@@ -200,6 +249,7 @@ well-named exception types (e.g. `UnsupportedLineEndingException`).
 stdout, no new meaning for exit status 1, no ANSI escape sequences in files or in formatted
 output, no prompts, spinners, pagers, telemetry or network access from the jar, no multi-character
 short options, and no package files below `/usr/local` or `/opt`.
+- No disabled, skipped or weakened tests, Spotless or CI checks to make a build pass.
 
 **Supply chain (`.github/`, Maven plugins and wrapper, `nfpm.yaml`, `action.yml`, release
 configuration):** read [`docs/SUPPLY_CHAIN.md`](docs/SUPPLY_CHAIN.md) first; its rules are binding
@@ -221,7 +271,7 @@ A task is considered complete ONLY when:
   drafted and approved by the user before implementation began, for any behavior-affecting
   change.
 - [ ] Implementation covers 100% of the spec's acceptance criteria, expressed as passing
-  Before/After fixtures and/or unit tests.
+  Before/After fixtures and/or unit tests that were written first and seen failing (section 4).
 - [ ] `./mvnw -B verify` passes locally with zero test failures, zero Spotless violations, and
   coverage at or above 80% overall and on changed files.
 - [ ] Idempotence, protected-region safety, semantic HTML equivalence, and trailing-newline
@@ -229,6 +279,10 @@ A task is considered complete ONLY when:
 - [ ] `README.md` (Code Style / CLI options tables) is updated if the change is user-visible, and
   a Conventional Commit message (with `!` / `BREAKING CHANGE:` where needed) is proposed for
   the changelog. `CHANGELOG.md` is generated, not edited by hand.
+- [ ] **Existing documentation is updated, not only new documentation added:** every statement the change makes
+  wrong or incomplete is corrected in the same change (grep the Markdown files, `docs/` and `.github/` – whose
+  templates and workflows repeat rules too – for the changed behavior, option, command or file name).
+- [ ] Each fact lives in one place; other documents link to it instead of repeating it.
 - [ ] CLI, script, Action and packaging changes satisfy `docs/cli-guidelines.md` (review checklist
   in its section 7), and its section 6 "Known deviations" is updated when a deviation is fixed or
   introduced.
@@ -236,11 +290,13 @@ A task is considered complete ONLY when:
   `docs/SUPPLY_CHAIN.md`.
 - [ ] Every issue the agent created or worked on has one label from each label category and a
   milestone (see §7).
-- [ ] Commits, pushes and merges by the agent (if any) follow §2 "Git & Commits": feature branch, after a
-  green `./mvnw -B verify`, Conventional Commits, no force-push, no tags.
-- [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
+- [ ] Commits, pushes and merges by the agent (if any) follow §2 "Git & Commits": feature branch, after the
+  checks of §5 "Before a commit", Conventional Commits, no force-push, no tags.
+- [ ] The diff is minimal and focused: one logical change per commit, no dead code, no commented-out code.
+- [ ] No temporary files, debug output, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —
   remove them once the corresponding spec has been folded into `README.md`/fixtures).
+- [ ] All text the change adds is in English (§2 "Language").
 
 ## 7. Issue Triage: Labels & Milestones
 
@@ -266,4 +322,38 @@ may be added on top.
   to the user before starting the work.
 - Check with `gh issue list --search "no:milestone"` and by label category that no open issue
   breaks these rules.
+
+## 8. Maintaining This File
+
+Everyone who works on the project owns this file, agents included. **Agents update it on their own** when they:
+
+- discover a non-obvious fact about the code, build or tooling that cost time to find;
+- receive a correction or new requirement from the maintainer that applies beyond the current task (record it as a
+  rule, with the reason);
+- introduce a new convention, module, command or quality gate.
+
+Rules for edits:
+
+- Put the information where it belongs (the matching section); use section 9 only for learnings that do not fit
+  elsewhere yet.
+- Keep this file to what every session needs, because it is loaded into every agent session and its size costs time
+  in each of them. Rules for one area and background belong in a topic guide under `docs/` (such as
+  `docs/cli-guidelines.md` and `docs/SUPPLY_CHAIN.md`), with a short pointer here that says when to read it.
+- Keep entries short, concrete and verifiable (name classes, commands, files). Each rule states its reason in one
+  clause. State each rule once and refer to it by section number elsewhere.
+- Remove or correct entries that have become wrong – stale guidance is worse than none.
+- Never weaken a quality, security or compatibility rule without the maintainer's explicit consent; tightening is
+  welcome.
+- Keep section numbers stable, because `CONTRIBUTING.md`, `docs/`, `core/pom.xml` and `.github/workflows/ci.yml`
+  refer to them.
+- Include changes to this file in the same commit as the change that motivated them, or in a separate commit
+  `docs: update AGENTS.md: <topic>`.
+
+## 9. Learnings
+
+Dated, short entries (`YYYY-MM-DD – finding – consequence`). Move them into the proper section once they turn into a
+general rule; delete them once fixed.
+
+- 2026-12-14 – `./mvnw -B verify` of the whole project takes about 30 s and a single test class with `-pl core -am`
+  about 12 s – targeted commands save little time here, so run the full `verify` before every commit (section 5).
 
