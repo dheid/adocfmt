@@ -378,6 +378,28 @@ class AsciidocFormatterCliTest {
   }
 
   @Test
+  void unreadableStandardInputIsReportedForStandardInput() {
+    InputStream originalIn = System.in;
+    try {
+      System.setIn(
+          new InputStream() {
+            @Override
+            public int read() throws IOException {
+              throw new IOException("closed");
+            }
+
+            @Override
+            public int read(byte[] buffer, int offset, int length) throws IOException {
+              throw new IOException("closed");
+            }
+          });
+      assertThat(stderrOf()).startsWith("adocfmt: (standard input): ");
+    } finally {
+      System.setIn(originalIn);
+    }
+  }
+
+  @Test
   void emptyDirectoryReturnsExitCode0() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("emptydir"));
     assertThat(execute(dir.toString())).isEqualTo(0);
