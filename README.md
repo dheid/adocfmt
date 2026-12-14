@@ -504,6 +504,7 @@ steps:
 
 - Java 17 is set up via [actions/setup-java](https://github.com/actions/setup-java) (Temurin distribution) as part of the action.
 - Only `.adoc` and `.asciidoc` files are selected during directory traversal. Explicitly listed file paths are always processed regardless of extension.
+- `paths` is split at spaces and newlines, and globs such as `docs/*.adoc` are expanded. The shell does not interpret anything else: quotes, `~` and `$VAR` are taken literally (use `${{ github.workspace }}` or `${{ env.NAME }}` instead), so a path cannot contain spaces.
 - The action downloads the adocfmt jar from the GitHub release on first use. Subsequent runs in the same job reuse the cached jar.
 
 ## Development
