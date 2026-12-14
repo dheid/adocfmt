@@ -183,6 +183,16 @@ stdout, no new meaning for exit status 1, no ANSI escape sequences in files or i
 output, no prompts, spinners, pagers, telemetry or network access from the jar, no multi-character
 short options, and no package files below `/usr/local` or `/opt`.
 
+**Supply chain (`.github/`, Maven plugins and wrapper, `nfpm.yaml`, `action.yml`, release
+configuration):** read [`docs/SUPPLY_CHAIN.md`](docs/SUPPLY_CHAIN.md) first; its rules are binding
+and a change must never lower the OpenSSF Scorecard. Broken most easily:
+
+- Pin every new or changed `uses:` to a full commit SHA with the version as comment.
+- Top-level `permissions: contents: read`; write scopes only per job.
+- No `${{ github.event.* }}` in `run:`; pass values through `env:`.
+- No `paths` filter or job-level `if` on a required check; renaming one means updating the ruleset.
+- The pull request pipeline must not get slower; report run times before and after.
+
 ## 6. Definition of Done (DoD)
 
 A task is considered complete ONLY when:
@@ -202,6 +212,8 @@ A task is considered complete ONLY when:
 - [ ] CLI, script, Action and packaging changes satisfy `docs/cli-guidelines.md` (review checklist
   in its section 7), and its section 6 "Known deviations" is updated when a deviation is fixed or
   introduced.
+- [ ] Changes to `.github/`, POM plugins, `nfpm.yaml` or the release configuration satisfy
+  `docs/SUPPLY_CHAIN.md`.
 - [ ] Every issue the agent created or worked on has one label from each label category and a
   milestone (see §7).
 - [ ] Commits and pushes by the agent (if any) follow §2 "Git & Commits": feature branch, after a
