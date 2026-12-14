@@ -237,6 +237,22 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  void keepsCellContinuationLinesThatStartNewCell() throws Exception {
+    testResource(
+        "fixtures/table/continuationLineWithCell.adoc",
+        "fixtures/table/continuationLineWithCell.adoc",
+        ALL_OPTIONS);
+  }
+
+  @Test
+  void keepsCellStyleOperatorsInTables() throws Exception {
+    testResource(
+        "fixtures/table/cellStyleOperators.adoc",
+        "fixtures/table/cellStyleOperators.adoc",
+        ALL_OPTIONS);
+  }
+
+  @Test
   void keepsPreprocessorDirectivesInTables() throws Exception {
     testResource(
         "fixtures/table/preprocessorDirectives.adoc",

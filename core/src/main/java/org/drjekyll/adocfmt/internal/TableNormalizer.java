@@ -123,10 +123,10 @@ public class TableNormalizer implements Runnable {
       if (spanOrBlockPattern.matcher(line).find()) {
         return true;
       }
-      // A line without a cell (cell continuation text, preprocessor directive) would be
-      // dropped by parseTable, so leave such tables untouched.
+      // Text before a line's first cell (cell continuation text, preprocessor directive) would
+      // be dropped by parseTable, so leave such tables untouched.
       String trimmed = line.trim();
-      if (!trimmed.isBlank() && !trimmed.startsWith("//") && parseCells(line).isEmpty()) {
+      if (!trimmed.isBlank() && !trimmed.startsWith("//") && hasTextBeforeFirstCell(line)) {
         return true;
       }
     }
@@ -401,6 +401,14 @@ public class TableNormalizer implements Runnable {
       cells.add(new Cell(specifier, content));
     }
     return cells;
+  }
+
+  private boolean hasTextBeforeFirstCell(String line) {
+    int pipePos = findNextUnescapedPipe(line, 0);
+    if (pipePos == -1) {
+      return true;
+    }
+    return !line.substring(0, pipePos).trim().chars().allMatch(c -> isSpecifierChar((char) c));
   }
 
   private int findNextUnescapedPipe(String line, int start) {
