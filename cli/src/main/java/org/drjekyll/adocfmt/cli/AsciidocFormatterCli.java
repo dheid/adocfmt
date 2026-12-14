@@ -18,6 +18,7 @@ package org.drjekyll.adocfmt.cli;
 import com.ibm.icu.text.CharsetDetector;
 import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
@@ -51,7 +52,8 @@ import picocli.CommandLine.Parameters;
     name = "adocfmt",
     mixinStandardHelpOptions = true,
     version = "0.3.2", // x-release-please-version
-    description = "An opinionated AsciiDoc formatter.")
+    description = "An opinionated AsciiDoc formatter.",
+    exitCodeOnExecutionException = 2)
 public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Option(
@@ -165,8 +167,29 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    * @param args command-line arguments forwarded to picocli
    */
   public static void main(String[] args) {
-    int exitCode = new CommandLine(new AsciidocFormatterCli()).execute(args);
-    System.exit(exitCode);
+    System.exit(run(new AsciidocFormatterCli(), args));
+  }
+
+  /**
+   * Runs the command and returns its exit status.
+   *
+   * <p>Exceptions thrown while formatting are mapped to {@code 2} by picocli ({@code
+   * exitCodeOnExecutionException}). JVM errors such as {@link StackOverflowError} are not caught by
+   * picocli, so they are mapped to {@code 2} here; otherwise the JVM would exit with {@code 1},
+   * which means "files would change" in {@code --check} mode.
+   *
+   * @param cli the command to run
+   * @param args command-line arguments forwarded to picocli
+   * @return the exit status
+   */
+  @SuppressWarnings("java:S1181") // catching Error is intended: it must not exit with status 1
+  static int run(AsciidocFormatterCli cli, String... args) {
+    try {
+      return new CommandLine(cli).execute(args);
+    } catch (Error e) {
+      e.printStackTrace();
+      return 2;
+    }
   }
 
   /**
@@ -183,36 +206,18 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       return handleStdin(config);
     }
 
-    List<Path> resolvedFiles;
-    try {
-      resolvedFiles = expandToFiles(files);
-    } catch (IOException e) {
-      System.err.println("Error expanding paths: " + e.getMessage());
-      return 2;
-    }
-
     boolean anyChanged = false;
-    for (Path file : resolvedFiles) {
-      try {
-        if (!Files.exists(file)) {
-          System.err.println("File not found: " + file);
-          return 2;
-        }
-        if (!Files.isReadable(file)) {
-          System.err.println("Not readable: " + file);
-          return 2;
-        }
-        if (write && !Files.isWritable(file)) {
-          System.err.println("Not writable: " + file);
-          return 2;
-        }
+    try {
+      List<Path> resolvedFiles = expandToFiles(files);
+      for (Path file : resolvedFiles) {
+        checkAccess(file);
         if (processFile(file, config, resolvedFiles.size())) {
           anyChanged = true;
         }
-      } catch (IOException | UnsupportedLineEndingException e) {
-        System.err.println("Error processing " + file + ": " + e.getMessage());
-        return 2;
       }
+    } catch (FileProcessingException e) {
+      System.err.println(e.errorLine());
+      return 2;
     }
 
     if (check && anyChanged) {
@@ -246,26 +251,62 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   private int handleStdin(AsciidocFormatterConfig config) {
     try {
       new AsciidocFormatter(config).format(System.in, System.out);
-    } catch (IOException | UnsupportedLineEndingException e) {
-      System.err.println("Error processing input: " + e.getMessage());
+    } catch (IOException e) {
+      System.err.println(
+          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.readFailure(e)));
+      return 2;
+    } catch (UnsupportedLineEndingException e) {
+      System.err.println(
+          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.MIXED_LINE_ENDINGS));
       return 2;
     }
     return 0;
   }
 
+  private void checkAccess(Path file) throws FileProcessingException {
+    if (!Files.exists(file)) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.NO_SUCH_FILE);
+    }
+    if (!Files.isReadable(file)) {
+      throw new FileProcessingException(
+          file.toString(), "cannot read: " + ErrorMessages.PERMISSION_DENIED);
+    }
+    if (write && !Files.isWritable(file)) {
+      throw new FileProcessingException(
+          file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
+    }
+  }
+
   private boolean processFile(Path file, AsciidocFormatterConfig config, int totalFiles)
-      throws IOException, UnsupportedLineEndingException {
-    byte[] original = Files.readAllBytes(file);
-    Charset charset = toCharset(new CharsetDetector().setText(original).detect(), file);
+      throws FileProcessingException {
+    byte[] original;
+    Charset charset;
+    try {
+      original = Files.readAllBytes(file);
+      charset = toCharset(new CharsetDetector().setText(original).detect());
+    } catch (IOException e) {
+      throw new FileProcessingException(
+          ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e));
+    }
     String originalText = new String(original, charset);
-    String formattedText = new AsciidocFormatter(config).format(originalText);
+    String formattedText;
+    try {
+      formattedText = new AsciidocFormatter(config).format(originalText);
+    } catch (UnsupportedLineEndingException e) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS);
+    }
     byte[] formatted = formattedText.getBytes(charset);
 
     boolean changed = !Arrays.equals(original, formatted);
 
     if (changed) {
       if (write) {
-        Files.write(file, formatted);
+        try {
+          Files.write(file, formatted);
+        } catch (IOException e) {
+          throw new FileProcessingException(
+              ErrorMessages.fileOf(e, file), ErrorMessages.writeFailure(e));
+        }
         System.out.println("Formatted " + file);
       } else if (check) {
         System.out.print(
@@ -273,7 +314,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
                 .render(file.toString(), originalText, formattedText));
       } else {
         if (totalFiles == 1) {
-          System.out.write(formatted);
+          System.out.write(formatted, 0, formatted.length);
         } else {
           System.out.println("Would format " + file + " (use -w to write)");
         }
@@ -285,12 +326,13 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   /**
    * Returns the charset of a detection result.
    *
-   * @throws IOException if no charset could be detected, for example for binary input, or the
-   *     detected charset is not supported by the JVM
+   * @throws UndetectableCharsetException if no charset could be detected, for example for binary
+   *     input
+   * @throws UnsupportedEncodingException if the detected charset is not supported by the JVM
    */
-  static Charset toCharset(CharsetMatch match, Path file) throws IOException {
+  static Charset toCharset(CharsetMatch match) throws IOException {
     if (match == null) {
-      throw new IOException("Cannot detect the charset of " + file);
+      throw new UndetectableCharsetException();
     }
     try {
       return Charset.forName(match.getName());
@@ -299,7 +341,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     }
   }
 
-  private List<Path> expandToFiles(List<Path> paths) throws IOException {
+  private List<Path> expandToFiles(List<Path> paths) throws FileProcessingException {
     List<Path> result = new ArrayList<>();
     for (Path path : paths) {
       if (Files.isDirectory(path)) {
@@ -309,12 +351,21 @@ public class AsciidocFormatterCli implements Callable<Integer> {
               .filter(p -> hasAdocExtension(p.getFileName().toString()))
               .sorted()
               .forEach(result::add);
+        } catch (UncheckedIOException e) {
+          throw walkFailure(e.getCause(), path);
+        } catch (IOException e) {
+          throw walkFailure(e, path);
         }
       } else {
         result.add(path);
       }
     }
     return result;
+  }
+
+  private static FileProcessingException walkFailure(IOException e, Path directory) {
+    return new FileProcessingException(
+        ErrorMessages.fileOf(e, directory), ErrorMessages.walkFailure(e));
   }
 
   private static boolean hasAdocExtension(String filename) {

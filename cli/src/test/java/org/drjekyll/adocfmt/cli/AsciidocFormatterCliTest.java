@@ -27,6 +27,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.function.IntSupplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
@@ -62,10 +63,9 @@ class AsciidocFormatterCliTest {
 
   @Test
   void undetectableCharsetIsReportedAsIoError() {
-    Path file = tempDir.resolve("binary.adoc");
-    assertThatThrownBy(() -> AsciidocFormatterCli.toCharset(null, file))
-        .isInstanceOf(IOException.class)
-        .hasMessage("Cannot detect the charset of " + file);
+    assertThatThrownBy(() -> AsciidocFormatterCli.toCharset(null))
+        .isInstanceOf(UndetectableCharsetException.class)
+        .isInstanceOf(IOException.class);
   }
 
   @Test
@@ -166,6 +166,20 @@ class AsciidocFormatterCliTest {
     }
   }
 
+  @Test
+  void writeOnReadOnlyFileReportsCannotWrite() throws Exception {
+    Path file = writeFile("readonly.adoc", UNFORMATTED);
+    assumeTrue(file.toFile().setWritable(false), "cannot make file read-only on this platform");
+    assumeTrue(!Files.isWritable(file), "write permission is not enforced (e.g. running as root)");
+    try {
+      assertThat(stderrOf("--write", file.toString()))
+          .isEqualTo(
+              "adocfmt: " + file + ": cannot write: Permission denied" + System.lineSeparator());
+    } finally {
+      file.toFile().setWritable(true);
+    }
+  }
+
   // -------------------------------------------------------------------------
   // No flags — print-to-stdout mode
   // -------------------------------------------------------------------------
@@ -211,6 +225,53 @@ class AsciidocFormatterCliTest {
   }
 
   @Test
+  void nonExistentFileIsReportedInGnuFormat() {
+    Path missing = tempDir.resolve("missing.adoc");
+    assertThat(stderrOf(missing.toString()))
+        .isEqualTo("adocfmt: " + missing + ": No such file or directory" + System.lineSeparator());
+  }
+
+  @Test
+  void nonExistentDirectoryIsReportedInGnuFormat() {
+    Path missing = tempDir.resolve("nodir");
+    assertThat(stderrOf("--check", missing.toString()))
+        .isEqualTo("adocfmt: " + missing + ": No such file or directory" + System.lineSeparator());
+  }
+
+  @Test
+  void unreadableFileIsReportedWithReason() throws Exception {
+    Path file = writeFile("noread.adoc", UNFORMATTED);
+    assumeTrue(file.toFile().setReadable(false), "cannot remove read permission");
+    assumeTrue(!Files.isReadable(file), "read permission is not enforced (e.g. running as root)");
+    try {
+      assertThat(stderrOf(file.toString()))
+          .isEqualTo(
+              "adocfmt: " + file + ": cannot read: Permission denied" + System.lineSeparator());
+    } finally {
+      file.toFile().setReadable(true);
+    }
+  }
+
+  @Test
+  void mixedLineEndingsInFileAreReportedInGnuFormat() throws Exception {
+    Path file = writeFile("mixed.adoc", "line1\nline2\r\nline3");
+    assertThat(stderrOf("--check", file.toString()))
+        .isEqualTo("adocfmt: " + file + ": mixed line endings" + System.lineSeparator());
+  }
+
+  @Test
+  void mixedLineEndingsOnStdinAreReportedForStandardInput() {
+    InputStream originalIn = System.in;
+    try {
+      System.setIn(new ByteArrayInputStream("a\nb\r\n".getBytes(StandardCharsets.UTF_8)));
+      assertThat(stderrOf())
+          .isEqualTo("adocfmt: (standard input): mixed line endings" + System.lineSeparator());
+    } finally {
+      System.setIn(originalIn);
+    }
+  }
+
+  @Test
   void emptyDirectoryReturnsExitCode0() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("emptydir"));
     assertThat(execute(dir.toString())).isEqualTo(0);
@@ -227,6 +288,70 @@ class AsciidocFormatterCliTest {
     Path missing = tempDir.resolve("missing.adoc");
     Path valid = writeFile("valid.adoc", FORMATTED);
     assertThat(execute(missing.toString(), valid.toString())).isEqualTo(2);
+  }
+
+  @Test
+  void unreadableSubdirectoryReturnsExitCode2WithoutStackTrace() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("walked"));
+    writeFile(dir, "a.adoc", FORMATTED);
+    Path locked = Files.createDirectory(dir.resolve("locked"));
+    assumeTrue(locked.toFile().setReadable(false), "cannot remove read permission");
+    assumeTrue(!Files.isReadable(locked), "read permission is not enforced (e.g. running as root)");
+    try {
+      ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+      ByteArrayOutputStream stdout =
+          captureStdout(() -> {
+            int exitCode = captureStderr(stderr, () -> execute("--check", dir.toString()));
+            assertThat(exitCode).isEqualTo(2);
+          });
+      assertThat(stdout.toString(StandardCharsets.UTF_8)).isEmpty();
+      assertThat(stderr.toString(StandardCharsets.UTF_8))
+          .isEqualTo(
+              "adocfmt: "
+                  + locked
+                  + ": cannot read directory: Permission denied"
+                  + System.lineSeparator());
+    } finally {
+      locked.toFile().setReadable(true);
+    }
+  }
+
+  @Test
+  void unexpectedExceptionReturnsExitCode2() {
+    AsciidocFormatterCli failing =
+        new AsciidocFormatterCli() {
+          @Override
+          public Integer call() {
+            throw new IllegalStateException("boom");
+          }
+        };
+    int exitCode =
+        captureStderr(
+            new ByteArrayOutputStream(), () -> new CommandLine(failing).execute("--check"));
+    assertThat(exitCode).isEqualTo(2);
+  }
+
+  @Test
+  void errorReturnsExitCode2() {
+    AsciidocFormatterCli failing =
+        new AsciidocFormatterCli() {
+          @Override
+          public Integer call() {
+            throw new StackOverflowError("deep");
+          }
+        };
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    int exitCode = captureStderr(stderr, () -> AsciidocFormatterCli.run(failing, "--check"));
+    assertThat(exitCode).isEqualTo(2);
+    assertThat(stderr.toString(StandardCharsets.UTF_8)).contains("StackOverflowError: deep");
+  }
+
+  @Test
+  void runReturnsExitCodeOfCommand() throws Exception {
+    Path file = writeFile("test.adoc", UNFORMATTED);
+    captureStdout(() ->
+        assertThat(AsciidocFormatterCli.run(new AsciidocFormatterCli(), "--check", file.toString()))
+            .isEqualTo(1));
   }
 
   // -------------------------------------------------------------------------
@@ -384,6 +509,27 @@ class AsciidocFormatterCliTest {
 
   private int execute(String... args) {
     return new CommandLine(new AsciidocFormatterCli()).execute(args);
+  }
+
+  /**
+   * Runs the CLI, asserts exit status 2 and empty stdout, and returns what it printed to stderr.
+   */
+  private String stderrOf(String... args) {
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    ByteArrayOutputStream stdout =
+        captureStdout(() -> assertThat(captureStderr(stderr, () -> execute(args))).isEqualTo(2));
+    assertThat(stdout.toString(StandardCharsets.UTF_8)).isEmpty();
+    return stderr.toString(StandardCharsets.UTF_8);
+  }
+
+  private int captureStderr(ByteArrayOutputStream target, IntSupplier action) {
+    PrintStream original = System.err;
+    System.setErr(new PrintStream(target, true, StandardCharsets.UTF_8));
+    try {
+      return action.getAsInt();
+    } finally {
+      System.setErr(original);
+    }
   }
 
   private ByteArrayOutputStream captureStdout(Runnable action) {
