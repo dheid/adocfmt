@@ -503,9 +503,6 @@ it is changed; items marked **breaking** change behavior that scripts can observ
 | CLI-EXIT-5            | The first failing file aborts the run                                                                                                    | Process all files, report all errors                               | no           |
 | CLI-IO-5              | A file whose bytes happen to be detected as some charset (for example binary data) is formatted                                          | Reject non-text input                                              | **breaking** |
 | CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no           |
-| CLI-SH-2              | `pre-commit/adocfmt.sh` prints `Downloading adocfmt …` to stdout; errors lack the program prefix                                         | stderr, `adocfmt:` prefix                                          | no           |
-| CLI-SH-3              | The wrapper downloads directly to the cache path; an interrupted download leaves a corrupt jar that is reused                            | Download to a temporary file, verify, then move                    | no           |
-| CLI-SH-4              | The wrapper accepts a relative `XDG_CACHE_HOME` and creates the cache with default permissions                                           | Ignore relative values, create with `0700`                         | no           |
 
 ## 7. Review checklist for CLI changes
 
