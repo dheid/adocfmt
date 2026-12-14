@@ -167,6 +167,17 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Parameters(description = "Files to format. If empty, reads from stdin.")
   private List<Path> files = new ArrayList<>();
 
+  private final AtomicFileWriter fileWriter;
+
+  /** Creates the command with the atomic file writer used for {@code --write}. */
+  public AsciidocFormatterCli() {
+    this(new AtomicFileWriter());
+  }
+
+  AsciidocFormatterCli(AtomicFileWriter fileWriter) {
+    this.fileWriter = fileWriter;
+  }
+
   /**
    * Main entry point for the CLI.
    *
@@ -316,9 +327,18 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       throw new FileProcessingException(
           file.toString(), "cannot read: " + ErrorMessages.PERMISSION_DENIED);
     }
-    if (write && !Files.isWritable(file)) {
+    if (write && !(Files.isWritable(file) && isTargetDirectoryWritable(file))) {
       throw new FileProcessingException(
           file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
+    }
+  }
+
+  /** Checks the directory {@link AtomicFileWriter} creates its temporary file in. */
+  private static boolean isTargetDirectoryWritable(Path file) throws FileProcessingException {
+    try {
+      return Files.isWritable(AtomicFileWriter.targetDirectory(file));
+    } catch (IOException e) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e));
     }
   }
 
@@ -347,10 +367,10 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     if (changed) {
       if (write) {
         try {
-          Files.write(file, formatted);
+          fileWriter.write(file, formatted);
         } catch (IOException e) {
-          throw new FileProcessingException(
-              ErrorMessages.fileOf(e, file), ErrorMessages.writeFailure(e));
+          // Names the operand, not the temporary file the exception may refer to.
+          throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e));
         }
         System.out.println("Formatted " + file);
       } else if (check) {
