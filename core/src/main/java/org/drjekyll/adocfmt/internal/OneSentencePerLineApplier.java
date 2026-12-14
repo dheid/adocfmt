@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
+import org.drjekyll.adocfmt.internal.block.SetextUnderlineDetector;
 
 /**
  * Reflows paragraph text so that each sentence occupies exactly one line.

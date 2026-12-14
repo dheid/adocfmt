@@ -4,6 +4,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
+import org.drjekyll.adocfmt.internal.block.SetextUnderlineDetector;
 
 /**
  * Converts setext-style headings to ATX-style headings.
