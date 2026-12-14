@@ -15,7 +15,7 @@ Every rule has an ID (for example `CLI-OUT-2`) so reviews, issues and specs can 
 **Relation to the rest of the process.**
 These guidelines do not replace the spec-driven workflow in [`AGENTS.md`](../AGENTS.md).
 The CLI is a public interface: any change to options, output, exit status or environment variables still needs an
-approved spec, must be listed in `CHANGELOG.md`, and is breaking when existing invocations or scripts would behave
+approved spec, must be announced in the changelog (through its Conventional Commit, see CLI-CMP), and is breaking when existing invocations or scripts would behave
 differently (see [Compatibility](#315-compatibility-and-deprecation-cli-cmp)).
 The current implementation does not yet meet every rule; known gaps are tracked in
 [Known deviations](#6-known-deviations-of-the-current-implementation).
@@ -207,7 +207,7 @@ The rules are written for what adocfmt is:
   walk (relative paths stay relative), no decoration, no table borders, no emoji. [Heroku, 12F, TW]
 - **CLI-OUT-6** The `--check` diff format (`Diff in <file> at line <n>:`, `-`/`+`/space prefixes, three lines of
   context) and the status lines are output that CI logs and scripts depend on. Changing them is a user-visible change
-  and goes into `CHANGELOG.md`; removing or renaming them is breaking. Exit status, not output text, is the supported
+  and goes into the changelog; removing or renaming them is breaking. Exit status, not output text, is the supported
   machine interface. [Heroku "don't break scripts", clig]
 - **CLI-OUT-7** No spinners, progress bars, cursor movement, screen clearing or alternate screens, ever. Output is
   line-oriented and appends only, so it is safe in CI logs and pipes. If progress output is ever added it goes to
@@ -430,7 +430,7 @@ Applies to `cli/adocfmt-launcher.sh`, `pre-commit/adocfmt.sh` and the shell step
   Heroku]
 - **CLI-CMP-2** Changes are additive: add a new option instead of changing the meaning of an existing one. [clig]
 - **CLI-CMP-3** An option or alias that is replaced stays accepted for at least one minor release, prints a
-  deprecation warning on stderr naming the replacement, is marked as deprecated in `--help` and in `CHANGELOG.md`, and
+  deprecation warning on stderr naming the replacement, is marked as deprecated in `--help` and in the changelog, and
   is removed only in a major release (or, before 1.0, a minor release that is flagged as breaking). [clig]
 - **CLI-CMP-4** Changing the default of an option, or the exit status for a situation, is breaking. [clig, README
   "Versioning"]
@@ -483,8 +483,8 @@ These parts of the sources were considered and deliberately not adopted:
 ## 6. Known deviations of the current implementation
 
 Measured against version 0.3.2 and the `main` branch at the time of writing. Each item needs an approved spec before
-it is changed; items marked **breaking** change behavior that scripts can observe and need a `CHANGELOG.md` entry
-flagged as breaking.
+it is changed; items marked **breaking** change behavior that scripts can observe and need a commit marked as breaking
+(`!` / `BREAKING CHANGE:`), from which the changelog is generated.
 
 |         Rule          |                                                             Current behavior                                                             |                               Target                               |  Breaking?   |
 |-----------------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|--------------|
@@ -514,8 +514,8 @@ packages:
 
 - [ ] Options: long kebab-case name; short alias only if frequent and exactly one character; reserved names from
   CLI-NAME-2 respected; negatable instead of optional boolean argument.
-- [ ] Every new option, value, default and environment variable is in `--help`, the README tables and
-  `CHANGELOG.md`.
+- [ ] Every new option, value, default and environment variable is in `--help` and the README tables, and
+  in a Conventional Commit (`CHANGELOG.md` is generated, not edited by hand).
 - [ ] stdout carries only the product; every message goes to stderr.
 - [ ] Exit statuses 0/1/2 keep their meaning; unexpected errors map to 2.
 - [ ] Error messages follow `adocfmt: FILE: message` and include the system's reason.
@@ -523,6 +523,6 @@ packages:
 - [ ] Files are validated before any write; writes are atomic; unchanged files are not touched.
 - [ ] No prompts, spinners, pagers, network access or telemetry.
 - [ ] Startup time still under 500 ms (`time java -jar cli/target/adocfmt.jar --version`).
-- [ ] Breaking? Then approved explicitly and flagged in `CHANGELOG.md` (CLI-CMP).
+- [ ] Breaking? Then approved explicitly and flagged with `!` / `BREAKING CHANGE:` in the commit and PR title (CLI-CMP).
 - [ ] Section 6 updated if the change fixes or introduces a deviation.
 
