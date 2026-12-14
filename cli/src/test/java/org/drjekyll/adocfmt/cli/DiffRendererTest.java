@@ -16,9 +16,10 @@
 package org.drjekyll.adocfmt.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 
 class DiffRendererTest {
@@ -143,12 +144,15 @@ class DiffRendererTest {
       formatted.append("new ").append(n).append('\n');
     }
 
-    String diff =
-        assertTimeoutPreemptively(
-            Duration.ofSeconds(2),
+    CompletableFuture<String> rendering =
+        CompletableFuture.supplyAsync(
             () -> renderer.render("a.adoc", original.toString(), formatted.toString()));
 
-    assertThat(diff.lines().filter(l -> l.startsWith("-old "))).hasSize(lines);
-    assertThat(diff.lines().filter(l -> l.startsWith("+new "))).hasSize(lines);
+    assertThat(rendering)
+        .succeedsWithin(Duration.ofSeconds(2), InstanceOfAssertFactories.STRING)
+        .satisfies(diff -> {
+          assertThat(diff.lines().filter(l -> l.startsWith("-old "))).hasSize(lines);
+          assertThat(diff.lines().filter(l -> l.startsWith("+new "))).hasSize(lines);
+        });
   }
 }
