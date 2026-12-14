@@ -46,7 +46,8 @@ or release files.
   the maintainer.
 - **Code-Review** ([#65](https://github.com/dheid/adocfmt/issues/65)): agents never approve pull requests; they merge
   their own only under the rules of [AGENTS.md](../AGENTS.md) §2. Merges without approval keep this check low, which is
-  accepted. Keep `.github/CODEOWNERS` current.
+  accepted. Keep `.github/CODEOWNERS` current. Dependabot pull requests are merged automatically and must stay that way
+  (see "Dependabot pull requests" in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
   workflows. Never upload hand-built artifacts and never replace files of a published release. Signatures and provenance
   are attached by the workflow.

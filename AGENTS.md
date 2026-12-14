@@ -197,6 +197,8 @@ and a change must never lower the OpenSSF Scorecard. Broken most easily:
 - No `${{ github.event.* }}` in `run:`; pass values through `env:`.
 - No `paths` filter or job-level `if` on a required check; renaming one means updating the ruleset.
 - The pull request pipeline must not get slower; report run times before and after.
+- Dependabot pull requests stay merged automatically on green required checks, without a human
+  review (see "Dependabot pull requests" in `CONTRIBUTING.md`).
 
 ## 6. Definition of Done (DoD)
 
