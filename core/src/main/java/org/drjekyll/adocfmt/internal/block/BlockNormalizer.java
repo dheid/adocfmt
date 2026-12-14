@@ -17,7 +17,6 @@ package org.drjekyll.adocfmt.internal.block;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
 
 /**
  * Normalises block delimiter lines to the canonical four-character form.

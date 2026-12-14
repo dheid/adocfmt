@@ -15,9 +15,9 @@ Read this before adding a package, a transformer or an option, or when unsure wh
 |----------------------------------------|---------------------------------------------------------------------------------------|
 | (root)                                 | Public API of `core`: `AsciidocFormatter`, its configuration, enums and exceptions.   |
 | `internal`                             | Transformers that look at the whole document, and `FrontMatter`.                      |
-| `internal.block`                       | Block delimiter detection (`BlockDelimiter`, `BlockTracker`) and `BlockNormalizer`.   |
+| `internal.block`                       | Block and setext underline detection, verbatim blocks and `BlockNormalizer`.          |
 | `internal.line`                        | Transformers that change one line at a time, run by `PerLineTransformer`.             |
-| `internal.setext`                      | Setext heading detection and conversion to ATX headings.                              |
+| `internal.setext`                      | Conversion of setext headings to ATX headings.                                        |
 | `cli`                                  | Option parsing, file handling, `--check` diff and error messages (module `cli` only). |
 
 `internal` packages are not part of the public API.

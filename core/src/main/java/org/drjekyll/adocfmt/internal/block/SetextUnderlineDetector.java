@@ -1,4 +1,4 @@
-package org.drjekyll.adocfmt.internal.setext;
+package org.drjekyll.adocfmt.internal.block;
 
 import lombok.experimental.UtilityClass;
 import org.jspecify.annotations.Nullable;

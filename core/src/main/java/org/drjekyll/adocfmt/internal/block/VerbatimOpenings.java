@@ -18,7 +18,6 @@ package org.drjekyll.adocfmt.internal.block;
 import java.util.Collection;
 import java.util.List;
 import java.util.regex.Pattern;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
 
 /** Recognises the lines that open a verbatim block. */
 final class VerbatimOpenings {

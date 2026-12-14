@@ -58,6 +58,7 @@
     <delombok.output>${project.build.outputDirectory}/delombok</delombok.output>
     <lombok.version>1.18.48</lombok.version>
     <icu4j.version>79.1</icu4j.version>
+    <archunit.version>1.5.1</archunit.version>
     <jspecify.version>1.0.1</jspecify.version>
     <asciidoctorj.version>3.1.0</asciidoctorj.version>
     <picocli.version>4.7.7</picocli.version>
@@ -86,6 +87,11 @@
         <groupId>org.junit.jupiter</groupId>
         <artifactId>junit-jupiter</artifactId>
         <version>6.1.3</version>
+      </dependency>
+      <dependency>
+        <groupId>com.tngtech.archunit</groupId>
+        <artifactId>archunit-junit5</artifactId>
+        <version>${archunit.version}</version>
       </dependency>
       <dependency>
         <groupId>org.assertj</groupId>
@@ -180,6 +186,8 @@
             <!-- Silences AsciidoctorJ's console logging of the invalid documents the tests use. -->
             <systemPropertyVariables>
               <java.util.logging.config.file>${maven.multiModuleProjectDirectory}/.mvn/test-logging.properties</java.util.logging.config.file>
+              <!-- ArchUnit logs through SLF4J; without a provider SLF4J would announce that. -->
+              <slf4j.internal.verbosity>ERROR</slf4j.internal.verbosity>
             </systemPropertyVariables>
             <!-- forkCount stays at its default of 1: 2 forks took as long, 4 longer (2026-12). -->
           </configuration>
@@ -518,12 +526,15 @@
                 <ignoredUnusedDeclaredDependency>org.junit.jupiter:junit-jupiter</ignoredUnusedDeclaredDependency>
                 <!-- asciidoctorj is the implementation the tests run against ... -->
                 <ignoredUnusedDeclaredDependency>org.asciidoctor:asciidoctorj</ignoredUnusedDeclaredDependency>
+                <!-- An aggregator like junit-jupiter: the API and the engine come with it. -->
+                <ignoredUnusedDeclaredDependency>com.tngtech.archunit:archunit-junit5</ignoredUnusedDeclaredDependency>
               </ignoredUnusedDeclaredDependencies>
               <ignoredUsedUndeclaredDependencies>
                 <!-- ... so the artifacts it brings in are used without being declared. -->
                 <ignoredUsedUndeclaredDependency>org.junit.jupiter:junit-jupiter-*</ignoredUsedUndeclaredDependency>
                 <!-- ... while they compile against the API it brings in. -->
                 <ignoredUsedUndeclaredDependency>org.asciidoctor:asciidoctorj-api</ignoredUsedUndeclaredDependency>
+                <ignoredUsedUndeclaredDependency>com.tngtech.archunit:archunit*</ignoredUsedUndeclaredDependency>
               </ignoredUsedUndeclaredDependencies>
             </configuration>
           </execution>

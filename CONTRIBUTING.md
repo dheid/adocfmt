@@ -47,7 +47,9 @@ does not mean that someone works on it.
 - [PMD](https://pmd.github.io/) and its copy/paste detector CPD check the sources of both modules, tests included, in
   `verify`; findings fail the build and show up in code scanning. The rules, the project's own among them, and the
   reason for every exclusion are in [`config/pmd/ruleset.xml`](config/pmd/ruleset.xml).
-- [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes.
+- [Architecture](docs/ARCHITECTURE.md): packages, the transformer pipeline and where new code goes. The
+  `ArchitectureTest` classes of both modules enforce its boundaries with [ArchUnit](https://www.archunit.org/): `cli`
+  uses only the public API of `core`, the packages are free of cycles, and `core` stays a library.
 - [Command-line interface guidelines](docs/cli-guidelines.md) for the `adocfmt` command, its wrapper scripts, the
   GitHub Action and the release packages.
 - Formatting: [Spotless](https://github.com/diffplug/spotless) formats Java, `pom.xml` and Markdown (except the
