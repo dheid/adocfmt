@@ -16,11 +16,15 @@
 package org.drjekyll.adocfmt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -86,6 +90,15 @@ class VerbatimBlocksTest {
     String input = readFixture("unclosedInExampleBefore");
 
     assertThat(ALL_OPTIONS.format(input)).isEqualTo(readFixture("unclosedInExampleAfter"));
+  }
+
+  @Test
+  void refusesToRestoreWhenAPlaceholderGotLost() {
+    List<String> lines = new ArrayList<>(List.of("----", "code", "----"));
+    VerbatimBlocks verbatimBlocks = VerbatimBlocks.extract(lines);
+    lines.clear();
+
+    assertThatIllegalStateException().isThrownBy(() -> verbatimBlocks.restore(lines));
   }
 
   private static String readFixture(String name) throws IOException {
