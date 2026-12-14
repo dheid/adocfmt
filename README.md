@@ -266,6 +266,8 @@ java -jar adocfmt.jar [args]
 
 Requires Java 17+. Add the core module to your project:
 
+<!-- x-release-please-start-version -->
+
 ```xml
 
 <dependency>
@@ -274,6 +276,8 @@ Requires Java 17+. Add the core module to your project:
     <version>0.3.2</version>
     </dependency>
 ```
+
+<!-- x-release-please-end -->
 
 Build an `AsciidocFormatterConfig` with the desired transformations enabled, then create an `AsciidocFormatter` and call
 one of its `format` overloads:
@@ -404,6 +408,8 @@ adocfmt -w -tc -nlb -nolm -esd -ols=false my.adoc
 adocfmt can be used as a [pre-commit](https://pre-commit.com/) hook.
 Add the following to your `.pre-commit-config.yaml`:
 
+<!-- x-release-please-start-version -->
+
 ```yaml
 repos:
   - repo: https://github.com/dheid/adocfmt
@@ -412,6 +418,8 @@ repos:
       - id: adocfmt        # formats .adoc/.asciidoc files in place
       - id: adocfmt-check  # CI mode: fails if any file would change
 ```
+
+<!-- x-release-please-end -->
 
 Use `adocfmt` in a local developer workflow (rewrites files before the commit is
 recorded) and `adocfmt-check` in CI (read-only, exits 1 if any file is not
@@ -434,6 +442,8 @@ calling workflow.
 Fails the job when any `.adoc` or `.asciidoc` file is not formatted.
 Directories are walked recursively.
 
+<!-- x-release-please-start-version -->
+
 ```yaml
 steps:
   - uses: actions/checkout@v6
@@ -443,12 +453,16 @@ steps:
       paths: .       # default — whole repo
 ```
 
+<!-- x-release-please-end -->
+
 ### Write mode (auto-fix)
 
 Formats files in place and leaves the working tree changed.
 The action does not commit or open a PR; use a separate step for that,
 for example [stefanzweifel/git-auto-commit-action](https://github.com/stefanzweifel/git-auto-commit-action)
 or [peter-evans/create-pull-request](https://github.com/peter-evans/create-pull-request).
+
+<!-- x-release-please-start-version -->
 
 ```yaml
 steps:
@@ -460,13 +474,19 @@ steps:
   # working tree now contains any formatting changes — commit or PR here
 ```
 
+<!-- x-release-please-end -->
+
 ### Inputs
+
+<!-- x-release-please-start-version -->
 
 |   Input   | Default |                               Description                                |
 |-----------|---------|--------------------------------------------------------------------------|
 | `mode`    | `check` | `check` or `write`                                                       |
 | `paths`   | `.`     | Space-separated files or directories; directories are walked recursively |
 | `version` | `0.3.2` | adocfmt version to download; override to pin to a specific release       |
+
+<!-- x-release-please-end -->
 
 **Notes:**
 
@@ -506,6 +526,17 @@ java -jar cli/target/adocfmt.jar -w path/to/file.adoc
 ### Versioning
 
 adocfmt uses Semantic Versioning. Note that any change to formatting output constitutes a breaking change (or at least a minor update), as it will impact `--check` builds in CI/CD pipelines.
+
+Releases are made with [Release Please](https://github.com/googleapis/release-please).
+It reads the [Conventional Commits](https://www.conventionalcommits.org/) on `main` and keeps a release PR open.
+Merging that PR sets the version, updates [CHANGELOG.md](CHANGELOG.md) and creates the tag and the GitHub release.
+PRs are squash-merged, so the PR title becomes the commit message and the changelog entry:
+
+- `feat:` adds a feature (minor version) and `fix:` fixes a bug (patch version).
+- A change to formatting output is breaking, even if it fixes a bug.
+  Mark it with `!` after the type (`fix!: …`) or with a `BREAKING CHANGE:` footer that says what changes for `--check` users.
+  Before 1.0.0, a breaking change raises the minor version.
+- `perf:` and `deps:` are listed in the changelog too; `chore:`, `test:`, `ci:`, `build:`, `docs:`, `refactor:` and `style:` are not.
 
 ## Project Info
 

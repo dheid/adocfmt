@@ -84,12 +84,12 @@
                 <minVersion>17</minVersion>
               </jre>
               <versionInfo>
-                <fileVersion>0.3.2.0</fileVersion>
-                <txtFileVersion>0.3.2</txtFileVersion>
+                <fileVersion>${project.version}.0</fileVersion>
+                <txtFileVersion>${project.version}</txtFileVersion>
                 <fileDescription>An opinionated AsciiDoc formatter.</fileDescription>
                 <copyright>Daniel Heid</copyright>
-                <productVersion>0.3.2.0</productVersion>
-                <txtProductVersion>0.3.2</txtProductVersion>
+                <productVersion>${project.version}.0</productVersion>
+                <txtProductVersion>${project.version}</txtProductVersion>
                 <productName>adocfmt</productName>
                 <internalName>adocfmt</internalName>
                 <originalFilename>adocfmt.exe</originalFilename>

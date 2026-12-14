@@ -13,7 +13,7 @@ inputs:
     default: '.'
   version:
     description: adocfmt version to download and run.
-    default: '0.3.2'
+    default: '0.3.2' # x-release-please-version
 
 runs:
   using: composite
