@@ -65,7 +65,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 - **Zero Runtime Dependencies:** `core` intentionally ships with a minimal dependency footprint
   (`icu4j` for text/locale handling, `jspecify` for nullability annotations, both consumed at
   runtime; `lombok` is compile-time only). Do not add new runtime dependencies to `core` without
-  explicit approval — this is a deliberate architectural constraint, not an oversight.
+  explicit approval — this is a deliberate architectural constraint, not an oversight. Read
+  [`docs/LIBRARIES.md`](docs/LIBRARIES.md) before proposing a library, and add a row there for every decision.
 - **No New Root Files:** Do not create planning documents, scratch notes, or summary `.md` files
   in the repo root unless the user asks for them.
 - **Language:** English everywhere – code, comments, commit messages, pull requests, issues and documentation – so
