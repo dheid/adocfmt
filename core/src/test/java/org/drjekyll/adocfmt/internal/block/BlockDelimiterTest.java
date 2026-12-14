@@ -57,6 +57,21 @@ class BlockDelimiterTest {
   }
 
   @Test
+  void tableDelimiterWithTrailingTextIsNotDelimiter() {
+    assertThat(BlockDelimiter.isBlockDelimiter("|===x")).isFalse();
+  }
+
+  @Test
+  void singleBacktickFollowedByTextIsNotDelimiter() {
+    assertThat(BlockDelimiter.isBlockDelimiter("`a`")).isFalse();
+  }
+
+  @Test
+  void twoBackticksFollowedByTextIsNotDelimiter() {
+    assertThat(BlockDelimiter.isBlockDelimiter("``a")).isFalse();
+  }
+
+  @Test
   void longerSequenceIsDelimiter() {
     assertThat(BlockDelimiter.isBlockDelimiter("--------")).isTrue();
   }
