@@ -78,7 +78,17 @@ jobs:
         # Maven runs on 21 for the formatter, the tests on 17, the oldest supported version.
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        run: ./mvnw -B -ntp verify -Dspotless.goal=check -Djvm="$JAVA_HOME_17_X64/bin/java"
+        # Warnings of Maven, its plugins and the JVM fail the build too, so none pile up; Maven has no
+        # switch for that. The one exception: launch4j asks to sign adocfmt.exe or to stop wrapping
+        # the jar. Both change the release packages, so its warning is let through.
+        run: |
+          set -o pipefail
+          ./mvnw -B -ntp verify -Dspotless.goal=check -Djvm="$JAVA_HOME_17_X64/bin/java" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -E '^\[WARNING\]|^WARNING:| VM warning:' "$RUNNER_TEMP/build.log" |
+            grep -vF 'WARNING: Sign the executable to minimize antivirus false positives'; then
+            echo "::error::The build printed the warnings above. Fix them: warnings fail the build."
+            exit 1
+          fi
       - name: Check the shell scripts
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
