@@ -166,8 +166,35 @@ A task is considered complete ONLY when:
 - [ ] `README.md` (Code Style / CLI options tables) is updated if the change is user-visible, and
   a Conventional Commit message (with `!` / `BREAKING CHANGE:` where needed) is proposed for
   the changelog. `CHANGELOG.md` is generated, not edited by hand.
+- [ ] Every issue the agent created or worked on has one label from each label category and a
+  milestone (see §7).
 - [ ] No git commits, stages, or pushes were executed by the agent.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —
   remove them once the corresponding spec has been folded into `README.md`/fixtures).
+
+## 7. Issue Triage: Labels & Milestones
+
+Every issue MUST have **exactly one label from each of the four categories below and a
+milestone**. This applies to every issue an agent creates, and to every issue it picks up to work
+on: if labels or the milestone are missing, set them (or ask the user) before starting the work.
+Labels outside these categories (`bug`, `enhancement`, `documentation`, `github_actions`, ...)
+may be added on top.
+
+|   Category    |                                                       Labels                                                       |                                                                                      Meaning                                                                                       |
+|---------------|--------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Priority      | `priority: critical`, `priority: high`, `priority: medium`, `priority: low`                                        | How urgent the issue is.                                                                                                                                                           |
+| Size          | `size: XXS`, `size: XS`, `size: S`, `size: M`, `size: L`, `size: XL`, `size: XXL`                                  | Expected effort, from minutes (XXS) to several weeks (XXL). Split XXL issues where possible.                                                                                       |
+| Claude model  | `claude-model: haiku`, `claude-model: sonnet`, `claude-model: opus`, `claude-model: fable`                         | Recommended Claude model: Haiku for mechanical, well-specified work; Sonnet for routine engineering; Opus for design-heavy or tricky work; Fable for the hardest, open-ended work. |
+| Claude effort | `claude-effort: low`, `claude-effort: medium`, `claude-effort: high`, `claude-effort: xhigh`, `claude-effort: max` | Recommended reasoning effort for that model.                                                                                                                                       |
+
+- **Milestone:** assign the milestone the issue belongs to. If none fits, propose a new milestone
+  to the user instead of leaving the issue without one.
+- **Choosing values:** base size and model on the issue's acceptance criteria, not on its
+  title. Any change to formatting output is breaking (§2), so give those issues at least
+  `claude-model: opus` and `claude-effort: high`.
+- **Agents running on a cheaper model or lower effort** than an issue recommends should say so
+  to the user before starting the work.
+- Check with `gh issue list --search "no:milestone"` and by label category that no open issue
+  breaks these rules.
 
