@@ -19,6 +19,7 @@ public class BlankLinesCollapser implements Runnable {
   private final List<String> lines;
 
   /** Performs the blank-line collapsing transformation. */
+  @Override
   public void run() {
     int writeIdx = 0;
     int consecutiveBlank = 0;

@@ -15,7 +15,11 @@
  */
 package org.drjekyll.adocfmt.internal;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
@@ -216,6 +220,7 @@ public class OneSentencePerLineApplier implements Runnable {
           "tab");
 
   /** Performs the one-sentence-per-line transformation. */
+  @Override
   public void run() {
     Collection<String> result = new ArrayList<>(lines.size());
     List<String> paragraphBuffer = new ArrayList<>();
@@ -316,11 +321,11 @@ public class OneSentencePerLineApplier implements Runnable {
   }
 
   private static List<String> splitIntoSentences(String text) {
+    List<String> sentences = new ArrayList<>();
     if (text.isEmpty()) {
-      return Collections.emptyList();
+      return sentences;
     }
 
-    List<String> sentences = new ArrayList<>();
     int start = 0;
     int i = 0;
 
@@ -441,8 +446,8 @@ public class OneSentencePerLineApplier implements Runnable {
       while (i < line.length() && line.charAt(i) == first) {
         i++;
       }
-      return i == line.length() && i >= 3
-          || i < line.length() && line.charAt(i) == ' '; // Horizontal rule (--- or ***)
+      return (i == line.length() && i >= 3)
+          || (i < line.length() && line.charAt(i) == ' '); // Horizontal rule (--- or ***)
     }
     if (Character.isDigit(first)) {
       int i = 1;
@@ -461,7 +466,7 @@ public class OneSentencePerLineApplier implements Runnable {
     int i = 0;
     while (i < len) {
       char c = line.charAt(i);
-      if (c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '_' || c >= '0' && c <= '9') {
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' || (c >= '0' && c <= '9')) {
         i++;
       } else {
         break;

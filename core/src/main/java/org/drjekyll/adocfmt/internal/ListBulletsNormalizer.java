@@ -18,6 +18,7 @@ public class ListBulletsNormalizer implements Runnable {
 
   private final List<String> lines;
 
+  @Override
   public void run() {
     BlockTracker bt = new BlockTracker();
     List<String> result = new ArrayList<>(lines.size());
@@ -81,7 +82,8 @@ public class ListBulletsNormalizer implements Runnable {
         || line.matches("\\.[^. ].*");
   }
 
-  private void flushListBuffer(List<String> result, List<String> buffer, boolean hasAsterisk) {
+  private static void flushListBuffer(
+      List<String> result, List<String> buffer, boolean hasAsterisk) {
     for (String line : buffer) {
       result.add(!hasAsterisk && line.startsWith("- ") ? "* " + line.substring(2) : line);
     }

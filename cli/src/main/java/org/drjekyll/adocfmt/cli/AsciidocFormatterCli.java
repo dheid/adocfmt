@@ -33,6 +33,8 @@ import java.util.concurrent.Callable;
 import java.util.stream.Stream;
 import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
+import org.drjekyll.adocfmt.TableBlankLines;
+import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
@@ -147,7 +149,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       names = {"-tl", "--table-layout"},
       defaultValue = "AUTO",
       description = "Table layout (AUTO, EXPANDED, PRESERVE). Default: ${DEFAULT-VALUE}")
-  private org.drjekyll.adocfmt.TableLayout tableLayout;
+  private TableLayout tableLayout;
 
   @Option(
       names = {"-tmlw", "--table-max-line-width"},
@@ -162,7 +164,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       defaultValue = "ALL",
       description =
           "Blank lines in tables (NONE, HEADER, ALL, PRESERVE). Default: ${DEFAULT-VALUE}")
-  private org.drjekyll.adocfmt.TableBlankLines tableBlankLines;
+  private TableBlankLines tableBlankLines;
 
   @Parameters(description = "Files to format. If empty, reads from stdin.")
   private List<Path> files = new ArrayList<>();
@@ -304,7 +306,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     return builder.build();
   }
 
-  private int handleStdin(AsciidocFormatterConfig config) {
+  private static int handleStdin(AsciidocFormatterConfig config) {
     try {
       new AsciidocFormatter(config).format(System.in, System.out);
     } catch (IOException e) {
@@ -406,7 +408,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     }
   }
 
-  private List<Path> expandToFiles(List<Path> paths) throws FileProcessingException {
+  private static List<Path> expandToFiles(List<Path> paths) throws FileProcessingException {
     List<Path> result = new ArrayList<>();
     for (Path path : paths) {
       if (Files.isDirectory(path)) {

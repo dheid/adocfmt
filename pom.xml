@@ -61,6 +61,7 @@
     <jspecify.version>1.0.1</jspecify.version>
     <asciidoctorj.version>3.1.0</asciidoctorj.version>
     <picocli.version>4.7.7</picocli.version>
+    <errorprone.version>2.54.0</errorprone.version>
     <!-- Spotless formats in place; CI passes -Dspotless.goal=check to fail on unformatted files. -->
     <spotless.goal>apply</spotless.goal>
     <!-- Coverage gate of every module, the same as the CI rule (min-coverage-overall in ci.yml), so
@@ -495,6 +496,56 @@
   </build>
 
   <profiles>
+    <profile>
+      <!-- Error Prone runs inside javac and needs JDK 21 or later to run; the bytecode stays at
+           maven.compiler.release 17. CI builds on JDK 21 on Linux, so every pull request is checked;
+           builds on JDK 17 to 20 compile without it. -->
+      <id>error-prone</id>
+      <activation>
+        <jdk>[21,)</jdk>
+      </activation>
+      <build>
+        <pluginManagement>
+          <plugins>
+            <plugin>
+              <groupId>org.apache.maven.plugins</groupId>
+              <artifactId>maven-compiler-plugin</artifactId>
+              <configuration>
+                <compilerArgs combine.children="append">
+                  <arg>-XDcompilePolicy=simple</arg>
+                  <arg>--should-stop=ifError=FLOW</arg>
+                  <!-- Error Prone requires this on JDK 21; later JDKs ignore it. -->
+                  <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                  <!-- The default checks warn, and warnings fail the build through failOnWarning.
+                       The -Xep options turn on checks that are off by default, as errors, so that
+                       rules of AGENTS.md and docs/code-quality.md need no review (issue #141):
+                       DefaultLocale, UnsafeLocaleUsage: output must not depend on the system locale
+                         (a wrong check result on a Turkish system, for example);
+                       MethodCanBeStatic, FieldCanBeStatic, NonFinalStaticField: no hidden instance
+                         coupling, no mutable static state;
+                       PrivateConstructorForUtilityClass: utility classes cannot be instantiated;
+                       BooleanParameter, InconsistentOverloads, UngroupedOverloads: readable call
+                         sites and APIs;
+                       DeduplicateConstants, InitializeInline, MultiVariableDeclaration,
+                         UnnecessaryFinal, UnnecessarilyFullyQualified, IdentifierName,
+                         WildcardImport: consistent Google-style code;
+                       CheckedExceptionNotThrown: no throws clauses that lie;
+                       VoidMissingNullable: together with NullAway. -->
+                  <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:DefaultLocale:ERROR -Xep:UnsafeLocaleUsage:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:FieldCanBeStatic:ERROR -Xep:NonFinalStaticField:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:BooleanParameter:ERROR -Xep:InconsistentOverloads:ERROR -Xep:UngroupedOverloads:ERROR -Xep:DeduplicateConstants:ERROR -Xep:InitializeInline:ERROR -Xep:MultiVariableDeclaration:ERROR -Xep:UnnecessaryFinal:ERROR -Xep:UnnecessarilyFullyQualified:ERROR -Xep:IdentifierName:ERROR -Xep:WildcardImport:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:VoidMissingNullable:ERROR</arg>
+                </compilerArgs>
+                <annotationProcessorPaths combine.children="append">
+                  <path>
+                    <groupId>com.google.errorprone</groupId>
+                    <artifactId>error_prone_core</artifactId>
+                    <version>${errorprone.version}</version>
+                  </path>
+                </annotationProcessorPaths>
+              </configuration>
+            </plugin>
+          </plugins>
+        </pluginManagement>
+      </build>
+    </profile>
     <profile>
       <!-- The pinned google-java-format needs JDK 21; older JDKs build without formatting. -->
       <id>spotless-unsupported-jdk</id>

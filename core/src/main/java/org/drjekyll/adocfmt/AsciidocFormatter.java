@@ -21,15 +21,27 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
-import java.util.*;
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import lombok.NonNull;
-import org.drjekyll.adocfmt.internal.*;
+import org.drjekyll.adocfmt.internal.BlankLinesCollapser;
+import org.drjekyll.adocfmt.internal.FrontMatter;
+import org.drjekyll.adocfmt.internal.HeadingBlankLinesEnsurer;
+import org.drjekyll.adocfmt.internal.ListBulletsNormalizer;
+import org.drjekyll.adocfmt.internal.OneSentencePerLineApplier;
+import org.drjekyll.adocfmt.internal.SourceDelimiter;
+import org.drjekyll.adocfmt.internal.TableNormalizer;
 import org.drjekyll.adocfmt.internal.block.BlockNormalizer;
 import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 import org.drjekyll.adocfmt.internal.line.PerLineTransformer;
 import org.drjekyll.adocfmt.internal.setext.SetextHeadingsNormalizer;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Entry point for formatting AsciiDoc source documents.
@@ -61,8 +73,10 @@ public class AsciidocFormatter {
    * @throws IOException if an I/O error occurs
    * @throws UnsupportedLineEndingException if the input contains mixed line endings
    */
-  public void format(@NonNull InputStream inputStream, @NonNull OutputStream outputStream)
+  public void format(InputStream inputStream, OutputStream outputStream)
       throws IOException, UnsupportedLineEndingException {
+    Objects.requireNonNull(inputStream, "inputStream is marked non-null but is null");
+    Objects.requireNonNull(outputStream, "outputStream is marked non-null but is null");
     outputStream.write(format(inputStream.readAllBytes()));
   }
 
@@ -83,7 +97,8 @@ public class AsciidocFormatter {
     CharsetDetector charsetDetector = new CharsetDetector();
     charsetDetector.setText(input);
     CharsetMatch charsetMatch = charsetDetector.detect();
-    return format(new String(input, charsetMatch.getName())).getBytes(charsetMatch.getName());
+    Charset charset = toCharset(charsetMatch.getName());
+    return format(new String(input, charset)).getBytes(charset);
   }
 
   /**
@@ -93,8 +108,9 @@ public class AsciidocFormatter {
    * @return the formatted text
    * @throws UnsupportedLineEndingException if the input contains mixed line endings
    */
-  @org.jspecify.annotations.NonNull
-  public String format(@NonNull CharSequence charSequence) throws UnsupportedLineEndingException {
+  @NonNull
+  public String format(CharSequence charSequence) throws UnsupportedLineEndingException {
+    Objects.requireNonNull(charSequence, "charSequence is marked non-null but is null");
     return format(charSequence.toString());
   }
 
@@ -105,8 +121,9 @@ public class AsciidocFormatter {
    * @return the formatted text using the same line ending style as the input
    * @throws UnsupportedLineEndingException if the input contains mixed line endings
    */
-  @org.jspecify.annotations.NonNull
-  public String format(@NonNull String str) throws UnsupportedLineEndingException {
+  @NonNull
+  public String format(String str) throws UnsupportedLineEndingException {
+    Objects.requireNonNull(str, "str is marked non-null but is null");
     Optional<LineEnding> lineEndingOpt = LineEnding.determineLineEnding(str);
 
     String lineSeparator =
@@ -136,13 +153,25 @@ public class AsciidocFormatter {
    * @param lines the lines to format; must not be {@code null}
    * @return the formatted lines (a new list; the input collection is not modified)
    */
-  @org.jspecify.annotations.NonNull
-  public List<String> format(@NonNull Collection<String> lines) {
+  @NonNull
+  public List<String> format(Collection<String> lines) {
+    Objects.requireNonNull(lines, "lines is marked non-null but is null");
     List<String> all = new ArrayList<>(lines);
     int frontMatterLength = FrontMatter.length(all);
     List<String> result = new ArrayList<>(all.subList(0, frontMatterLength));
     result.addAll(formatDocument(all.subList(frontMatterLength, all.size())));
     return result;
+  }
+
+  private static Charset toCharset(String charsetName) throws UnsupportedEncodingException {
+    try {
+      return Charset.forName(charsetName);
+    } catch (IllegalArgumentException e) {
+      // Same exception as the String constructor that takes a charset name.
+      UnsupportedEncodingException unsupported = new UnsupportedEncodingException(charsetName);
+      unsupported.initCause(e);
+      throw unsupported;
+    }
   }
 
   private List<String> formatDocument(List<String> lines) {
@@ -167,7 +196,7 @@ public class AsciidocFormatter {
     return result;
   }
 
-  private void applyFormatting(
+  private static void applyFormatting(
       List<String> lines,
       Supplier<Boolean> configSupplier,
       Function<List<String>, Runnable> formatterConstructor) {

@@ -17,6 +17,7 @@ package org.drjekyll.adocfmt.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.abort;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
@@ -158,12 +159,11 @@ class AtomicFileWriterTest {
     return FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
   }
 
-  static Path createSymbolicLink(Path link, Path target) throws IOException {
+  static Path createSymbolicLink(Path link, Path target) {
     try {
       return Files.createSymbolicLink(link, target);
     } catch (UnsupportedOperationException | IOException e) {
-      assumeTrue(false, "cannot create symbolic links here: " + e);
-      throw e;
+      return abort("cannot create symbolic links here: " + e);
     }
   }
 }

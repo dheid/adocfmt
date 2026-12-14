@@ -34,19 +34,23 @@ class TableNormalizerTest {
   @Test
   void keepsComments() {
     String input =
-        "|===\n"
-            + "|Date| Version |  Author | Description\n"
-            + "// some comment\n"
-            + "|21.03.2025 | 1.0 | dheid |  Initial commit\n"
-            + "// another comment\n"
-            + "|===\n";
+        """
+        |===
+        |Date| Version |  Author | Description
+        // some comment
+        |21.03.2025 | 1.0 | dheid |  Initial commit
+        // another comment
+        |===
+        """;
     String expected =
-        "|===\n"
-            + "| Date       | Version | Author | Description   \n"
-            + "// some comment\n"
-            + "| 21.03.2025 | 1.0     | dheid  | Initial commit\n"
-            + "// another comment\n"
-            + "|===\n";
+        """
+        |===
+        | Date       | Version | Author | Description  \s
+        // some comment
+        | 21.03.2025 | 1.0     | dheid  | Initial commit
+        // another comment
+        |===
+        """;
     verify(input, expected);
   }
 
@@ -144,11 +148,11 @@ class TableNormalizerTest {
     verify(input, expected);
   }
 
-  private void verify(String input, String expected) {
+  private static void verify(String input, String expected) {
     verify(input, expected, AsciidocFormatterConfig.builder().build());
   }
 
-  private void verify(String input, String expected, AsciidocFormatterConfig config) {
+  private static void verify(String input, String expected, AsciidocFormatterConfig config) {
     String actual = apply(input, config);
     assertThat(actual).as("Formatted output mismatch").isEqualTo(expected);
 
@@ -164,13 +168,13 @@ class TableNormalizerTest {
     }
   }
 
-  private String apply(String input, AsciidocFormatterConfig config) {
+  private static String apply(String input, AsciidocFormatterConfig config) {
     List<String> lines = new ArrayList<>(List.of(input.split("\n", -1)));
     new TableNormalizer(lines, config).run();
     return String.join("\n", lines);
   }
 
-  private String normalizeHtml(String html) {
+  private static String normalizeHtml(String html) {
     return html.replaceAll("\\s+", " ").trim();
   }
 }

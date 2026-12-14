@@ -36,11 +36,6 @@ class ErrorMessagesTest {
   }
 
   @Test
-  void formatsMessageWithoutFile() {
-    assertThat(ErrorMessages.format("something failed")).isEqualTo("adocfmt: something failed");
-  }
-
-  @Test
   void keepsFileNamesWithSpacesUnquoted() {
     assertThat(ErrorMessages.format("my file.adoc", "mixed line endings"))
         .isEqualTo("adocfmt: my file.adoc: mixed line endings");

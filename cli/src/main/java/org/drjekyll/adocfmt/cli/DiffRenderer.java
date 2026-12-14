@@ -121,11 +121,11 @@ final class DiffRenderer {
     String[] parts = text.split("\n", -1);
     List<Line> lines = new ArrayList<>(parts.length);
     for (int i = 0; i < parts.length - 1; i++) {
-      lines.add(new Line(parts[i], true));
+      lines.add(new Line(parts[i], /* terminated= */ true));
     }
     String last = parts[parts.length - 1];
     if (!last.isEmpty()) {
-      lines.add(new Line(last, false));
+      lines.add(new Line(last, /* terminated= */ false));
     }
     return lines;
   }

@@ -150,16 +150,16 @@ class AsciidocFormatterCliTest {
 
   @Test
   void writeWithTitleCaseFormatsHeading() throws Exception {
-    Path file = writeFile("test.adoc", "== title ==\n");
+    Path file = writeFile("test.adoc", UNFORMATTED);
     assertThat(execute("--write", "--title-case", file.toString())).isEqualTo(0);
-    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("== Title\n");
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo(FORMATTED);
   }
 
   @Test
   void writeShortAliasWorks() throws Exception {
-    Path file = writeFile("test.adoc", "== title ==\n");
+    Path file = writeFile("test.adoc", UNFORMATTED);
     assertThat(execute("-w", "-tc", file.toString())).isEqualTo(0);
-    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("== Title\n");
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo(FORMATTED);
   }
 
   @Test
@@ -171,7 +171,7 @@ class AsciidocFormatterCliTest {
 
   @Test
   void writeMultipleFilesFormatsAll() throws Exception {
-    Path a = writeFile("a.adoc", "== title ==\n");
+    Path a = writeFile("a.adoc", UNFORMATTED);
     Path b = writeFile("b.adoc", "== section ==\n");
     assertThat(execute("--write", a.toString(), b.toString())).isEqualTo(0);
     assertThat(Files.readString(a, StandardCharsets.UTF_8)).isEqualTo("== title\n");
@@ -218,7 +218,7 @@ class AsciidocFormatterCliTest {
   @Test
   void writeThroughSymbolicLinkFormatsTargetAndKeepsLink() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("real"));
-    Path target = writeFile(dir, "test.adoc", UNFORMATTED);
+    Path target = writeFileIn(dir, "test.adoc", UNFORMATTED);
     Path link = AtomicFileWriterTest.createSymbolicLink(tempDir.resolve("link.adoc"), target);
 
     ByteArrayOutputStream stdout = captureStdout(() -> execute("--write", link.toString()));
@@ -244,7 +244,7 @@ class AsciidocFormatterCliTest {
   @Test
   void writeInReadOnlyDirectoryFailsBeforeChangingAnyFile() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("readonly"));
-    Path file = writeFile(dir, "test.adoc", UNFORMATTED);
+    Path file = writeFileIn(dir, "test.adoc", UNFORMATTED);
     assumeTrue(dir.toFile().setWritable(false), "cannot make directory read-only on this platform");
     try {
       assumeTrue(!Files.isWritable(dir), "write permission is not enforced (e.g. running as root)");
@@ -399,7 +399,7 @@ class AsciidocFormatterCliTest {
   @Test
   void unreadableSubdirectoryReturnsExitCode2WithoutStackTrace() throws Exception {
     Path dir = Files.createDirectory(tempDir.resolve("walked"));
-    writeFile(dir, "a.adoc", FORMATTED);
+    writeFileIn(dir, "a.adoc", FORMATTED);
     Path locked = Files.createDirectory(dir.resolve("locked"));
     assumeTrue(locked.toFile().setReadable(false), "cannot remove read permission");
     assumeTrue(!Files.isReadable(locked), "read permission is not enforced (e.g. running as root)");
@@ -468,8 +468,8 @@ class AsciidocFormatterCliTest {
   void writeDirectoryRecursesIntoSubdirectoriesAtMultipleDepths() throws Exception {
     Path sub = Files.createDirectories(tempDir.resolve("sub"));
     Path deep = Files.createDirectories(sub.resolve("deep"));
-    Path a = writeFile(sub, "a.adoc", UNFORMATTED);
-    Path b = writeFile(deep, "b.adoc", UNFORMATTED);
+    Path a = writeFileIn(sub, "a.adoc", UNFORMATTED);
+    Path b = writeFileIn(deep, "b.adoc", UNFORMATTED);
     assertThat(execute("--write", tempDir.toString())).isEqualTo(0);
     assertThat(Files.readString(a, StandardCharsets.UTF_8)).isEqualTo("== title\n");
     assertThat(Files.readString(b, StandardCharsets.UTF_8)).isEqualTo("== title\n");
@@ -478,15 +478,15 @@ class AsciidocFormatterCliTest {
   @Test
   void checkDirectoryDetectsUnformattedFilesInSubdirectory() throws Exception {
     Path sub = Files.createDirectories(tempDir.resolve("sub"));
-    writeFile(sub, "nested.adoc", UNFORMATTED);
+    writeFileIn(sub, "nested.adoc", UNFORMATTED);
     assertThat(execute("--check", tempDir.toString())).isEqualTo(1);
   }
 
   @Test
   void checkDirectoryProcessesAllFilesAndReportsBoth() throws Exception {
     Path sub = Files.createDirectories(tempDir.resolve("sub"));
-    writeFile(sub, "a.adoc", UNFORMATTED);
-    writeFile(sub, "b.adoc", UNFORMATTED);
+    writeFileIn(sub, "a.adoc", UNFORMATTED);
+    writeFileIn(sub, "b.adoc", UNFORMATTED);
     ByteArrayOutputStream captured = captureStdout(() -> execute("--check", tempDir.toString()));
     String output = captured.toString(StandardCharsets.UTF_8);
     assertThat(output).contains("a.adoc");
@@ -527,7 +527,7 @@ class AsciidocFormatterCliTest {
   @Test
   void mixedFileAndDirectoryArgumentsAreHandled() throws Exception {
     Path dir = Files.createDirectories(tempDir.resolve("docs"));
-    Path inDir = writeFile(dir, "in.adoc", UNFORMATTED);
+    Path inDir = writeFileIn(dir, "in.adoc", UNFORMATTED);
     Path explicit = writeFile("explicit.adoc", UNFORMATTED);
     assertThat(execute("--write", dir.toString(), explicit.toString())).isEqualTo(0);
     assertThat(Files.readString(inDir, StandardCharsets.UTF_8)).isEqualTo("== title\n");
@@ -549,7 +549,7 @@ class AsciidocFormatterCliTest {
 
   @Test
   void noFileArgumentsReadFromStdinAndWriteFormattedOutputToStdout() throws Exception {
-    byte[] input = "== title ==\n".getBytes(StandardCharsets.UTF_8);
+    byte[] input = UNFORMATTED.getBytes(StandardCharsets.UTF_8);
     InputStream originalIn = System.in;
     ByteArrayOutputStream captured = new ByteArrayOutputStream();
     PrintStream originalOut = System.out;
@@ -646,20 +646,20 @@ class AsciidocFormatterCliTest {
     return file;
   }
 
-  private Path writeFile(Path dir, String name, String content) throws Exception {
+  private static Path writeFileIn(Path dir, String name, String content) throws Exception {
     Path file = dir.resolve(name);
     Files.writeString(file, content, StandardCharsets.UTF_8);
     return file;
   }
 
-  private int execute(String... args) {
+  private static int execute(String... args) {
     return new CommandLine(new AsciidocFormatterCli()).execute(args);
   }
 
   /**
    * Runs the CLI, asserts exit status 2 and empty stdout, and returns what it printed to stderr.
    */
-  private String stderrOf(String... args) {
+  private static String stderrOf(String... args) {
     ByteArrayOutputStream stderr = new ByteArrayOutputStream();
     ByteArrayOutputStream stdout =
         captureStdout(() -> assertThat(captureStderr(stderr, () -> execute(args))).isEqualTo(2));
@@ -667,7 +667,7 @@ class AsciidocFormatterCliTest {
     return stderr.toString(StandardCharsets.UTF_8);
   }
 
-  private int captureStderr(ByteArrayOutputStream target, IntSupplier action) {
+  private static int captureStderr(ByteArrayOutputStream target, IntSupplier action) {
     PrintStream original = System.err;
     System.setErr(new PrintStream(target, true, StandardCharsets.UTF_8));
     try {
@@ -677,7 +677,7 @@ class AsciidocFormatterCliTest {
     }
   }
 
-  private ByteArrayOutputStream captureStdout(Runnable action) {
+  private static ByteArrayOutputStream captureStdout(Runnable action) {
     PrintStream original = System.out;
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
     System.setOut(new PrintStream(baos));
