@@ -38,6 +38,7 @@ jobs:
         run: |
           command -v unzip sha256sum shasum wget curl tar mktemp || true
           MVNW_VERBOSE=true ./mvnw -v || true
+          exit 1 # always fail, so that the output gets looked at
       - name: Build, test, format and check coverage
         if: matrix.os == 'ubuntu-latest'
         shell: bash
