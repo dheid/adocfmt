@@ -151,7 +151,8 @@ Pause after drafting and wait for human review before writing any implementation
     `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` does not apply it by itself).
 11. **Before pushing more to an earlier pull request,** check that it was not merged already, because a merge deletes
     its branch and a push recreates it on `origin`: `test "$(gh api repos/dheid/adocfmt/pulls/<n> --jq .merged)" =
-    false && git push`. If it was merged, start a new branch from `origin/main`.
+    false && git push`. If it was merged, start a new branch from `origin/main`. In Claude Code, `.claude/settings.json` enforces this with the
+    hook `.claude/hooks/block-push-of-merged-branch.sh` (personal settings belong in `settings.local.json`).
 12. **Report honestly** what was and was not verified, with the commands that ran.
 13. **Update this file** if you learned something future agents need (section 8).
 
@@ -181,7 +182,7 @@ Pause after drafting and wait for human review before writing any implementation
 ./mvnw -B test -pl core -am -Dtest='*Table*'             # all tests matching a pattern
 ./mvnw -B verify -pl cli -am                             # one module with all its checks
 ./mvnw -B -N spotless:apply -DspotlessFiles='.*\.md'     # format the Markdown files only
-shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh # check the shell scripts (CI does)
+shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh .claude/hooks/*.sh # check the shell scripts (CI does)
 java -jar cli/target/adocfmt.jar --help                  # run the built CLI (after package)
 ```
 

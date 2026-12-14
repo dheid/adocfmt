@@ -78,7 +78,7 @@ jobs:
       - name: Check the shell scripts
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
-        run: shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh
+        run: shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh .claude/hooks/*.sh
       - name: Build and test
         # Formatting and coverage give the same result on every system, so only Linux runs them.
         # Windows needs mvnw.cmd: its Git Bash has no unzip, so ./mvnw would download the tar.gz and
