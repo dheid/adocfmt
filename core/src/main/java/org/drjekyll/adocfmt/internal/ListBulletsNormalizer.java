@@ -1,6 +1,7 @@
 package org.drjekyll.adocfmt.internal;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
@@ -16,14 +17,11 @@ public class ListBulletsNormalizer implements Runnable {
     BlockTracker bt = new BlockTracker();
     List<String> result = new ArrayList<>(lines.size());
     List<String> listBuffer = new ArrayList<>();
-    boolean listHasAsterisk = false;
     BulletContext context = BulletContext.BLOCK_START;
 
     for (String line : lines) {
       if (bt.isOpen()) {
-        flushListBuffer(result, listBuffer, listHasAsterisk);
-        listBuffer.clear();
-        listHasAsterisk = false;
+        flushListBuffer(result, listBuffer);
         result.add(line);
         if (bt.tryClose(line) != null) {
           context = BulletContext.BLOCK_START;
@@ -31,28 +29,21 @@ public class ListBulletsNormalizer implements Runnable {
         continue;
       }
       if (BlockDelimiter.isBlockDelimiter(line)) {
-        flushListBuffer(result, listBuffer, listHasAsterisk);
-        listBuffer.clear();
-        listHasAsterisk = false;
+        flushListBuffer(result, listBuffer);
         result.add(line);
         bt.open(line);
         continue;
       }
       if ((line.startsWith("- ") || line.startsWith("* ")) && context != BulletContext.PARAGRAPH) {
-        if (line.startsWith("* ")) {
-          listHasAsterisk = true;
-        }
         listBuffer.add(line);
         context = BulletContext.LIST;
       } else {
-        flushListBuffer(result, listBuffer, listHasAsterisk);
-        listBuffer.clear();
-        listHasAsterisk = false;
+        flushListBuffer(result, listBuffer);
         result.add(line);
         context = next(context, line);
       }
     }
-    flushListBuffer(result, listBuffer, listHasAsterisk);
+    flushListBuffer(result, listBuffer);
 
     lines.clear();
     lines.addAll(result);
@@ -75,10 +66,12 @@ public class ListBulletsNormalizer implements Runnable {
         || line.matches("\\.[^. ].*");
   }
 
-  private static void flushListBuffer(
-      List<String> result, List<String> buffer, boolean hasAsterisk) {
+  // A list that uses '*' somewhere keeps its bullets; otherwise all of them become '*'.
+  private static void flushListBuffer(Collection<String> result, Collection<String> buffer) {
+    boolean hasAsterisk = buffer.stream().anyMatch(line -> line.startsWith("* "));
     for (String line : buffer) {
       result.add(!hasAsterisk && line.startsWith("- ") ? "* " + line.substring(2) : line);
     }
+    buffer.clear();
   }
 }

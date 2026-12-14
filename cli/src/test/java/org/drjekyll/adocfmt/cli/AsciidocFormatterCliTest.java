@@ -87,7 +87,7 @@ class AsciidocFormatterCliTest {
 
   @Test
   void undetectableCharsetIsReportedAsIoError() {
-    assertThatThrownBy(() -> AsciidocFormatterCli.toCharset(null))
+    assertThatThrownBy(() -> FileProcessor.toCharset(null))
         .isInstanceOf(UndetectableCharsetException.class)
         .isInstanceOf(IOException.class);
   }

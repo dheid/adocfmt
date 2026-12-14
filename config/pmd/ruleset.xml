@@ -103,18 +103,33 @@
     <exclude name="LawOfDemeter"/>
     <!-- Needs a list of packages; without one PMD warns that the rule is misconfigured. -->
     <exclude name="LoosePackageCoupling"/>
-    <!-- Complexity limits: the parsing transformers exceed them today. Reducing the complexity is a
-         refactoring of its own; the rules are switched on with it (docs/code-quality.md, section
-         10). -->
-    <exclude name="CognitiveComplexity"/>
+    <!-- Configured below. -->
     <exclude name="CyclomaticComplexity"/>
-    <exclude name="NPathComplexity"/>
-    <exclude name="NcssCount"/>
+    <!-- Configured below. -->
     <exclude name="GodClass"/>
+    <!-- Configured below. -->
     <exclude name="TooManyMethods"/>
-    <exclude name="AvoidDeeplyNestedIfStmts"/>
-    <exclude name="ExcessiveImports"/>
-    <exclude name="TooManyFields"/>
+  </rule>
+  <rule ref="category/java/design.xml/CyclomaticComplexity">
+    <properties>
+      <!-- A test class has one method per behaviour, so it grows with what it covers. -->
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::ClassDeclaration[ends-with(@SimpleName, &apos;Test&apos;)]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/GodClass">
+    <properties>
+      <!-- A test class has one method per behaviour, so it grows with what it covers. -->
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::ClassDeclaration[ends-with(@SimpleName, &apos;Test&apos;)]"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/design.xml/TooManyMethods">
+    <properties>
+      <!-- A test class has one method per behaviour, so it grows with what it covers. -->
+      <property name="violationSuppressXPath"
+                value="./ancestor-or-self::ClassDeclaration[ends-with(@SimpleName, &apos;Test&apos;)]"/>
+    </properties>
   </rule>
   <rule ref="category/java/codestyle.xml">
     <!-- Contradicts Google Java Style: declare a variable where it is first used. -->

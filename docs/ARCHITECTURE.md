@@ -71,7 +71,7 @@ Two steps do not skip block content today: `TrailingWhitespaceRemover` and `Blan
 1. A class of its own in `internal` (or `internal.line` for a change to single lines), with its own `BlockTracker`.
 2. A field in `AsciidocFormatterConfig` with an explicit default, wired into `AsciidocFormatter` at the right place of
    the pipeline.
-3. A flag in `AsciidocFormatterCli` ([CLI guidelines](cli-guidelines.md)).
+3. A flag in `TransformationOptions` or `TableOptions` of `cli` ([CLI guidelines](cli-guidelines.md)).
 4. A section in [README *Code Style*](../README.md#code-style) and a row in the table above.
 5. Fixture pairs in `core/src/test/resources/fixtures/`, written first.
 

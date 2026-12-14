@@ -1,0 +1,146 @@
+/*
+ * Copyright 2026 Daniel Heid
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.drjekyll.adocfmt.cli;
+
+import com.ibm.icu.text.CharsetDetector;
+import com.ibm.icu.text.CharsetMatch;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import lombok.RequiredArgsConstructor;
+import org.drjekyll.adocfmt.AsciidocFormatter;
+import org.drjekyll.adocfmt.AsciidocFormatterConfig;
+import org.drjekyll.adocfmt.UnsupportedLineEndingException;
+import org.jspecify.annotations.Nullable;
+import picocli.CommandLine;
+
+/** Formats one file and writes, compares or prints the result, depending on the mode. */
+@RequiredArgsConstructor
+final class FileProcessor {
+
+  private final AsciidocFormatterConfig config;
+  private final boolean check;
+  private final boolean write;
+  private final AtomicFileWriter fileWriter;
+
+  /**
+   * Formats {@code file}.
+   *
+   * @param file the file to format
+   * @param totalFiles the number of files of this run
+   * @return whether formatting changes the file
+   * @throws FileProcessingException if the file cannot be read, formatted or written
+   */
+  boolean process(Path file, int totalFiles) throws FileProcessingException {
+    checkAccess(file);
+    byte[] original;
+    Charset charset;
+    try {
+      original = Files.readAllBytes(file);
+      charset = toCharset(new CharsetDetector().setText(original).detect());
+    } catch (IOException e) {
+      throw new FileProcessingException(
+          ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e), e);
+    }
+    String originalText = new String(original, charset);
+    String formattedText;
+    try {
+      formattedText = new AsciidocFormatter(config).format(originalText);
+    } catch (UnsupportedLineEndingException e) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS, e);
+    }
+    byte[] formatted = formattedText.getBytes(charset);
+
+    boolean changed = !Arrays.equals(original, formatted);
+    if (!changed) {
+      return false;
+    }
+    if (write) {
+      writeBack(file, formatted);
+    } else if (check) {
+      System.out.print(
+          new DiffRenderer(CommandLine.Help.Ansi.AUTO.enabled())
+              .render(file.toString(), originalText, formattedText));
+    } else {
+      preview(file, formatted, totalFiles);
+    }
+    return true;
+  }
+
+  private void writeBack(Path file, byte[] formatted) throws FileProcessingException {
+    try {
+      fileWriter.write(file, formatted);
+    } catch (IOException e) {
+      // Names the operand, not the temporary file the exception may refer to.
+      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
+    }
+    System.out.println("Formatted " + file);
+  }
+
+  private static void preview(Path file, byte[] formatted, int totalFiles) {
+    if (totalFiles == 1) {
+      System.out.write(formatted, 0, formatted.length);
+    } else {
+      System.out.println("Would format " + file + " (use -w to write)");
+    }
+  }
+
+  private void checkAccess(Path file) throws FileProcessingException {
+    if (!Files.exists(file)) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.NO_SUCH_FILE);
+    }
+    if (!Files.isReadable(file)) {
+      throw new FileProcessingException(
+          file.toString(), "cannot read: " + ErrorMessages.PERMISSION_DENIED);
+    }
+    if (write && !(Files.isWritable(file) && isTargetDirectoryWritable(file))) {
+      throw new FileProcessingException(
+          file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
+    }
+  }
+
+  /** Checks the directory {@link AtomicFileWriter} creates its temporary file in. */
+  private static boolean isTargetDirectoryWritable(Path file) throws FileProcessingException {
+    try {
+      return Files.isWritable(AtomicFileWriter.targetDirectory(file));
+    } catch (IOException e) {
+      throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
+    }
+  }
+
+  /**
+   * Returns the charset of a detection result.
+   *
+   * @throws UndetectableCharsetException if no charset could be detected, for example for binary
+   *     input
+   * @throws UnsupportedEncodingException if the detected charset is not supported by the JVM
+   */
+  static Charset toCharset(@Nullable CharsetMatch match) throws IOException {
+    if (match == null) {
+      throw new UndetectableCharsetException();
+    }
+    try {
+      return Charset.forName(match.getName());
+    } catch (IllegalArgumentException e) {
+      UnsupportedEncodingException unsupported = new UnsupportedEncodingException(match.getName());
+      unsupported.initCause(e);
+      throw unsupported;
+    }
+  }
+}

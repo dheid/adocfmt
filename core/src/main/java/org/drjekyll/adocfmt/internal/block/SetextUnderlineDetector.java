@@ -13,6 +13,11 @@ import org.jspecify.annotations.Nullable;
 @UtilityClass
 public class SetextUnderlineDetector {
 
+  private final String NO_TITLE_STARTS = "=[.:*-|+";
+
+  // The position of a character is the heading level it underlines.
+  private final String UNDERLINE_CHARS = "=-~^+";
+
   /**
    * Tests whether {@code underlineLine} is a setext underline for {@code titleCandidate}.
    *
@@ -23,56 +28,18 @@ public class SetextUnderlineDetector {
    */
   @Nullable
   public Integer detectSetextUnderline(CharSequence titleCandidate, CharSequence underlineLine) {
-    if (titleCandidate.isEmpty()) {
-      return null;
-    }
-    char first = titleCandidate.charAt(0);
-    if (first == '='
-        || first == '['
-        || first == '.'
-        || first == ':'
-        || first == '*'
-        || first == '-'
-        || first == '|'
-        || first == '+'
+    if (titleCandidate.isEmpty()
+        || underlineLine.length() < titleCandidate.length()
+        || NO_TITLE_STARTS.indexOf(titleCandidate.charAt(0)) >= 0
         || startsWithDoubleSlash(titleCandidate)) {
       return null;
     }
-    if (underlineLine.isEmpty()) {
-      return null;
-    }
     char underlineChar = underlineLine.charAt(0);
-    int level;
-    switch (underlineChar) {
-      case '=' -> level = 0;
-      case '-' -> level = 1;
-      case '~' -> level = 2;
-      case '^' -> level = 3;
-      case '+' -> level = 4;
-      default -> {
-        return null;
-      }
-    }
-    if (underlineLine.length() < titleCandidate.length()) {
-      return null;
-    }
-    for (int j = 1; j < underlineLine.length(); j++) {
-      if (underlineLine.charAt(j) != underlineChar) {
-        return null;
-      }
-    }
-    return level;
+    int level = UNDERLINE_CHARS.indexOf(underlineChar);
+    return level >= 0 && underlineLine.chars().allMatch(c -> c == underlineChar) ? level : null;
   }
 
-  private boolean startsWithDoubleSlash(CharSequence seq) {
-    if (seq.length() < "//".length()) {
-      return false;
-    }
-    for (int i = 0; i < "//".length(); i++) {
-      if (seq.charAt(i) != "//".charAt(i)) {
-        return false;
-      }
-    }
-    return true;
+  private boolean startsWithDoubleSlash(CharSequence text) {
+    return text.length() > 1 && text.charAt(0) == '/' && text.charAt(1) == '/';
   }
 }
