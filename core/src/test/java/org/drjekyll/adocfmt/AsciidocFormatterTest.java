@@ -168,7 +168,7 @@ class AsciidocFormatterTest {
     AsciidocFormatter formatter =
         new AsciidocFormatter(
             AsciidocFormatterConfig.builder().removeTrailingHeaderEqualsSign(true).build());
-    assertThat(formatter.format("== Title ==")).isEqualTo("== Title\n");
+    assertThat(formatter.format("== Title ==")).isEqualTo("== Title" + System.lineSeparator());
   }
 
   @Test
@@ -270,7 +270,7 @@ class AsciidocFormatterTest {
         new AsciidocFormatter(
             AsciidocFormatterConfig.builder().removeTrailingHeaderEqualsSign(true).build());
     assertThat(formatter.format((CharSequence) new StringBuilder("== Title ==")))
-        .isEqualTo("== Title\n");
+        .isEqualTo("== Title" + System.lineSeparator());
   }
 
   @Test
@@ -435,7 +435,7 @@ class AsciidocFormatterTest {
     String input = "line1";
     String output = formatter.format(input);
 
-    assertThat(output).isEqualTo("line1\n");
+    assertThat(output).isEqualTo("line1" + System.lineSeparator());
   }
 
   // -------------------------------------------------------------------------

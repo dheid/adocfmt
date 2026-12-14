@@ -35,8 +35,9 @@ A repository ruleset protects `main`:
 - No force pushes, no deletion, linear history.
 - Every change goes through a pull request, merged by squash or rebase, with all review threads
   resolved.
-- The `build` and `Analyze (java)` checks are required, and CodeQL must report no new errors,
-  warnings or high-severity security alerts.
+- The `Build (ubuntu-latest)`, `Build (windows-latest)`, `Build (macos-latest)` and
+  `Analyze (java)` checks are required, and CodeQL must report no new errors, warnings or
+  high-severity security alerts.
 - The repository admin can bypass the rules only when merging a pull request, never with a direct
   push. This is needed for Release Please pull requests: they are opened with the `GITHUB_TOKEN`,
   so the required checks do not run on them.
