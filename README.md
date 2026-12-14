@@ -356,6 +356,17 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 | `1`  | Unformatted files detected (only when `--check` is active)                                     |
 | `2`  | Error: usage error, file not found or not readable, I/O error, or an unexpected internal error |
 
+#### Error Messages
+
+Errors go to stderr, one line each, in the GNU format `adocfmt: FILE: message`.
+Errors caused by the operating system name the failed operation and the system's reason; standard input is called `(standard input)`:
+
+```
+adocfmt: docs/missing.adoc: No such file or directory
+adocfmt: docs/locked.adoc: cannot write: Permission denied
+adocfmt: (standard input): mixed line endings
+```
+
 #### Examples
 
 ```bash
