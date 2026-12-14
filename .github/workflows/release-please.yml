@@ -4,7 +4,8 @@ on:
   push:
     branches: [ main ]
 
-permissions: read-all
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -17,8 +18,157 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
+        id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  # The release jobs run here and not on the tag push: Release Please creates the tag with the
+  # GITHUB_TOKEN, and events created by the GITHUB_TOKEN start no workflow runs.
+  publish:
+    name: Publish to Maven Central
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: ./.github/actions/setup-java-maven
+        with:
+          java-version: '21'
+          server-id: central
+          server-username-env-var: CENTRAL_USERNAME
+          server-password-env-var: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+
+      - name: Build and publish to Maven Central
+        run: ./mvnw -B -ntp deploy -Prelease -DskipTests -Djacoco.skip=true
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cli
+          path: |
+            cli/target/adocfmt.jar
+            cli/target/adocfmt.exe
+          if-no-files-found: error
+
+  assets:
+    name: Attach assets to the GitHub release
+    needs: [ release-please, publish ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      jar_sha256: ${{ steps.checksums.outputs.jar_sha256 }}
+    env:
+      NFPM_VERSION: 2.49.2
+      NFPM_SHA256: e0bdebb4da741c4aa36a807543769fef350f0c9c444e4838b57477162af75456
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cli
+          path: cli/target
+
+      - name: Install nFPM
+        run: |
+          curl -fsSLo nfpm.deb "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VERSION}/nfpm_${NFPM_VERSION}_amd64.deb"
+          echo "${NFPM_SHA256}  nfpm.deb" | sha256sum -c -
+          sudo dpkg -i nfpm.deb
+          rm nfpm.deb
+
+      - name: Create Linux packages
+        run: |
+          nfpm pkg --packager deb --target .
+          nfpm pkg --packager rpm --target .
+        env:
+          VERSION: ${{ needs.release-please.outputs.version }}
+
+      - name: Generate checksums
+        id: checksums
+        run: |
+          sha256sum -- cli/target/adocfmt.jar cli/target/adocfmt.exe *.deb *.rpm > checksums.txt
+          echo "jar_sha256=$(sha256sum cli/target/adocfmt.jar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      # Release Please has created the release and written its notes; only add the assets. No
+      # --clobber: files of a published release are never replaced.
+      - name: Upload assets
+        run: |
+          gh release upload "$TAG_NAME" --repo "$GITHUB_REPOSITORY" \
+            cli/target/adocfmt.jar cli/target/adocfmt.exe ./*.deb ./*.rpm checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+
+  homebrew:
+    name: Update the Homebrew formula
+    needs: [ release-please, assets ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      # HOMEBREW_TAP_TOKEN: fine-grained token, limited to drjekyll-org/homebrew-tap, contents: write.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: drjekyll-org/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+
+      - name: Write formula
+        run: |
+          cat <<EOF > Formula/adocfmt.rb
+          class Adocfmt < Formula
+            desc "An opinionated AsciiDoc formatter"
+            homepage "https://github.com/dheid/adocfmt"
+            url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG_NAME}/adocfmt.jar"
+            version "${VERSION}"
+            sha256 "${JAR_SHA256}"
+            license "Apache-2.0"
+
+            depends_on "openjdk@17"
+
+            def install
+              libexec.install "adocfmt.jar"
+              bin.write_jar_script libexec/"adocfmt.jar", "adocfmt", java_version: "17"
+            end
+
+            test do
+              system "#{bin}/adocfmt", "--help"
+            end
+          end
+          EOF
+        env:
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+          VERSION: ${{ needs.release-please.outputs.version }}
+          JAR_SHA256: ${{ needs.assets.outputs.jar_sha256 }}
+
+      - name: Commit and push
+        run: |
+          git config user.name "Daniel Heid"
+          git config user.email "mail@daniel-heid.de"
+          git add Formula/adocfmt.rb
+          git commit -m "Update adocfmt to ${VERSION}"
+          git push
+        env:
+          VERSION: ${{ needs.release-please.outputs.version }}

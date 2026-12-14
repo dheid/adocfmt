@@ -542,6 +542,7 @@ adocfmt uses Semantic Versioning. Note that any change to formatting output cons
 Releases are made with [Release Please](https://github.com/googleapis/release-please).
 It reads the [Conventional Commits](https://www.conventionalcommits.org/) on `main` and keeps a release PR open.
 Merging that PR sets the version, updates [CHANGELOG.md](CHANGELOG.md) and creates the tag and the GitHub release.
+The same workflow then publishes to Maven Central, attaches the jar, exe, deb, rpm and checksums to the release and updates the Homebrew formula.
 PRs are squash-merged, so the PR title becomes the commit message and the changelog entry:
 
 - `feat:` adds a feature (minor version) and `fix:` fixes a bug (patch version).

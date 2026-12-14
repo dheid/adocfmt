@@ -37,8 +37,9 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
   - Never bypass the ruleset (`gh pr merge --admin`), even if the token in use allows it.
   - Never merge a Release Please pull request (it publishes a release) or a pull request that
     needs a manual step by the maintainer first, such as creating a secret.
-  - `git tag` stays reserved for the human developer: pushing a `v*` tag triggers the release
-    workflow (`.github/workflows/release.yml`).
+  - `git tag` stays reserved for the human developer. Releases are published by
+    `.github/workflows/release-please.yml` when a Release Please pull request is merged; a pushed
+    tag starts no workflow.
 - **Scope Limits:** Modify only files directly relevant to the current spec. Do not opportunistically
   refactor unrelated code, reformat unrelated files, or "clean up" code outside the task's scope.
 - **Breaking Changes:** Per `README.md` ("Versioning"), **any change to formatting output is a
