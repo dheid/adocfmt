@@ -20,6 +20,7 @@ import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.io.UnsupportedEncodingException;
+import java.math.BigInteger;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -35,8 +36,11 @@ import org.drjekyll.adocfmt.AsciidocFormatterConfig;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Option;
+import picocli.CommandLine.ParameterException;
 import picocli.CommandLine.Parameters;
+import picocli.CommandLine.Spec;
 
 /**
  * Command-line interface for the AsciiDoc formatter.
@@ -148,8 +152,10 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-tmlw", "--table-max-line-width"},
       defaultValue = "120",
-      description = "Max line width for tables. Default: ${DEFAULT-VALUE}")
-  private int tableMaxLineWidth;
+      description = "Max line width for tables (minimum 1). Default: ${DEFAULT-VALUE}")
+  private String tableMaxLineWidth;
+
+  @Spec private CommandSpec spec;
 
   @Option(
       names = {"-tbl", "--table-blank-lines"},
@@ -200,7 +206,11 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    */
   @Override
   public Integer call() {
-    AsciidocFormatterConfig config = createConfig();
+    int maxLineWidth = parseTableMaxLineWidth();
+    if (maxLineWidth < 1) {
+      return 2;
+    }
+    AsciidocFormatterConfig config = createConfig(maxLineWidth);
 
     if (files.isEmpty()) {
       return handleStdin(config);
@@ -227,7 +237,42 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     return 0;
   }
 
-  private AsciidocFormatterConfig createConfig() {
+  /**
+   * Parses {@code --table-max-line-width}. The option is declared as text so that a number that
+   * does not fit into an {@code int} is reported as out of range instead of as a syntax error.
+   *
+   * @return the width, or {@code -1} if it is out of range and the error has been printed
+   * @throws ParameterException if the value is not a number
+   */
+  private int parseTableMaxLineWidth() {
+    BigInteger width;
+    try {
+      width = new BigInteger(tableMaxLineWidth);
+    } catch (NumberFormatException e) {
+      throw new ParameterException(
+          spec.commandLine(),
+          "Invalid value for option '--table-max-line-width': '"
+              + tableMaxLineWidth
+              + "' is not an int",
+          e);
+    }
+    String limit = null;
+    if (width.signum() < 1) {
+      limit = "minimum 1";
+    } else if (width.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0) {
+      limit = "maximum " + Integer.MAX_VALUE;
+    }
+    if (limit == null) {
+      return width.intValue();
+    }
+    System.err.println(
+        ErrorMessages.format(
+            "--table-max-line-width",
+            "value " + tableMaxLineWidth + " is out of range (" + limit + ")"));
+    return -1;
+  }
+
+  private AsciidocFormatterConfig createConfig(int maxLineWidth) {
     AsciidocFormatterConfig.AsciidocFormatterConfigBuilder builder =
         AsciidocFormatterConfig.builder()
             .normalizeSetextHeadings(normalizeSetextHeadings)
@@ -243,7 +288,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
             .ensureSourceDelimiters(ensureSourceDelimiters)
             .formatTables(formatTables)
             .tableLayout(tableLayout)
-            .tableMaxLineWidth(tableMaxLineWidth)
+            .tableMaxLineWidth(maxLineWidth)
             .tableBlankLines(tableBlankLines);
     return builder.build();
   }

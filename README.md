@@ -345,7 +345,7 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 | `-ehlb`, `--ensure-heading-blank-lines`     | `true`  | Ensure blank lines around headings                                        |
 | `-ft`, `--format-tables`                    | `true`  | Format AsciiDoc tables                                                    |
 | `-tl`, `--table-layout`                     | `AUTO`  | Table layout (AUTO, EXPANDED, PRESERVE)                                   |
-| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables                                                 |
+| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables (minimum 1)                                     |
 | `-tbl`, `--table-blank-lines`               | `ALL`   | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                       |
 | `-tc`, `--title-case`                       | `false` | Apply title case to headings                                              |
 | `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                             |
