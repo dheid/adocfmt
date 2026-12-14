@@ -123,6 +123,22 @@ markup language. It is used for writing documentation.
 It is used for writing documentation.
 ```
 
+Template tags of preprocessors such as Jekyll (Liquid) and Hugo are kept intact:
+no line break is inserted inside `{% … %}` or `{{ … }}` (which includes `{%- -%}`, `{{< >}}` and `{{% %}}`),
+and the text inside a tag is not changed.
+A paragraph with a tag that spans several lines, or with an opening `{%` or `{{` that is not closed on the same line,
+is left unchanged.
+An attribute reference such as `{name}` is not a tag.
+
+```asciidoc
+// Before
+See {% include note.html content="A. Bc. Def." %} for details. Next sentence.
+
+// After
+See {% include note.html content="A. Bc. Def." %} for details.
+Next sentence.
+```
+
 Common abbreviations (e.g. `Dr.`, `etc.`, `ca.`) are recognised and do not trigger a split.
 
 ### Consecutive Blank Lines

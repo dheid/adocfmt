@@ -33,6 +33,9 @@ import org.drjekyll.adocfmt.internal.block.SetextUnderlineDetector;
  * spurious splits. A list item is reflowed like a paragraph whose first line starts with the list
  * marker. Lines inside delimited blocks, headings, and other structural AsciiDoc elements are
  * passed through unchanged.
+ *
+ * <p>Template tags ({@link TemplateTags}) are kept intact: no line break is inserted inside one and
+ * its text is not changed. A paragraph with a tag that spans several lines is left unchanged.
  */
 @RequiredArgsConstructor
 public class OneSentencePerLineApplier implements Runnable {
@@ -120,14 +123,19 @@ public class OneSentencePerLineApplier implements Runnable {
     if (buffer.isEmpty()) {
       return;
     }
+    // A template tag spanning several lines cannot be kept intact by a reflow.
+    if (buffer.stream().anyMatch(TemplateTags::hasUnclosedTag)) {
+      result.addAll(buffer);
+      buffer.clear();
+      return;
+    }
     // Reflow a list item like a paragraph, then put the marker back on the first line.
     Matcher marker = LIST_ITEM_MARKER.matcher(buffer.get(0));
     boolean listItem = marker.find();
     if (listItem) {
       buffer.set(0, buffer.get(0).substring(marker.end()));
     }
-    String joined = MULTI_WHITESPACE.matcher(String.join(" ", buffer)).replaceAll(" ").trim();
-    List<String> sentences = SentenceSplitter.split(joined);
+    List<String> sentences = SentenceSplitter.split(collapseWhitespace(String.join(" ", buffer)));
     if (listItem) {
       sentences = keepListMarkersInline(sentences);
       result.add(marker.group() + sentences.get(0));
@@ -136,6 +144,27 @@ public class OneSentencePerLineApplier implements Runnable {
       result.addAll(sentences);
     }
     buffer.clear();
+  }
+
+  // Collapses runs of whitespace to one space, except inside template tags, whose text is kept.
+  private static String collapseWhitespace(String text) {
+    StringBuilder collapsed = new StringBuilder(text.length());
+    int start = 0;
+    int i = 0;
+    while (i < text.length()) {
+      int afterTag = TemplateTags.skip(text, i);
+      if (afterTag > i) {
+        collapsed
+            .append(MULTI_WHITESPACE.matcher(text.substring(start, i)).replaceAll(" "))
+            .append(text, i, afterTag);
+        start = afterTag;
+        i = afterTag;
+      } else {
+        i++;
+      }
+    }
+    collapsed.append(MULTI_WHITESPACE.matcher(text.substring(start)).replaceAll(" "));
+    return collapsed.toString().trim();
   }
 
   // Inside a list item, a line starting with a list marker starts a new item, so keep such a
