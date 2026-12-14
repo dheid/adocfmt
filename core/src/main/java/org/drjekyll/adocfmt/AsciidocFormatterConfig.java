@@ -24,6 +24,8 @@ import lombok.Value;
  *
  * <p>Create instances via the generated {@code builder()} method.
  */
+// Lombok copies each field comment to the getter and the builder method; it moves the @param line
+// to the builder method and the @return line to the getter.
 @Builder
 @Value
 public class AsciidocFormatterConfig {
@@ -31,57 +33,176 @@ public class AsciidocFormatterConfig {
   /**
    * Whether to convert setext-style headings (underline with {@code =} or {@code -}) to ATX-style
    * ({@code =} prefix).
+   *
+   * @param normalizeSetextHeadings {@code true} to convert setext-style headings
+   * @return {@code true} if setext-style headings are converted
    */
   boolean normalizeSetextHeadings;
 
-  /** Whether to collapse runs of more than one consecutive blank line into a single blank line. */
+  /**
+   * Whether to collapse runs of more than one consecutive blank line into a single blank line.
+   *
+   * @param collapseConsecutiveBlankLines {@code true} to collapse consecutive blank lines
+   * @return {@code true} if consecutive blank lines are collapsed
+   */
   boolean collapseConsecutiveBlankLines;
 
-  /** Whether to reflow paragraph text so that each sentence starts on its own line. */
+  /**
+   * Whether to reflow paragraph text so that each sentence starts on its own line.
+   *
+   * @param oneSentencePerLine {@code true} to start each sentence on its own line
+   * @return {@code true} if each sentence starts on its own line
+   */
   boolean oneSentencePerLine;
 
-  /** Whether to normalise block delimiter lines to exactly four characters (e.g. {@code ----}). */
+  /**
+   * Whether to normalise block delimiter lines to exactly four characters (e.g. {@code ----}).
+   *
+   * @param normalizeBlockDelimiters {@code true} to normalise block delimiter lines
+   * @return {@code true} if block delimiter lines are normalised
+   */
   boolean normalizeBlockDelimiters;
 
   /**
    * Whether to remove trailing {@code =} signs from ATX headings (e.g. {@code == Title ==} → {@code
    * == Title}).
+   *
+   * @param removeTrailingHeaderEqualsSign {@code true} to remove trailing {@code =} signs
+   * @return {@code true} if trailing {@code =} signs are removed
    */
   boolean removeTrailingHeaderEqualsSign;
 
-  /** Whether to apply title-case formatting to section headings and block titles. */
+  /**
+   * Whether to apply title-case formatting to section headings and block titles.
+   *
+   * @param titleCase {@code true} to apply title case
+   * @return {@code true} if title case is applied
+   */
   boolean titleCase;
 
-  /** Whether to strip trailing whitespace characters from every line. */
+  /**
+   * Whether to strip trailing whitespace characters from every line.
+   *
+   * @param removeTrailingWhitespace {@code true} to strip trailing whitespace
+   * @return {@code true} if trailing whitespace is stripped
+   */
   boolean removeTrailingWhitespace;
 
-  /** Whether to normalise unordered list bullets from {@code - } to {@code * }. */
+  /**
+   * Whether to normalise unordered list bullets from {@code - } to {@code * }.
+   *
+   * @param normalizeListBullets {@code true} to normalise list bullets
+   * @return {@code true} if list bullets are normalised
+   */
   boolean normalizeListBullets;
 
   /**
    * Whether to replace explicit ordered-list numbers ({@code 1. }, {@code 2. }, …) with the
    * AsciiDoc auto-numbering marker {@code . }.
+   *
+   * @param normalizeOrderedListMarkers {@code true} to replace explicit ordered-list numbers
+   * @return {@code true} if explicit ordered-list numbers are replaced
    */
   boolean normalizeOrderedListMarkers;
 
-  /** Whether to ensure each section heading is surrounded by exactly one blank line. */
+  /**
+   * Whether to ensure each section heading is surrounded by exactly one blank line.
+   *
+   * @param ensureHeadingBlankLines {@code true} to surround headings with one blank line
+   * @return {@code true} if headings are surrounded with one blank line
+   */
   boolean ensureHeadingBlankLines;
 
   /**
    * Whether to wrap bare {@code [source]} or {@code [listing]} attribute lines in {@code ----}
    * delimiters when they are missing.
+   *
+   * @param ensureSourceDelimiters {@code true} to add missing delimiters
+   * @return {@code true} if missing delimiters are added
    */
   boolean ensureSourceDelimiters;
 
-  /** Whether to format AsciiDoc tables. */
-  @Builder.Default boolean formatTables = true;
+  /**
+   * Whether to format AsciiDoc tables.
+   *
+   * @param formatTables {@code true} to format tables; default {@code true}
+   * @return {@code true} if tables are formatted
+   */
+  boolean formatTables;
 
-  /** The layout to use for tables. */
-  @Builder.Default TableLayout tableLayout = TableLayout.AUTO;
+  /**
+   * The layout to use for tables.
+   *
+   * @param tableLayout the table layout; default {@link TableLayout#AUTO}
+   * @return the table layout
+   */
+  TableLayout tableLayout;
 
-  /** The maximum line width for compact table layout. */
-  @Builder.Default int tableMaxLineWidth = 120;
+  /**
+   * The maximum line width for compact table layout.
+   *
+   * @param tableMaxLineWidth the maximum line width; default 120
+   * @return the maximum line width
+   */
+  int tableMaxLineWidth;
 
-  /** The blank line mode for tables. */
-  @Builder.Default TableBlankLines tableBlankLines = TableBlankLines.ALL;
+  /**
+   * The blank line mode for tables.
+   *
+   * @param tableBlankLines the blank line mode; default {@link TableBlankLines#ALL}
+   * @return the blank line mode
+   */
+  TableBlankLines tableBlankLines;
+
+  /**
+   * Builds an {@link AsciidocFormatterConfig}; every option left unset keeps its default ({@code
+   * false} for the switches without one).
+   */
+  // Lombok adds the remaining fields and the setter methods. The defaults and the two methods below
+  // are written by hand because Lombok cannot give generated ones the Javadoc the public API needs.
+  public static class AsciidocFormatterConfigBuilder {
+
+    private static final int DEFAULT_TABLE_MAX_LINE_WIDTH = 120;
+
+    private boolean formatTables = true;
+
+    private TableLayout tableLayout = TableLayout.AUTO;
+
+    private int tableMaxLineWidth = DEFAULT_TABLE_MAX_LINE_WIDTH;
+
+    private TableBlankLines tableBlankLines = TableBlankLines.ALL;
+
+    /**
+     * Creates the configuration from the options set so far.
+     *
+     * @return a new immutable configuration
+     */
+    public AsciidocFormatterConfig build() {
+      return new AsciidocFormatterConfig(
+          normalizeSetextHeadings,
+          collapseConsecutiveBlankLines,
+          oneSentencePerLine,
+          normalizeBlockDelimiters,
+          removeTrailingHeaderEqualsSign,
+          titleCase,
+          removeTrailingWhitespace,
+          normalizeListBullets,
+          normalizeOrderedListMarkers,
+          ensureHeadingBlankLines,
+          ensureSourceDelimiters,
+          formatTables,
+          tableLayout,
+          tableMaxLineWidth,
+          tableBlankLines);
+    }
+  }
+
+  /**
+   * Starts a configuration with every option at its default.
+   *
+   * @return a new builder
+   */
+  public static AsciidocFormatterConfigBuilder builder() {
+    return new AsciidocFormatterConfigBuilder();
+  }
 }

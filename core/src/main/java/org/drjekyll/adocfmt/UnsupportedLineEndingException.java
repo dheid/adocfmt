@@ -8,6 +8,8 @@ package org.drjekyll.adocfmt;
  */
 public class UnsupportedLineEndingException extends Exception {
 
+  private static final long serialVersionUID = 1L;
+
   /**
    * Constructs a new exception with the specified detail message.
    *

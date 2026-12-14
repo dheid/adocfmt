@@ -25,7 +25,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.*;
 import org.drjekyll.adocfmt.internal.block.BlockNormalizer;
 import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
@@ -39,10 +38,19 @@ import org.drjekyll.adocfmt.internal.setext.SetextHeadingsNormalizer;
  * applied, then call one of the {@code format} overloads. All overloads are stateless; the same
  * instance may be reused concurrently.
  */
-@RequiredArgsConstructor
 public class AsciidocFormatter {
 
   private final AsciidocFormatterConfig config;
+
+  /**
+   * Creates a formatter that applies the transformations {@code config} switches on.
+   *
+   * @param config the transformations to apply
+   */
+  // Written by hand: Lombok cannot give a generated constructor the Javadoc the public API needs.
+  public AsciidocFormatter(AsciidocFormatterConfig config) {
+    this.config = config;
+  }
 
   /**
    * Formats AsciiDoc content read from {@code inputStream} and writes the result to {@code

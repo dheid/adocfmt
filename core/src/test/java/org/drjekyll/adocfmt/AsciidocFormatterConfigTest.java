@@ -38,6 +38,30 @@ class AsciidocFormatterConfigTest {
   }
 
   @Test
+  void defaultBuilderFormatsTablesWithDefaultLayout() {
+    AsciidocFormatterConfig config = AsciidocFormatterConfig.builder().build();
+    assertThat(config.isFormatTables()).isTrue();
+    assertThat(config.getTableLayout()).isEqualTo(TableLayout.AUTO);
+    assertThat(config.getTableMaxLineWidth()).isEqualTo(120);
+    assertThat(config.getTableBlankLines()).isEqualTo(TableBlankLines.ALL);
+  }
+
+  @Test
+  void builderOverridesTableDefaults() {
+    AsciidocFormatterConfig config =
+        AsciidocFormatterConfig.builder()
+            .formatTables(false)
+            .tableLayout(TableLayout.PRESERVE)
+            .tableMaxLineWidth(80)
+            .tableBlankLines(TableBlankLines.NONE)
+            .build();
+    assertThat(config.isFormatTables()).isFalse();
+    assertThat(config.getTableLayout()).isEqualTo(TableLayout.PRESERVE);
+    assertThat(config.getTableMaxLineWidth()).isEqualTo(80);
+    assertThat(config.getTableBlankLines()).isEqualTo(TableBlankLines.NONE);
+  }
+
+  @Test
   void builderSetsEachFlagIndependently() {
     AsciidocFormatterConfig config =
         AsciidocFormatterConfig.builder()
