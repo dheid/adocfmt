@@ -8,10 +8,15 @@ on:
   schedule:
     - cron: '27 11 * * 5'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       actions: read
       contents: read
@@ -25,17 +30,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.6
         with:
           languages: ${{ matrix.language }}
           build-mode: manual
       - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-          cache: maven
+        uses: ./.github/actions/setup-java-maven
       - name: Build
         run: ./mvnw -B -ntp package -DskipTests
       - name: Perform CodeQL Analysis
