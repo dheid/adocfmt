@@ -233,7 +233,7 @@ class AsciidocFormatterTest {
     testResource(
         "fixtures/table/continuationLines.adoc",
         "fixtures/table/continuationLines.adoc",
-        AsciidocFormatterConfig.builder().build());
+        ALL_OPTIONS);
   }
 
   @Test
@@ -241,7 +241,7 @@ class AsciidocFormatterTest {
     testResource(
         "fixtures/table/preprocessorDirectives.adoc",
         "fixtures/table/preprocessorDirectives.adoc",
-        AsciidocFormatterConfig.builder().build());
+        ALL_OPTIONS);
   }
 
   // -------------------------------------------------------------------------
