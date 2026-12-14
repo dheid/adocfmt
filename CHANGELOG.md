@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `--format-tables` no longer deletes table lines that hold no cell, such as the continuation lines of a multi-line cell or preprocessor directives (`ifdef::`, `ifndef::`, `endif::`). Tables with such lines are now left unchanged.
+- `--format-tables` no longer deletes continuation text on a line that also starts a new cell, such as `second line` in `second line |Other`. Tables with such lines are now left unchanged.
 
 ## [0.3.2] - 2026-10-30
 
