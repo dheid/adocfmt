@@ -133,9 +133,9 @@ Pause after drafting and wait for human review before writing any implementation
    headings). For any change to the CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read
    `docs/cli-guidelines.md` first and identify the rules (`CLI-…` IDs) the change must satisfy.
 4. **Plan small:** prefer a sequence of small, reviewable, green commits over one big change.
-5. **Test first:** add fixture pairs under `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
+5. **Test first** (test rules in section 5): add fixture pairs under `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
    `<name>After.adoc`, and/or a focused unit test in the matching `core/src/test/java/.../internal/**/*Test.java`
-   class, before writing implementation code. Run it and see it fail for the right reason.
+   class, before writing implementation code.
 6. **Implement minimally:** the smallest change that satisfies the spec's acceptance criteria, in the appropriate
    `internal` transformer class, following the patterns of section 5. No speculative generalization.
 7. **Verify** with the targeted commands of section 5 while working, and with the checks of section 5 ("Before a
@@ -234,6 +234,26 @@ is decided per stream by `--color`, `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb` and T
 - Tests favor **fixture-file pairs** (Before/After `.adoc` files) exercised through
 `AsciidocFormatterTestSupport`, plus AsciidoctorJ-based semantic-equivalence checks, over
 large inline string literals.
+
+**Test rules** (production and test code of both modules):
+
+- **Red – Green – Refactor is mandatory:** run the new test and see it fail for the expected reason (an assertion, not
+  a compile error) before the change, and say in the pull request how it failed. Write no production code that no test
+  demanded.
+- **Legacy code:** pin the current behaviour with characterization tests (fixture pairs) before refactoring it.
+- **Never** delete, weaken or `@Disabled` a test to get a build green: a failing old fixture means the output changed,
+  which is breaking for `--check` users (section 2).
+- **Golden masters:** fixture pairs pin the output; a deliberate change updates the `After.adoc` file and is marked
+  breaking.
+- **F.I.R.S.T.:** fast, independent, repeatable, self-validating, timely.
+- **JUnit Jupiter and AssertJ only:** no Hamcrest, and no mocking framework without a reason (prefer small fakes).
+- **One behaviour per test** with one `assertThat` chain, structured as Arrange/Act/Assert, without loops or `if`s
+  around assertions; tests live in the package of the class under test and their names describe the behaviour. Split
+  older tests with several assertions when you change them, not in a sweep of their own.
+- **Deterministic:** no wall clock, no sleeps, no shared mutable state, no dependency on test order or on the default
+  locale and charset; set `Locale` explicitly, because `TitleCaseTransformer` uses ICU and is locale-sensitive.
+- **Coverage:** new and changed code has at least 90 % line coverage, and overall coverage never decreases (the
+  commands above). Coverage is a floor, not a goal.
 
 **Prohibited patterns:**
 - No new runtime dependencies added to `core` without explicit user approval (zero-dependency
