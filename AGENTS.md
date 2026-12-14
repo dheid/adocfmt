@@ -65,7 +65,8 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 - **Zero Runtime Dependencies:** `core` intentionally ships with a minimal dependency footprint
   (`icu4j` for text/locale handling, `jspecify` for nullability annotations, both consumed at
   runtime; `lombok` is compile-time only). Do not add new runtime dependencies to `core` without
-  explicit approval — this is a deliberate architectural constraint, not an oversight.
+  explicit approval — this is a deliberate architectural constraint, not an oversight. Read
+  [`docs/LIBRARIES.md`](docs/LIBRARIES.md) before proposing a library, and add a row there for every decision.
 - **No New Root Files:** Do not create planning documents, scratch notes, or summary `.md` files
   in the repo root unless the user asks for them.
 - **Language:** English everywhere – code, comments, commit messages, pull requests, issues and documentation – so
@@ -80,8 +81,7 @@ is, in order of authority:
 1. **`README.md` → "Code Style" section** — the canonical description of every transformation,
    with Before/After AsciiDoc examples and its default on/off state. Any new or changed
    transformation MUST be documented here in the same format.
-2. **`README.md` → "Invariants guaranteed by every run"** and **`CONTRIBUTING.md` → "Correctness
-   Invariants"** — the non-negotiable contract every transformation must satisfy:
+2. **`README.md` → "Invariants guaranteed by every run"** — the non-negotiable contract every transformation must satisfy:
    - **Idempotent:** `format(format(x)) == format(x)`.
    - **Safe / Protected Regions:** content inside delimited blocks (`----`, `....`, `++++`,
      `////`), comments, directives, and YAML front matter is never modified.
@@ -126,16 +126,17 @@ Pause after drafting and wait for human review before writing any implementation
    (section 7).
 2. **Check the spec:** look for the requested behavior in `README.md`'s Code Style section and the fixtures. If no
    spec covers it, draft `spec_draft.md` (section 3) and pause for human review — do not proceed to implementation.
-3. **Analyse the impact:** transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
+3. **Analyse the impact** (read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a package or a
+   transformer, or when unsure where a class belongs; a transformation is a class of its own): transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
    `block/`, `line/`, `setext/`, and top-level per-transformer classes), are wired together in `AsciidocFormatter`,
    configured via `AsciidocFormatterConfig`, and exposed as CLI flags in `cli/.../AsciidocFormatterCli.java`. Check
    whether a change to one transformer interacts with others (e.g., blank-line handling around tables and around
    headings). For any change to the CLI, the wrapper scripts, `action.yml` or `nfpm.yaml`, read
    `docs/cli-guidelines.md` first and identify the rules (`CLI-…` IDs) the change must satisfy.
 4. **Plan small:** prefer a sequence of small, reviewable, green commits over one big change.
-5. **Test first:** add fixture pairs under `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
+5. **Test first** (test rules in section 5): add fixture pairs under `core/src/test/resources/fixtures/<area>/<name>Before.adoc` /
    `<name>After.adoc`, and/or a focused unit test in the matching `core/src/test/java/.../internal/**/*Test.java`
-   class, before writing implementation code. Run it and see it fail for the right reason.
+   class, before writing implementation code.
 6. **Implement minimally:** the smallest change that satisfies the spec's acceptance criteria, in the appropriate
    `internal` transformer class, following the patterns of section 5. No speculative generalization.
 7. **Verify** with the targeted commands of section 5 while working, and with the checks of section 5 ("Before a
@@ -147,10 +148,11 @@ Pause after drafting and wait for human review before writing any implementation
    imperative mood, a body that explains why.
 10. **Open the pull request** against `main`. The title follows Conventional Commits too, because the squash commit
     takes it; the allowed types are listed in `.github/workflows/pr-title.yml`. Fill in
-    `.github/PULL_REQUEST_TEMPLATE.md` if the repository has one (`gh pr create --body` does not apply it by itself).
+    `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` does not apply it by itself).
 11. **Before pushing more to an earlier pull request,** check that it was not merged already, because a merge deletes
     its branch and a push recreates it on `origin`: `test "$(gh api repos/dheid/adocfmt/pulls/<n> --jq .merged)" =
-    false && git push`. If it was merged, start a new branch from `origin/main`.
+    false && git push`. If it was merged, start a new branch from `origin/main`. In Claude Code, `.claude/settings.json` enforces this with the
+    hook `.claude/hooks/block-push-of-merged-branch.sh` (personal settings belong in `settings.local.json`).
 12. **Report honestly** what was and was not verified, with the commands that ran.
 13. **Update this file** if you learned something future agents need (section 8).
 
@@ -180,7 +182,7 @@ Pause after drafting and wait for human review before writing any implementation
 ./mvnw -B test -pl core -am -Dtest='*Table*'             # all tests matching a pattern
 ./mvnw -B verify -pl cli -am                             # one module with all its checks
 ./mvnw -B -N spotless:apply -DspotlessFiles='.*\.md'     # format the Markdown files only
-shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh # check the shell scripts (CI does)
+shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh .claude/hooks/*.sh # check the shell scripts (CI does)
 java -jar cli/target/adocfmt.jar --help                  # run the built CLI (after package)
 ```
 
@@ -217,6 +219,9 @@ awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' target/main
 awk -F, 'FNR>1 {m+=$8; c+=$9} END {printf "%.2f %%\n", 100*c/(m+c)}' */target/site/jacoco/jacoco.csv
 ```
 
+**Performance:** read [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) before changing a transformer's algorithm or a
+regular expression, and before optimizing anything; it holds the budgets and how to measure them.
+
 **Architectural patterns:**
 - Each transformation is its own small, single-responsibility class under
 `core/.../internal/` (e.g. `TrailingWhitespaceRemover`, `TitleCaseTransformer`,
@@ -235,6 +240,26 @@ is decided per stream by `--color`, `NO_COLOR`, `FORCE_COLOR`, `TERM=dumb` and T
 - Tests favor **fixture-file pairs** (Before/After `.adoc` files) exercised through
 `AsciidocFormatterTestSupport`, plus AsciidoctorJ-based semantic-equivalence checks, over
 large inline string literals.
+
+**Test rules** (production and test code of both modules):
+
+- **Red – Green – Refactor is mandatory:** run the new test and see it fail for the expected reason (an assertion, not
+  a compile error) before the change, and say in the pull request how it failed. Write no production code that no test
+  demanded.
+- **Legacy code:** pin the current behaviour with characterization tests (fixture pairs) before refactoring it.
+- **Never** delete, weaken or `@Disabled` a test to get a build green: a failing old fixture means the output changed,
+  which is breaking for `--check` users (section 2).
+- **Golden masters:** fixture pairs pin the output; a deliberate change updates the `After.adoc` file and is marked
+  breaking.
+- **F.I.R.S.T.:** fast, independent, repeatable, self-validating, timely.
+- **JUnit Jupiter and AssertJ only:** no Hamcrest, and no mocking framework without a reason (prefer small fakes).
+- **One behaviour per test** with one `assertThat` chain, structured as Arrange/Act/Assert, without loops or `if`s
+  around assertions; tests live in the package of the class under test and their names describe the behaviour. Split
+  older tests with several assertions when you change them, not in a sweep of their own.
+- **Deterministic:** no wall clock, no sleeps, no shared mutable state, no dependency on test order or on the default
+  locale and charset; set `Locale` explicitly, because `TitleCaseTransformer` uses ICU and is locale-sensitive.
+- **Coverage:** new and changed code has at least 90 % line coverage, and overall coverage never decreases (the
+  commands above). Coverage is a floor, not a goal.
 
 **Prohibited patterns:**
 - No new runtime dependencies added to `core` without explicit user approval (zero-dependency
@@ -332,6 +357,10 @@ may be added on top.
 | Claude model  | `claude-model: haiku`, `claude-model: sonnet`, `claude-model: opus`, `claude-model: fable`                         | Recommended Claude model: Haiku for mechanical, well-specified work; Sonnet for routine engineering; Opus for design-heavy or tricky work; Fable for the hardest, open-ended work. |
 | Claude effort | `claude-effort: low`, `claude-effort: medium`, `claude-effort: high`, `claude-effort: xhigh`, `claude-effort: max` | Recommended reasoning effort for that model.                                                                                                                                       |
 
+- **Optional labels:** add the fitting area (`area: core`, `area: cli`, `area: packaging`, `area: ci`, `area: docs`,
+  `area: checks`). `area: checks` goes on every issue that introduces an automatic check, and `bug prevention` on every
+  issue that prevents defects before users see them (tests, invariant checks, fuzzing, stricter compiler, build or
+  review rules), so that this work can be planned across milestones.
 - **Milestone:** assign the milestone the issue belongs to. If none fits, propose a new milestone
   to the user instead of leaving the issue without one.
 - **Choosing values:** base size and model on the issue's acceptance criteria, not on its

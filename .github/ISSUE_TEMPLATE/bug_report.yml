@@ -1,13 +1,13 @@
 name: "🐛 Bug Report"
 description: "Report a formatting error or a crash to help us improve."
-title: "[BUG] "
 labels: ["bug"]
-assignees: ["dheid"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to fill out this bug report! Your feedback helps make `adocfmt` better for everyone.
+        Please [search the issues](https://github.com/dheid/adocfmt/issues?q=is%3Aissue) first. Do not report security
+        vulnerabilities here; report them privately as the
+        [security policy](https://github.com/dheid/adocfmt/security/policy) describes.
   - type: textarea
     id: description
     attributes:
@@ -20,7 +20,7 @@ body:
     id: input-output
     attributes:
       label: Input & Expected Output
-      description: Please provide the AsciiDoc input and what you expected the formatted output to look like.
+      description: The AsciiDoc input and what you expected the formatted output to look like.
       placeholder: |
         ### Input
         ```adoc
@@ -40,23 +40,59 @@ body:
     validations:
       required: true
   - type: textarea
+    id: actual
+    attributes:
+      label: "`--check` diff or error output"
+      description: What adocfmt produced instead, for example the output of `--check` or the error message.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: distribution
+    attributes:
+      label: How do you run adocfmt?
+      options:
+        - CLI jar
+        - .deb or .rpm package
+        - Homebrew
+        - Windows executable
+        - pre-commit hook
+        - GitHub Action
+        - Java library
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
     id: steps
     attributes:
       label: Steps to Reproduce
-      description: How did you run the formatter?
+      description: The command and the options you used.
       placeholder: "e.g., Run `java -jar adocfmt.jar my-file.adoc`"
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version
-      description: Which version of `adocfmt` are you using?
+      label: adocfmt version
       placeholder: "e.g., 0.3.2"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g., Ubuntu 24.04, Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version
+      placeholder: "e.g., Temurin 21 (output of `java -version`)"
     validations:
       required: true
   - type: textarea
     id: context
     attributes:
       label: Additional Context
-      description: Add any other context about the problem here (e.g., Java version, OS).
+      description: Anything else about the problem.
