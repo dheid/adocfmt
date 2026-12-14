@@ -207,6 +207,33 @@
           <artifactId>central-publishing-maven-plugin</artifactId>
           <version>0.12.0</version>
         </plugin>
+        <plugin>
+          <!-- Delombok writes the sources the Javadoc plugin reads. Declared in the modules with
+               Java sources only: in this parent it warned "no source to process". -->
+          <groupId>org.projectlombok</groupId>
+          <artifactId>lombok-maven-plugin</artifactId>
+          <version>1.18.20.0</version>
+          <configuration>
+            <sourceDirectory>src/main/java</sourceDirectory>
+            <outputDirectory>${delombok.output}</outputDirectory>
+            <addOutputDirectory>false</addOutputDirectory>
+          </configuration>
+          <dependencies>
+            <dependency>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>${lombok.version}</version>
+            </dependency>
+          </dependencies>
+          <executions>
+            <execution>
+              <goals>
+                <goal>delombok</goal>
+              </goals>
+              <phase>generate-sources</phase>
+            </execution>
+          </executions>
+        </plugin>
       </plugins>
     </pluginManagement>
     <plugins>
@@ -465,31 +492,6 @@
           </execution>
         </executions>
       </plugin>
-      <plugin>
-        <groupId>org.projectlombok</groupId>
-        <artifactId>lombok-maven-plugin</artifactId>
-        <version>1.18.20.0</version>
-        <configuration>
-          <sourceDirectory>src/main/java</sourceDirectory>
-          <outputDirectory>${delombok.output}</outputDirectory>
-          <addOutputDirectory>false</addOutputDirectory>
-        </configuration>
-        <dependencies>
-          <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
-          </dependency>
-        </dependencies>
-        <executions>
-          <execution>
-            <goals>
-              <goal>delombok</goal>
-            </goals>
-            <phase>generate-sources</phase>
-          </execution>
-        </executions>
-      </plugin>
     </plugins>
   </build>
 
@@ -512,6 +514,8 @@
                 <compilerArgs combine.children="append">
                   <arg>-XDcompilePolicy=simple</arg>
                   <arg>--should-stop=ifError=FLOW</arg>
+                  <!-- Error Prone requires this on JDK 21; later JDKs ignore it. -->
+                  <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
                   <!-- The default checks warn, and warnings fail the build through failOnWarning.
                        The -Xep options turn on checks that are off by default, as errors, so that
                        rules of AGENTS.md and docs/code-quality.md need no review (issue #141):

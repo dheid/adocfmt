@@ -170,7 +170,8 @@ Pause after drafting and wait for human review before writing any implementation
 - **Formatting:** Spotless: Google Java Format, `sortPom`, flexmark for `*.md`.
 - **CI:** `.github/workflows/ci.yml` runs `./mvnw -B verify` for every pull request on Linux, Windows and macOS (Linux
   only on `main`) plus `shellcheck`; also CodeQL, dependency review, the PR title check, OpenSSF Scorecard and Release
-  Please (`.github/workflows/`).
+  Please (`.github/workflows/`). On Linux, any warning of Maven, a plugin or the JVM in the build log (`[WARNING]`,
+  `WARNING:`, `VM warning:`) fails the build, so fix every warning a local build prints.
 - **Main class:** `org.drjekyll.adocfmt.cli.AsciidocFormatterCli`; the runnable jar is `cli/target/adocfmt.jar`.
 - **License:** Apache License 2.0 (`LICENSE`).
 
