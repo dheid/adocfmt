@@ -33,6 +33,11 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
   breaking change** for downstream `--check` consumers, even if it looks like a bug fix. Any
   change to public API (`core` package classes, `AsciidocFormatterConfig` fields, CLI flags,
   exit codes) requires explicit prior user approval and must be called out as breaking.
+- **Releases & CHANGELOG:** `CHANGELOG.md` and all version numbers are maintained by Release
+  Please from the Conventional Commits on `main`. Do not edit `CHANGELOG.md` or bump versions by
+  hand. Instead, propose a Conventional Commit message / PR title (`feat:`, `fix:`, `perf:`,
+  `deps:`, `chore:`, `test:`, `ci:`, …) and mark breaking changes (including any change to
+  formatting output) with `!` or a `BREAKING CHANGE:` footer.
 - **Zero Runtime Dependencies:** `core` intentionally ships with a minimal dependency footprint
   (`icu4j` for text/locale handling, `jspecify` for nullability annotations, both consumed at
   runtime; `lombok` is compile-time only). Do not add new runtime dependencies to `core` without
@@ -158,8 +163,9 @@ A task is considered complete ONLY when:
   coverage at or above 80% overall and on changed files.
 - [ ] Idempotence, protected-region safety, semantic HTML equivalence, and trailing-newline
   invariants are preserved (verified by tests, not assumed).
-- [ ] `README.md` (Code Style / CLI options tables) and `CHANGELOG.md` are updated if the change
-  is user-visible.
+- [ ] `README.md` (Code Style / CLI options tables) is updated if the change is user-visible, and
+  a Conventional Commit message (with `!` / `BREAKING CHANGE:` where needed) is proposed for
+  the changelog. `CHANGELOG.md` is generated, not edited by hand.
 - [ ] No git commits, stages, or pushes were executed by the agent.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —
