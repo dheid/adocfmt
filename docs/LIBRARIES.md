@@ -24,6 +24,7 @@ Add a row in the pull request that adds, replaces or rejects a dependency; analy
 | AsciidoctorJ                    | Test only                 | Reference renderer for the semantic equivalence tests.                                                        |
 | JUnit Jupiter                   | Test only                 | Test framework.                                                                                               |
 | AssertJ                         | Test only                 | Fluent assertions with readable failure messages.                                                             |
+| Error Prone                     | Build only                | Finds bug patterns and enforces code rules while javac compiles; needs JDK 21+ to run.                        |
 | extra-enforcer-rules (MojoHaus) | Build only                | `enforceBytecodeVersion` guards the minimum Java version.                                                     |
 | Guava                           | Rejected                  | `Objects.requireNonNull` and standard exceptions cover the preconditions; no new runtime dependency.          |
 | JMH                             | Rejected for now          | The budgets concern milliseconds per document; a timed test without a new dependency is enough (PERFORMANCE). |
