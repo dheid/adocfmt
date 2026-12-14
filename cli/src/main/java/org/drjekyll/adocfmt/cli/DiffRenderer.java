@@ -29,6 +29,7 @@ import java.util.List;
 final class DiffRenderer {
 
   private static final int CONTEXT = 3;
+  private static final int MAX_DISTANCE = 1000;
   private static final String RED = "\u001B[31m";
   private static final String GREEN = "\u001B[32m";
   private static final String RESET = "\u001B[0m";
@@ -157,9 +158,15 @@ final class DiffRenderer {
     return ops;
   }
 
-  /** Finds the equal pair {@code a[x] == b[y]} closest to {@code (i, j)}, or the ends of both. */
+  /**
+   * Finds the equal pair {@code a[x] == b[y]} closest to {@code (i, j)}. The search looks at most
+   * {@link #MAX_DISTANCE} lines ahead, so a large rewrite costs linear rather than quadratic time;
+   * if no pair is found within that window, the next {@code MAX_DISTANCE / 2} lines of both
+   * documents are reported as changed and the search resumes after them.
+   */
   private static int[] nextMatch(List<Line> a, List<Line> b, int i, int j) {
-    int maxDistance = (a.size() - i) + (b.size() - j);
+    int remaining = (a.size() - i) + (b.size() - j);
+    int maxDistance = Math.min(MAX_DISTANCE, remaining);
     for (int distance = 1; distance <= maxDistance; distance++) {
       for (int skipA = 0; skipA <= distance; skipA++) {
         int x = i + skipA;
@@ -169,7 +176,12 @@ final class DiffRenderer {
         }
       }
     }
-    return new int[] {a.size(), b.size()};
+    if (remaining <= MAX_DISTANCE) {
+      return new int[] {a.size(), b.size()};
+    }
+    return new int[] {
+      Math.min(a.size(), i + MAX_DISTANCE / 2), Math.min(b.size(), j + MAX_DISTANCE / 2)
+    };
   }
 
   private enum Kind {

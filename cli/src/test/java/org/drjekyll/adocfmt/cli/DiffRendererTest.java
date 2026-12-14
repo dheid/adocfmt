@@ -16,7 +16,9 @@
 package org.drjekyll.adocfmt.cli;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
 class DiffRendererTest {
@@ -129,5 +131,24 @@ class DiffRendererTest {
             "Diff in a.adoc at line 1:\n"
                 + "\u001B[31m-old\u001B[0m\n"
                 + "\u001B[32m+new\u001B[0m\n");
+  }
+
+  @Test
+  void largeCompletelyDifferentInputStaysFastAndListsEveryLine() {
+    int lines = 100_000;
+    StringBuilder original = new StringBuilder();
+    StringBuilder formatted = new StringBuilder();
+    for (int n = 0; n < lines; n++) {
+      original.append("old ").append(n).append('\n');
+      formatted.append("new ").append(n).append('\n');
+    }
+
+    String diff =
+        assertTimeoutPreemptively(
+            Duration.ofSeconds(2),
+            () -> renderer.render("a.adoc", original.toString(), formatted.toString()));
+
+    assertThat(diff.lines().filter(l -> l.startsWith("-old "))).hasSize(lines);
+    assertThat(diff.lines().filter(l -> l.startsWith("+new "))).hasSize(lines);
   }
 }
