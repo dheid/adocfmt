@@ -1,0 +1,33 @@
+name: Dependency Submission
+
+# Replaces GitHub's "Automatic Dependency Submission", which uses its own cache key, cannot be
+# configured and therefore downloaded everything from Maven Central on main in every run.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  submit-maven:
+    name: submit-maven
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Needed to submit the dependency snapshot.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-java-maven
+        with:
+          # Own cache name, because the build caches do not contain the dependency graph plugin.
+          maven-cache-name: maven-submission
+      - uses: advanced-security/maven-dependency-submission-action@a64327a7329c9939cf675e458452febe1894a70c # v6.0.1
