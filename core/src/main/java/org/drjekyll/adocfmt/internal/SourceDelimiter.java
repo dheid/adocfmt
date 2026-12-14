@@ -43,6 +43,7 @@ public class SourceDelimiter implements Runnable {
       Pattern.compile("^\\[(source|listing)[,\\]%#].*");
 
   /** Performs the source-delimiter insertion transformation. */
+  @Override
   public void run() {
     Collection<String> result = new ArrayList<>(lines.size() + 8);
     BlockTracker bt = new BlockTracker();

@@ -44,23 +44,14 @@ public class SetextUnderlineDetector {
     char underlineChar = underlineLine.charAt(0);
     int level;
     switch (underlineChar) {
-      case '=':
-        level = 0;
-        break;
-      case '-':
-        level = 1;
-        break;
-      case '~':
-        level = 2;
-        break;
-      case '^':
-        level = 3;
-        break;
-      case '+':
-        level = 4;
-        break;
-      default:
+      case '=' -> level = 0;
+      case '-' -> level = 1;
+      case '~' -> level = 2;
+      case '^' -> level = 3;
+      case '+' -> level = 4;
+      default -> {
         return null;
+      }
     }
     if (underlineLine.length() < titleCandidate.length()) {
       return null;

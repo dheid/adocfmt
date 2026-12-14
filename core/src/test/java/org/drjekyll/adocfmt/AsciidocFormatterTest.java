@@ -18,7 +18,11 @@ package org.drjekyll.adocfmt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -66,11 +70,28 @@ class AsciidocFormatterTest {
   @Test
   void formatStringProtectsDelimitedRegions() throws UnsupportedLineEndingException {
     String input =
-        "----\nlisting block\n----\n\n"
-            + "....\nliteral block\n....\n\n"
-            + "++++\npassthrough block\n++++\n\n"
-            + "////\ncomment block\n////\n\n"
-            + "[source,java]\n----\npublic void foo() {}\n----\n";
+        """
+        ----
+        listing block
+        ----
+
+        ....
+        literal block
+        ....
+
+        ++++
+        passthrough block
+        ++++
+
+        ////
+        comment block
+        ////
+
+        [source,java]
+        ----
+        public void foo() {}
+        ----
+        """;
     assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
         .as("protected regions must not be altered")
         .isEqualTo(input);
@@ -79,19 +100,23 @@ class AsciidocFormatterTest {
   @Test
   void keepsCommentsInTables() throws UnsupportedLineEndingException {
     String input =
-        "|===\n"
-            + "|Datum| Version |  Autor(en)kennung | Erläuterung\n"
-            + "// some comment\n"
-            + "|21.03.2026 | 1.0 | YI01623 |  Erstellung\n"
-            + "// another comment\n"
-            + "|===\n";
+        """
+        |===
+        |Datum| Version |  Autor(en)kennung | Erl\u00e4uterung
+        // some comment
+        |21.03.2026 | 1.0 | YI01623 |  Erstellung
+        // another comment
+        |===
+        """;
     String expected =
-        "|===\n"
-            + "| Datum      | Version | Autor(en)kennung | Erläuterung\n"
-            + "// some comment\n"
-            + "| 21.03.2026 | 1.0     | YI01623          | Erstellung\n"
-            + "// another comment\n"
-            + "|===\n";
+        """
+        |===
+        | Datum      | Version | Autor(en)kennung | Erl\u00e4uterung
+        // some comment
+        | 21.03.2026 | 1.0     | YI01623          | Erstellung
+        // another comment
+        |===
+        """;
     assertThat(new AsciidocFormatter(ALL_OPTIONS).format(input))
         .as("protected regions must not be altered")
         .isEqualTo(expected);
@@ -224,8 +249,15 @@ class AsciidocFormatterTest {
   @Test
   void formatStringPreservesCalloutSemantics() throws UnsupportedLineEndingException {
     String input =
-        "[source,ruby]\n----\nrequire 'sinatra' <1>\nget '/hi' do <2>\n----\n"
-            + "<1> Library import\n<2> URL mapping\n";
+        """
+        [source,ruby]
+        ----
+        require 'sinatra' <1>
+        get '/hi' do <2>
+        ----
+        <1> Library import
+        <2> URL mapping
+        """;
     String output = new AsciidocFormatter(ALL_OPTIONS).format(input);
     assertThat(output).isEqualTo(input);
     try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
@@ -357,7 +389,7 @@ class AsciidocFormatterTest {
     AsciidocFormatter formatter =
         new AsciidocFormatter(
             AsciidocFormatterConfig.builder().removeTrailingHeaderEqualsSign(true).build());
-    assertThat(formatter.format((CharSequence) new StringBuilder("== Title ==")))
+    assertThat(formatter.format((CharSequence) "== Title =="))
         .isEqualTo("== Title" + System.lineSeparator());
   }
 
@@ -530,19 +562,20 @@ class AsciidocFormatterTest {
   // Helpers
   // -------------------------------------------------------------------------
 
-  private void testResource(String beforeRes, String afterRes, AsciidocFormatterConfig config)
+  private static void testResource(
+      String beforeRes, String afterRes, AsciidocFormatterConfig config)
       throws IOException, URISyntaxException, UnsupportedLineEndingException {
     String before = readResource(beforeRes);
     String after = readResource(afterRes);
     assertThat(new AsciidocFormatter(config).format(before)).isEqualTo(after);
   }
 
-  private String readResource(String path) throws IOException, URISyntaxException {
+  private static String readResource(String path) throws IOException, URISyntaxException {
     Path p = Paths.get(ClassLoader.getSystemResource(path).toURI());
     return Files.readString(p, StandardCharsets.UTF_8);
   }
 
-  private String normalizeHtml(String html) {
+  private static String normalizeHtml(String html) {
     return html.replaceAll("\\s+", " ").trim();
   }
 }

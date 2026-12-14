@@ -287,8 +287,10 @@ short options, and no package files below `/usr/local` or `/opt`.
 - No disabled, skipped or weakened tests, Spotless or CI checks to make a build pass.
 
 **Code quality:** read [`docs/code-quality.md`](docs/code-quality.md) before writing or reviewing Java; its rules
-apply to production and test code, and its section 9 lists the issues whose tools will enforce them. Broken most
-easily:
+apply to production and test code, and its section 9 lists the tools that enforce them. Error Prone runs inside
+`javac` on JDK 21+ with opt-in checks as errors (listed with their reasons in the parent `pom.xml`); to fix many
+findings at once, add `-XepPatchChecks:<Check> -XepPatchLocation:IN_PLACE` to its argument for one build, then
+review the diff. Broken most easily:
 
 - Full English names without noise words (`Manager`, `Helper`, `Util`, `Data`, `Info`); no magic numbers or strings.
 - No `var`; `record`, `enum`, `switch` expressions and `sealed` types where they fit; `Optional` only as a return type,

@@ -32,6 +32,7 @@ public class BlockNormalizer implements Runnable {
   private final List<String> lines;
 
   /** Performs the block delimiter normalisation transformation. */
+  @Override
   public void run() {
     BlockTracker bt = new BlockTracker();
 

@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
 
 class DiffRendererTest {
 
-  private final DiffRenderer renderer = new DiffRenderer(false);
+  private final DiffRenderer renderer = new DiffRenderer(/* color= */ false);
 
   @Test
   void identicalContentRendersNothing() {
@@ -38,15 +38,17 @@ class DiffRendererTest {
 
     assertThat(renderer.render("a.adoc", original, formatted))
         .isEqualTo(
-            "Diff in a.adoc at line 3:\n"
-                + " 3\n"
-                + " 4\n"
-                + " 5\n"
-                + "-old\n"
-                + "+new\n"
-                + " 7\n"
-                + " 8\n"
-                + " 9\n");
+            """
+            Diff in a.adoc at line 3:
+             3
+             4
+             5
+            -old
+            +new
+             7
+             8
+             9
+            """);
   }
 
   @Test
@@ -56,18 +58,20 @@ class DiffRendererTest {
 
     assertThat(renderer.render("a.adoc", original, formatted))
         .isEqualTo(
-            "Diff in a.adoc at line 1:\n"
-                + "-a\n"
-                + "+A\n"
-                + " 2\n"
-                + " 3\n"
-                + " 4\n"
-                + "Diff in a.adoc at line 7:\n"
-                + " 7\n"
-                + " 8\n"
-                + " 9\n"
-                + "-b\n"
-                + "+B\n");
+            """
+            Diff in a.adoc at line 1:
+            -a
+            +A
+             2
+             3
+             4
+            Diff in a.adoc at line 7:
+             7
+             8
+             9
+            -b
+            +B
+            """);
   }
 
   @Test
@@ -77,17 +81,19 @@ class DiffRendererTest {
 
     assertThat(renderer.render("a.adoc", original, formatted))
         .isEqualTo(
-            "Diff in a.adoc at line 1:\n"
-                + "-a\n"
-                + "+A\n"
-                + " 2\n"
-                + " 3\n"
-                + " 4\n"
-                + " 5\n"
-                + " 6\n"
-                + " 7\n"
-                + "-b\n"
-                + "+B\n");
+            """
+            Diff in a.adoc at line 1:
+            -a
+            +A
+             2
+             3
+             4
+             5
+             6
+             7
+            -b
+            +B
+            """);
   }
 
   @Test
@@ -112,11 +118,13 @@ class DiffRendererTest {
   void missingTrailingNewlineIsMarked() {
     assertThat(renderer.render("a.adoc", "x\nlast", "x\nlast\n"))
         .isEqualTo(
-            "Diff in a.adoc at line 1:\n"
-                + " x\n"
-                + "-last\n"
-                + "\\ No newline at end of file\n"
-                + "+last\n");
+            """
+            Diff in a.adoc at line 1:
+             x
+            -last
+            \\ No newline at end of file
+            +last
+            """);
   }
 
   @Test
@@ -127,11 +135,13 @@ class DiffRendererTest {
 
   @Test
   void colorHighlightsRemovedAndAddedLines() {
-    assertThat(new DiffRenderer(true).render("a.adoc", "old\n", "new\n"))
+    assertThat(new DiffRenderer(/* color= */ true).render("a.adoc", "old\n", "new\n"))
         .isEqualTo(
-            "Diff in a.adoc at line 1:\n"
-                + "\u001B[31m-old\u001B[0m\n"
-                + "\u001B[32m+new\u001B[0m\n");
+            """
+            Diff in a.adoc at line 1:
+            \u001b[31m-old\u001b[0m
+            \u001b[32m+new\u001b[0m
+            """);
   }
 
   @Test

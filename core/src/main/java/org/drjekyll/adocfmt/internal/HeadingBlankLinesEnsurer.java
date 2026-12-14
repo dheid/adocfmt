@@ -36,6 +36,7 @@ public class HeadingBlankLinesEnsurer implements Runnable {
   private final List<String> lines;
 
   /** Performs the heading blank-line insertion transformation. */
+  @Override
   public void run() {
     List<String> result = new ArrayList<>(lines.size() + 8);
     BlockTracker bt = new BlockTracker();

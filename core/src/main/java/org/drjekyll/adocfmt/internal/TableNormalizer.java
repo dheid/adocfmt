@@ -105,7 +105,7 @@ public class TableNormalizer implements Runnable {
     return end;
   }
 
-  private boolean shouldBailOut(List<String> tableLines) {
+  private static boolean shouldBailOut(List<String> tableLines) {
     String openDelim = tableLines.get(0);
     if (openDelim.startsWith(",==") || openDelim.startsWith(":==")) {
       return true;
@@ -134,7 +134,7 @@ public class TableNormalizer implements Runnable {
     return false;
   }
 
-  private int extractNumCols(String attrLine) {
+  private static int extractNumCols(String attrLine) {
     Matcher matcher = COLS_ATTRIBUTE_PATTERN.matcher(attrLine);
     if (!matcher.find()) {
       return 0;
@@ -176,7 +176,6 @@ public class TableNormalizer implements Runnable {
       for (Row row : rows) {
         int rowWidth = 0;
         for (int i = 0; i < row.cells.size(); i++) {
-          Cell cell = row.cells.get(i);
           rowWidth += specWidths[i] + 2 + colWidths[i]; // [spec]| space content
           if (i < row.cells.size() - 1) {
             rowWidth += 1; // gap
@@ -269,7 +268,7 @@ public class TableNormalizer implements Runnable {
     return result;
   }
 
-  private String formatCompactRow(Row row, int[] colWidths, int[] specWidths) {
+  private static String formatCompactRow(Row row, int[] colWidths, int[] specWidths) {
     StringBuilder sb = new StringBuilder();
     for (int i = 0; i < row.cells.size(); i++) {
       Cell cell = row.cells.get(i);
@@ -300,7 +299,7 @@ public class TableNormalizer implements Runnable {
     return sb.toString();
   }
 
-  private Table parseTable(List<String> tableLines, int numColsHint) {
+  private static Table parseTable(List<String> tableLines, int numColsHint) {
     Table table = new Table();
     Row currentRow = null;
     int linesContributedToCurrentRow = 0;
@@ -367,7 +366,7 @@ public class TableNormalizer implements Runnable {
     return table;
   }
 
-  private List<Cell> parseCells(String line) {
+  private static List<Cell> parseCells(String line) {
     String normalizedLine = line.replace('\t', ' ').stripTrailing();
     List<Cell> cells = new ArrayList<>();
     int pos = 0;
@@ -403,7 +402,7 @@ public class TableNormalizer implements Runnable {
     return cells;
   }
 
-  private boolean hasTextBeforeFirstCell(String line) {
+  private static boolean hasTextBeforeFirstCell(String line) {
     int pipePos = findNextUnescapedPipe(line, 0);
     if (pipePos == -1) {
       return true;
@@ -411,7 +410,7 @@ public class TableNormalizer implements Runnable {
     return !line.substring(0, pipePos).trim().chars().allMatch(c -> isSpecifierChar((char) c));
   }
 
-  private int findNextUnescapedPipe(String line, int start) {
+  private static int findNextUnescapedPipe(String line, int start) {
     for (int i = start; i < line.length(); i++) {
       if (line.charAt(i) == '|' && (i == 0 || line.charAt(i - 1) != '\\')) {
         return i;
@@ -420,7 +419,7 @@ public class TableNormalizer implements Runnable {
     return -1;
   }
 
-  private boolean isSpecifierChar(char c) {
+  private static boolean isSpecifierChar(char c) {
     return "<>=^.".indexOf(c) >= 0;
   }
 

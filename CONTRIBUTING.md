@@ -24,7 +24,9 @@ does not mean that someone works on it.
 
 ## 2. Set up your machine
 
-- A JDK: Java 17 is the minimum, the current LTS (21) is recommended.
+- A JDK: Java 17 is the minimum, the current LTS (21) is recommended. The formatter check and
+  [Error Prone](https://errorprone.info/) need JDK 21 or later to run; on JDK 17 to 20 the build skips them, and CI
+  catches what they would find.
 - Maven needs no installation: use the wrapper `./mvnw` (`mvnw.cmd` on Windows).
 - In your IDE, enable annotation processing for [Lombok](https://projectlombok.org/).
 - `shellcheck`, if you change a shell script.

@@ -57,11 +57,6 @@ final class ErrorMessages {
     return PROGRAM + ": " + file + ": " + message;
   }
 
-  /** Returns {@code adocfmt: MESSAGE}, for errors that involve no file. */
-  static String format(String message) {
-    return PROGRAM + ": " + message;
-  }
-
   /** Returns the reason for a failed operating-system operation. */
   static String reason(IOException e) {
     if (e instanceof NoSuchFileException) {
@@ -76,8 +71,9 @@ final class ErrorMessages {
     if (e instanceof FileSystemLoopException) {
       return "Too many levels of symbolic links";
     }
-    if (e instanceof FileSystemException && ((FileSystemException) e).getReason() != null) {
-      return ((FileSystemException) e).getReason();
+    if (e instanceof FileSystemException fileSystemException
+        && fileSystemException.getReason() != null) {
+      return fileSystemException.getReason();
     }
     String type = e.getClass().getSimpleName();
     return e.getMessage() == null ? type : type + ": " + e.getMessage();
@@ -85,8 +81,9 @@ final class ErrorMessages {
 
   /** Returns the file named by the exception, or {@code fallback} if it names none. */
   static String fileOf(IOException e, Path fallback) {
-    if (e instanceof FileSystemException && ((FileSystemException) e).getFile() != null) {
-      return ((FileSystemException) e).getFile();
+    if (e instanceof FileSystemException fileSystemException
+        && fileSystemException.getFile() != null) {
+      return fileSystemException.getFile();
     }
     return fallback.toString();
   }
