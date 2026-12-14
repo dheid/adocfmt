@@ -26,6 +26,22 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 4. **Follow the style**: Adhere to the existing coding style and project architecture (zero runtime dependencies for the core library).
 5. **Small is better**: We prefer small, focused PRs.
 
+### Issue Labels and Milestones
+
+Maintainers triage every issue. A triaged issue has exactly one label from each of these
+categories and a milestone:
+
+- **Priority:** `priority: critical`, `priority: high`, `priority: medium`, `priority: low`
+- **Size** (expected effort): `size: XXS`, `size: XS`, `size: S`, `size: M`, `size: L`,
+  `size: XL`, `size: XXL`
+- **Claude model** (recommended model for AI-assisted work): `claude-model: haiku`,
+  `claude-model: sonnet`, `claude-model: opus`, `claude-model: fable`
+- **Claude effort** (recommended reasoning effort): `claude-effort: low`, `claude-effort: medium`,
+  `claude-effort: high`, `claude-effort: xhigh`, `claude-effort: max`
+
+You don't need to set these when you open an issue; a maintainer adds them during triage. The
+full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--milestones).
+
 ## Development Environment
 
 - **Java**: Current LTS (21) is recommended for development; the library targets Java 11 bytecode.
