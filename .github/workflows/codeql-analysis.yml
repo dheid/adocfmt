@@ -29,7 +29,14 @@ jobs:
         uses: github/codeql-action/init@v4.39.6
         with:
           languages: ${{ matrix.language }}
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v4.39.6
+          build-mode: manual
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      - name: Build
+        run: ./mvnw -B -ntp package -DskipTests
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4.39.6

@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
           cache: maven
-      - run: mvn -B verify
+      - run: ./mvnw -B -ntp verify
       - uses: dorny/test-reporter@v3
         if: always()
         with:

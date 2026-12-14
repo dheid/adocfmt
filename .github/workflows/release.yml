@@ -28,10 +28,10 @@ jobs:
           cache: 'maven'
 
       - name: Build and Package
-        run: mvn -B package -DskipTests
+        run: ./mvnw -B -ntp package -DskipTests
 
       - name: Publish Core to Maven Central
-        run: mvn -B deploy -Prelease -DskipTests -Djacoco.skip=true
+        run: ./mvnw -B -ntp deploy -Prelease -DskipTests -Djacoco.skip=true
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
