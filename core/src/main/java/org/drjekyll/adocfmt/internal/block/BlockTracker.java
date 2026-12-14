@@ -15,6 +15,8 @@
  */
 package org.drjekyll.adocfmt.internal.block;
 
+import org.jspecify.annotations.Nullable;
+
 /**
  * Tracks whether the formatter is currently inside an open delimited block.
  *
@@ -54,7 +56,7 @@ public class BlockTracker {
    * @return the single-character delimiter string if the block was closed, or {@code null} if the
    *     line does not match
    */
-  public String tryClose(CharSequence line) {
+  public @Nullable String tryClose(CharSequence line) {
     if (delimChar == '|') {
       if (line.length() >= 4
           && line.charAt(0) == '|'

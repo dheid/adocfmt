@@ -12,6 +12,7 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
@@ -68,7 +69,7 @@ class WrapperScriptTest {
             "adocfmt: downloading adocfmt 1.2.3 from "
                 + "https://github.com/dheid/adocfmt/releases/download/v1.2.3/adocfmt.jar\n");
     assertThat(jar).hasContent("jar");
-    assertThat(filesIn(jar.getParent())).containsExactly(jar);
+    assertThat(filesIn(Objects.requireNonNull(jar.getParent(), "parent"))).containsExactly(jar);
   }
 
   @Test

@@ -299,6 +299,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatStringNullThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(() -> formatter.format((String) null))
@@ -403,6 +405,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatCharSequenceNullThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(() -> formatter.format((CharSequence) null))
@@ -444,6 +448,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatBytesNullThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(() -> formatter.format((byte[]) null))
@@ -477,6 +483,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatStreamNullInputThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(() -> formatter.format((InputStream) null, new ByteArrayOutputStream()))
@@ -484,6 +492,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatStreamNullOutputThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(
@@ -530,6 +540,8 @@ class AsciidocFormatterTest {
   }
 
   @Test
+  // The test breaks the nullness contract on purpose, to check the run-time precondition.
+  @SuppressWarnings("NullAway")
   void formatCollectionNullThrows() {
     AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
     assertThatThrownBy(() -> formatter.format((Collection<String>) null))

@@ -62,6 +62,7 @@
     <asciidoctorj.version>3.1.0</asciidoctorj.version>
     <picocli.version>4.7.7</picocli.version>
     <errorprone.version>2.54.0</errorprone.version>
+    <nullaway.version>0.14.4</nullaway.version>
     <!-- Spotless formats in place; CI passes -Dspotless.goal=check to fail on unformatted files. -->
     <spotless.goal>apply</spotless.goal>
     <!-- Coverage gate of every module, the same as the CI rule (min-coverage-overall in ci.yml), so
@@ -530,14 +531,22 @@
                          UnnecessaryFinal, UnnecessarilyFullyQualified, IdentifierName,
                          WildcardImport: consistent Google-style code;
                        CheckedExceptionNotThrown: no throws clauses that lie;
-                       VoidMissingNullable: together with NullAway. -->
-                  <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:DefaultLocale:ERROR -Xep:UnsafeLocaleUsage:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:FieldCanBeStatic:ERROR -Xep:NonFinalStaticField:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:BooleanParameter:ERROR -Xep:InconsistentOverloads:ERROR -Xep:UngroupedOverloads:ERROR -Xep:DeduplicateConstants:ERROR -Xep:InitializeInline:ERROR -Xep:MultiVariableDeclaration:ERROR -Xep:UnnecessaryFinal:ERROR -Xep:UnnecessarilyFullyQualified:ERROR -Xep:IdentifierName:ERROR -Xep:WildcardImport:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:VoidMissingNullable:ERROR</arg>
+                       VoidMissingNullable: together with NullAway.
+                       NullAway checks nullness in the @NullMarked packages, in JSpecify mode
+                         (issue #76). picocli sets the fields with its annotations before the command
+                         runs, so NullAway does not expect the constructor to set them. -->
+                  <arg>-Xplugin:ErrorProne -XepDisableWarningsInGeneratedCode -Xep:DefaultLocale:ERROR -Xep:UnsafeLocaleUsage:ERROR -Xep:MethodCanBeStatic:ERROR -Xep:FieldCanBeStatic:ERROR -Xep:NonFinalStaticField:ERROR -Xep:PrivateConstructorForUtilityClass:ERROR -Xep:BooleanParameter:ERROR -Xep:InconsistentOverloads:ERROR -Xep:UngroupedOverloads:ERROR -Xep:DeduplicateConstants:ERROR -Xep:InitializeInline:ERROR -Xep:MultiVariableDeclaration:ERROR -Xep:UnnecessaryFinal:ERROR -Xep:UnnecessarilyFullyQualified:ERROR -Xep:IdentifierName:ERROR -Xep:WildcardImport:ERROR -Xep:CheckedExceptionNotThrown:ERROR -Xep:VoidMissingNullable:ERROR -Xep:NullAway:ERROR -XepOpt:NullAway:OnlyNullMarked=true -XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:ExcludedFieldAnnotations=picocli.CommandLine.Option,picocli.CommandLine.Parameters,picocli.CommandLine.Spec</arg>
                 </compilerArgs>
                 <annotationProcessorPaths combine.children="append">
                   <path>
                     <groupId>com.google.errorprone</groupId>
                     <artifactId>error_prone_core</artifactId>
                     <version>${errorprone.version}</version>
+                  </path>
+                  <path>
+                    <groupId>com.uber.nullaway</groupId>
+                    <artifactId>nullaway</artifactId>
+                    <version>${nullaway.version}</version>
                   </path>
                 </annotationProcessorPaths>
               </configuration>
