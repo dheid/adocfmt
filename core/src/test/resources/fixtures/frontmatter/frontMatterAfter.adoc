@@ -1,0 +1,24 @@
+---
+title: Foo. Bar baz.
+layout: post
+summary: This is one sentence. This is another one.
+divider: "---"
+tags:
+- asciidoc
+- jekyll
+steps:
+  1. first step. Then more.
+excerpt: >
+  First sentence. Second sentence here.
+== not a heading ==
+---
+= Doc
+:toc:
+
+first paragraph sentence.
+Second paragraph sentence.
+
+== Section Title
+
+Body text here.
+More body text.
