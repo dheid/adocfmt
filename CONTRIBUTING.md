@@ -22,7 +22,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 1. **Fork the repo** and create your branch from `main`.
 2. **Add tests** for your changes. We maintain high standards for idempotence and semantic equivalence.
-3. **Run the full suite**: `mvn verify` should pass.
+3. **Run the full suite**: `./mvnw verify` should pass.
 4. **Follow the style**: Adhere to the existing coding style and project architecture (zero runtime dependencies for the core library).
 5. **Small is better**: We prefer small, focused PRs.
 6. **Use a Conventional Commit PR title**, such as `fix: keep tables with text before the first cell`. PRs are squash-merged, so the title becomes the commit message, and [Release Please](https://github.com/googleapis/release-please) builds the version and `CHANGELOG.md` from it. Do not edit `CHANGELOG.md` by hand.
@@ -51,7 +51,7 @@ full rules for AI agents are in [AGENTS.md](AGENTS.md#7-issue-triage-labels--mil
 
 ## Dependency Rules
 
-The build enforces these rules, so `mvn -B verify` fails when one is broken:
+The build enforces these rules, so `./mvnw -B verify` fails when one is broken:
 
 - `core` ships with `com.ibm.icu:icu4j` as its only runtime dependency. Any other dependency in
   `compile` or `runtime` scope is rejected; adding one needs the maintainer's approval

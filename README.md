@@ -514,10 +514,10 @@ steps:
 
 ### Build
 
-To build the project and run all tests, use Maven:
+To build the project and run all tests, use the Maven Wrapper (`mvnw.cmd` on Windows), which downloads the pinned Maven version:
 
 ```bash
-mvn clean install
+./mvnw clean install
 ```
 
 ### Run

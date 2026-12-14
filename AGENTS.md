@@ -24,7 +24,7 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
 ## 2. Strict Constraints & Guardrails
 
 - **Git & Commits:** Agents MAY stage, commit and push their own work, under these rules:
-  - Commit only after `mvn -B verify` passed, and only the files that belong to the task — no
+  - Commit only after `./mvnw -B verify` passed, and only the files that belong to the task — no
     scratch files such as `spec_draft.md`, no build output, no secrets.
   - Work on a feature branch; never commit or push directly to `main`.
   - Write commit messages as [Conventional Commits](https://www.conventionalcommits.org/)
@@ -122,7 +122,7 @@ Pause after drafting and wait for human review before writing any implementation
    acceptance criteria in the appropriate `internal` transformer class. Follow existing patterns
    (small, single-responsibility transformer classes composed in `AsciidocFormatter`). No
    speculative generalization.
-5. **Quality Verification:** Run `mvn -B verify` from the repo root (see §5) and confirm all
+5. **Quality Verification:** Run `./mvnw -B verify` from the repo root (see §5) and confirm all
    tests pass, coverage thresholds hold, and Spotless formatting is clean before reporting the
    task done.
 
@@ -135,12 +135,12 @@ processing in `core`), Picocli (CLI parsing in `cli`), AsciidoctorJ (test-only, 
 HTML-equivalence assertions), JUnit 5 + AssertJ (testing).
 
 **Commands:**
-- Build everything and run the full test suite: `mvn clean install` (or `mvn -B verify`, as CI
+- Build everything and run the full test suite: `./mvnw clean install` (or `./mvnw -B verify`, as CI
 does — this is the command that must pass before any task is considered done).
-- Run a single module's tests: `mvn -pl core test` / `mvn -pl cli test`.
+- Run a single module's tests: `./mvnw -pl core test` / `./mvnw -pl cli test`.
 - Run the built CLI: `java -jar cli/target/adocfmt.jar --help`.
 - Formatting (Java via Google Java Format, `pom.xml` via sortPom, Markdown via flexmark) is
-auto-applied by the Spotless plugin during `process-sources` — running `mvn verify` both
+auto-applied by the Spotless plugin during `process-sources` — running `./mvnw verify` both
 formats and builds. There is no separate "check" formatting step to invoke manually; just run
 the build.
 - Coverage: JaCoCo instruments `core` during the build; CI enforces **80% minimum coverage**
@@ -192,7 +192,7 @@ A task is considered complete ONLY when:
   change.
 - [ ] Implementation covers 100% of the spec's acceptance criteria, expressed as passing
   Before/After fixtures and/or unit tests.
-- [ ] `mvn -B verify` passes locally with zero test failures, zero Spotless violations, and
+- [ ] `./mvnw -B verify` passes locally with zero test failures, zero Spotless violations, and
   coverage at or above 80% overall and on changed files.
 - [ ] Idempotence, protected-region safety, semantic HTML equivalence, and trailing-newline
   invariants are preserved (verified by tests, not assumed).
@@ -205,7 +205,7 @@ A task is considered complete ONLY when:
 - [ ] Every issue the agent created or worked on has one label from each label category and a
   milestone (see §7).
 - [ ] Commits and pushes by the agent (if any) follow §2 "Git & Commits": feature branch, after a
-  green `mvn -B verify`, Conventional Commits, no force-push, no tags.
+  green `./mvnw -B verify`, Conventional Commits, no force-push, no tags.
 - [ ] No temporary files, debug output, commented-out code, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —
   remove them once the corresponding spec has been folded into `README.md`/fixtures).
