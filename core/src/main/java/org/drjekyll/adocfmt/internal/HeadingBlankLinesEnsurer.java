@@ -20,7 +20,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
+import org.drjekyll.adocfmt.internal.block.SetextUnderlineDetector;
 
 /**
  * Ensures that every section heading is surrounded by exactly one blank line.

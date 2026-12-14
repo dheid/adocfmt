@@ -15,6 +15,8 @@
     <!-- Tests restore file permissions and the System streams with try/finally, next to the
          lines that change them. -->
     <exclude name="ControlFlowInTest"/>
+    <!-- Configured below. -->
+    <exclude name="LooseCoupling"/>
   </rule>
   <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables">
     <properties>
@@ -36,6 +38,19 @@
                 value="./ancestor-or-self::CompilationUnit[PackageDeclaration[@Name=&apos;org.drjekyll.adocfmt.cli&apos;]]"/>
     </properties>
   </rule>
+  <rule ref="category/java/bestpractices.xml/LooseCoupling">
+    <properties>
+      <!-- False positive: the name only looks like a collection; it is what ArchUnit passes in. -->
+      <property name="allowedTypes" value="com.tngtech.archunit.core.domain.JavaClasses"/>
+    </properties>
+  </rule>
+  <rule ref="category/java/errorprone.xml/TestClassWithoutTestCases">
+    <properties>
+      <!-- False positive: PMD does not know the @ArchTest annotation. -->
+      <property name="violationSuppressXPath"
+                value="./self::ClassDeclaration[.//Annotation[@SimpleName=&apos;ArchTest&apos;]]"/>
+    </properties>
+  </rule>
   <rule ref="category/java/errorprone.xml">
     <!-- The transformers parse text: a named constant for '\r' or '=' reads worse than the
          character itself. -->
@@ -44,6 +59,7 @@
          handling. -->
     <exclude name="NullAssignment"/>
     <!-- Configured below. -->
+    <exclude name="TestClassWithoutTestCases"/>
     <exclude name="AssignmentInOperand"/>
     <!-- Configured below. -->
     <exclude name="AvoidDuplicateLiterals"/>

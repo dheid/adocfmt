@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import org.drjekyll.adocfmt.internal.setext.SetextUnderlineDetector;
 
 /**
  * Takes the content of verbatim blocks out of a document and puts it back afterwards, so that no
