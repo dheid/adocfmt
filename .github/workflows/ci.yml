@@ -34,24 +34,60 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Detect documentation-only change
+        # Sets docs-only=true only when every file of the pull request is clearly documentation; the
+        # expensive steps are then skipped with step conditions, so the required checks still report.
+        # Everything else is code, also when the lookup fails. Renames count with both names.
+        id: change
+        if: github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          docs_only=false
+          # The API lists at most 3000 files of a pull request.
+          if [ "$CHANGED_FILES" -le 3000 ] &&
+            files=$(gh api --paginate "repos/$REPO/pulls/$PR_NUMBER/files" --jq '.[] | .filename, .previous_filename // empty') &&
+            [ -n "$files" ]; then
+            docs_only=true
+            while IFS= read -r file; do
+              case "${file%$'\r'}" in
+                */src/*) docs_only=false ;;
+                *.md | docs/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS) ;;
+                *) docs_only=false ;;
+              esac
+            done <<< "$files"
+          fi
+          echo "Documentation only: $docs_only"
+          echo "docs-only=$docs_only" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup-java-maven
+        # A documentation-only change still needs Java on Linux, to check the Markdown format.
+        if: steps.change.outputs.docs-only != 'true' || matrix.os == 'ubuntu-latest'
+      - name: Check the Markdown format
+        # README.md is part of the specification, so its format is checked without the full build.
+        if: steps.change.outputs.docs-only == 'true' && matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: ./mvnw -B -ntp -N spotless:check -DspotlessFiles='.*\.md'
       - name: Build, test, format and check coverage
-        if: matrix.os == 'ubuntu-latest'
+        if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: ./mvnw -B -ntp verify
       - name: Check the shell scripts
-        if: matrix.os == 'ubuntu-latest'
+        if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: shellcheck pre-commit/adocfmt.sh cli/adocfmt-launcher.sh
       - name: Build and test
         # Formatting and coverage give the same result on every system, so only Linux runs them.
         # Windows needs mvnw.cmd: its Git Bash has no unzip, so ./mvnw would download the tar.gz and
         # reject it, because distributionSha256Sum is the checksum of the zip.
-        if: matrix.os != 'ubuntu-latest'
+        if: steps.change.outputs.docs-only != 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
         run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
       - uses: dorny/test-reporter@v3
-        if: always()
+        if: always() && steps.change.outputs.docs-only != 'true'
         with:
           name: JUnit Tests (${{ matrix.os }})
           path: "**/target/surefire-reports/TEST-*.xml"
@@ -65,7 +101,7 @@ jobs:
           retention-days: 5
           if-no-files-found: ignore
       - name: Add coverage summary
-        if: always() && matrix.os == 'ubuntu-latest'
+        if: always() && steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         shell: bash
         run: |
           shopt -s nullglob
@@ -93,7 +129,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - uses: madrapps/jacoco-report@v1.8.0
-        if: matrix.os == 'ubuntu-latest'
+        if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         with:
           paths: ${{ github.workspace }}/**/target/site/jacoco/jacoco.xml
           token: ${{ secrets.GITHUB_TOKEN }}

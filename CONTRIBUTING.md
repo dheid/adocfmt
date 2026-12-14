@@ -28,6 +28,8 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 6. **Use a Conventional Commit PR title**, such as `fix: keep tables with text before the first cell`. PRs are squash-merged, so the title becomes the commit message, and [Release Please](https://github.com/googleapis/release-please) builds the version and `CHANGELOG.md` from it. Do not edit `CHANGELOG.md` by hand.
 7. **Mark breaking changes**: any change to formatting output is breaking (see *Versioning* in the README), even a bug fix. Use `!` after the type (`fix!: …`) or a `BREAKING CHANGE:` footer that says what changes for `--check` users.
 
+A pull request that changes only Markdown, `docs/`, issue templates or `CODEOWNERS` skips the build and tests in CI; CI then only checks the Markdown format (`./mvnw verify` formats it locally).
+
 ### Protection of `main`
 
 A repository ruleset protects `main`:
