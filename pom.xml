@@ -225,6 +225,13 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
         <version>3.7.0</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>extra-enforcer-rules</artifactId>
+            <version>1.13.0</version>
+          </dependency>
+        </dependencies>
         <executions>
           <execution>
             <id>enforce-build-rules</id>
@@ -245,6 +252,26 @@
                 <banDuplicatePomDependencyVersions/>
                 <banDynamicVersions/>
                 <reactorModuleConvergence/>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- Users run on Java 17: fail if a runtime dependency (everything the shaded cli jar
+                 contains) needs a newer Java. Bound to verify, after the reactor jars exist. -->
+            <id>enforce-bytecode-version</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <phase>verify</phase>
+            <configuration>
+              <rules>
+                <enforceBytecodeVersion>
+                  <maxJdkVersion>${maven.compiler.release}</maxJdkVersion>
+                  <ignoredScopes>
+                    <ignoredScope>test</ignoredScope>
+                    <ignoredScope>provided</ignoredScope>
+                  </ignoredScopes>
+                </enforceBytecodeVersion>
               </rules>
             </configuration>
           </execution>

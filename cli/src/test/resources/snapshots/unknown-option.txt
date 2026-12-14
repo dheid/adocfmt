@@ -1,0 +1,5 @@
+exit status: 2
+--- stdout ---
+--- stderr ---
+Unknown option: '--no-such-option'
+Possible solutions: --normalize-setext-headings, --normalize-block-delimiters, --normalize-list-bullets, -nolm, --normalize-ordered-list-markers
