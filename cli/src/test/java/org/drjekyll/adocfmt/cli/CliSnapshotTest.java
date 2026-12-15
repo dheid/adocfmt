@@ -97,7 +97,7 @@ class CliSnapshotTest {
       System.setOut(originalOut);
       System.setErr(originalErr);
     }
-    // The version changes with every release.
+    // The version changes with every release, the Java runtime with every machine.
     return ("exit status: "
             + status
             + "\n--- stdout ---\n"
@@ -105,7 +105,8 @@ class CliSnapshotTest {
             + "--- stderr ---\n"
             + err.toString(StandardCharsets.UTF_8))
         .replace("\r\n", "\n")
-        .replaceAll("(?m)^\\d+\\.\\d+\\.\\d+(-SNAPSHOT)?$", "<version>");
+        .replaceAll("(?m)^adocfmt \\d+\\.\\d+\\.\\d+(-SNAPSHOT)?$", "adocfmt <version>")
+        .replaceAll("(?m)^Java .+$", "Java <runtime>");
   }
 
   private static void setProperty(String name, String value) {

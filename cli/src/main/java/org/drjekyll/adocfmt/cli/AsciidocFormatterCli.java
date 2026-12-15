@@ -46,7 +46,7 @@ import picocli.CommandLine.Spec;
 @Command(
     name = "adocfmt",
     mixinStandardHelpOptions = true,
-    version = "0.3.2", // x-release-please-version
+    versionProvider = VersionProvider.class,
     description = "An opinionated AsciiDoc formatter.",
     exitCodeOnExecutionException = 2)
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
