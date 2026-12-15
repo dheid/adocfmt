@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
+import java.util.List;
 import java.util.function.IntSupplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterAll;
@@ -70,6 +71,18 @@ class AsciidocFormatterCliTest {
   // -------------------------------------------------------------------------
   // --check
   // -------------------------------------------------------------------------
+
+  @Test
+  void checkTogetherWithWriteIsAUsageErrorThatTouchesNoFile() throws Exception {
+    Path file = writeFile("both.adoc", UNFORMATTED);
+
+    String stderr = stderrOf("-c", "-w", file.toString());
+
+    assertThat(List.of(stderr, Files.readString(file)))
+        .satisfiesExactly(
+            message -> assertThat(message).startsWith("adocfmt: ").contains("mutually exclusive"),
+            content -> assertThat(content).isEqualTo(UNFORMATTED));
+  }
 
   @Test
   void checkUnformattedFileReturnsExitCode1() throws Exception {

@@ -26,6 +26,7 @@ import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 import picocli.CommandLine;
+import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Mixin;
 import picocli.CommandLine.Model.CommandSpec;
@@ -53,16 +54,8 @@ import picocli.CommandLine.Spec;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class AsciidocFormatterCli implements Callable<Integer> {
 
-  @Option(
-      names = {"-c", "--check"},
-      description =
-          "Check if files are formatted without modifying them. Print a diff and exit with 1 if any file would change.")
-  private boolean check;
-
-  @Option(
-      names = {"-w", "--write"},
-      description = "Write formatted content back to files.")
-  private boolean write;
+  @ArgGroup(exclusive = true)
+  private final ModeOptions mode = new ModeOptions();
 
   @Option(
       names = {"-d", "--debug"},
@@ -147,7 +140,8 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     boolean anyChanged = false;
     try {
       List<Path> resolvedFiles = AsciidocFiles.expand(files);
-      FileProcessor processor = new FileProcessor(config, check, write, fileWriter, diagnostics);
+      FileProcessor processor =
+          new FileProcessor(config, mode.isCheck(), mode.isWrite(), fileWriter, diagnostics);
       for (Path file : resolvedFiles) {
         if (processor.process(file, resolvedFiles.size())) {
           anyChanged = true;
@@ -158,7 +152,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       return 2;
     }
 
-    if (check && anyChanged) {
+    if (mode.isCheck() && anyChanged) {
       return 1;
     }
 

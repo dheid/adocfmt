@@ -405,33 +405,33 @@ try (InputStream in = Files.newInputStream(path);
 ### CLI
 
 ```
-Usage: adocfmt [-cdhVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
+Usage: adocfmt [-dhV] [-c | -w] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
                [-esd[=<true|false>]] [-nbd[=<true|false>]] [-nlb[=<true|false>]]
                [-nolm[=<true|false>]] [-nsh[=<true|false>]] [-ols[=<true|false>]]
                [-rthe[=<true|false>]] [-rtrw[=<true|false>]] [-tc[=<true|false>]]
                [<files>...]
 ```
 
-|                   Option                    | Default |                                Description                                |
-|---------------------------------------------|---------|---------------------------------------------------------------------------|
-| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks      |
-| `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified |
-| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                       |
-| `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                            |
-| `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                          |
-| `-ols`, `--one-sentence-per-line`           | `true`  | One sentence per line                                                     |
-| `-nbd`, `--normalize-block-delimiters`      | `true`  | Normalise block delimiters to four characters                             |
-| `-rthe`, `--remove-trailing-header-equals`  | `true`  | Remove trailing `=` from headings                                         |
-| `-rtrw`, `--remove-trailing-whitespace`     | `true`  | Remove trailing whitespace                                                |
-| `-ehlb`, `--ensure-heading-blank-lines`     | `true`  | Ensure blank lines around headings                                        |
-| `-ft`, `--format-tables`                    | `true`  | Format AsciiDoc tables                                                    |
-| `-tl`, `--table-layout`                     | `AUTO`  | Table layout (AUTO, EXPANDED, PRESERVE)                                   |
-| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables (minimum 1)                                     |
-| `-tbl`, `--table-blank-lines`               | `ALL`   | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                       |
-| `-tc`, `--title-case`                       | `false` | Apply title case to headings                                              |
-| `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                             |
-| `-nolm`, `--normalize-ordered-list-markers` | `false` | Replace explicit numbers with `.`                                         |
-| `-esd`, `--ensure-source-delimiters`        | `false` | Add missing `----` delimiters around source blocks                        |
+|                   Option                    | Default |                                       Description                                        |
+|---------------------------------------------|---------|------------------------------------------------------------------------------------------|
+| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks                     |
+| `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified; not with `-w` |
+| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                                      |
+| `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                                           |
+| `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                                         |
+| `-ols`, `--one-sentence-per-line`           | `true`  | One sentence per line                                                                    |
+| `-nbd`, `--normalize-block-delimiters`      | `true`  | Normalise block delimiters to four characters                                            |
+| `-rthe`, `--remove-trailing-header-equals`  | `true`  | Remove trailing `=` from headings                                                        |
+| `-rtrw`, `--remove-trailing-whitespace`     | `true`  | Remove trailing whitespace                                                               |
+| `-ehlb`, `--ensure-heading-blank-lines`     | `true`  | Ensure blank lines around headings                                                       |
+| `-ft`, `--format-tables`                    | `true`  | Format AsciiDoc tables                                                                   |
+| `-tl`, `--table-layout`                     | `AUTO`  | Table layout (AUTO, EXPANDED, PRESERVE)                                                  |
+| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables (minimum 1)                                                    |
+| `-tbl`, `--table-blank-lines`               | `ALL`   | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                                      |
+| `-tc`, `--title-case`                       | `false` | Apply title case to headings                                                             |
+| `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                                            |
+| `-nolm`, `--normalize-ordered-list-markers` | `false` | Replace explicit numbers with `.`                                                        |
+| `-esd`, `--ensure-source-delimiters`        | `false` | Add missing `----` delimiters around source blocks                                       |
 
 #### Exit Codes
 
