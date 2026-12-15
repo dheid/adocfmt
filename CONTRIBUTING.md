@@ -92,9 +92,13 @@ A repository ruleset protects `main`:
 - No force pushes, no deletion, linear history.
 - Every change goes through a pull request, merged by squash or rebase, with all review threads
   resolved.
-- The `Build (ubuntu-latest)`, `Build (windows-latest)`, `Build (macos-latest)`,
-  `Analyze (java-kotlin)`, `Analyze (actions)`, `semantic-title` (PR title) and `dependency-review` checks are required,
-  and CodeQL must report no new errors, warnings or high-severity security alerts.
+- The `Build (ubuntu-latest)`, `Build (windows-latest)`, `Analyze (java-kotlin)`, `Analyze (actions)`,
+  `semantic-title` (PR title) and `dependency-review` checks are required, and CodeQL must report no new errors,
+  warnings or high-severity security alerts.
+- The `Build (macos-latest)` check is not required and does not run on pull requests: macOS runners are currently
+  unavailable and the job hangs. It was removed from the ruleset and from the pull request matrix of `ci.yml`; to
+  re-enable it, restore both.
+- Agents enable auto-merge on every pull request they open ([AGENTS.md](AGENTS.md) §2).
 - The repository admin can bypass the rules only when merging a pull request, never with a direct
   push. This is needed for Release Please pull requests: they are opened with the `GITHUB_TOKEN`,
   so the required checks do not run on them.

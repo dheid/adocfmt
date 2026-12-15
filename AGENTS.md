@@ -44,8 +44,10 @@ change silently breaks every downstream `--check` build. Specs exist to prevent 
     changes with `!` or a `BREAKING CHANGE:` footer.
   - Never rewrite published history: no `git push --force`, no rebasing or amending commits that
     were already pushed.
-  - Agents MAY merge the pull request they opened for their task, without a human review: by
-    squash, once every required check is green and every review comment is addressed.
+  - Agents MUST enable auto-merge (squash) on every pull request they open for their task, right after
+    opening it (`gh pr merge --auto --squash`, or the `set_auto_merge` tool of the desktop app). GitHub then
+    merges it without a human review once every required check is green and every review comment is
+    addressed; the agent never merges by hand. The rules below still exclude some pull requests from auto-merge.
   - Never bypass the ruleset (`gh pr merge --admin`), even if the token in use allows it.
   - Never merge a Release Please pull request (it publishes a release) or a pull request that
     needs a manual step by the maintainer first, such as creating a secret.
@@ -156,7 +158,8 @@ is ambiguous as described under "No Speculation".
    imperative mood, a body that explains why.
 10. **Open the pull request** against `main`. The title follows Conventional Commits too, because the squash commit
     takes it; the allowed types are listed in `.github/workflows/pr-title.yml`. Fill in
-    `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` does not apply it by itself).
+    `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` does not apply it by itself). Then enable auto-merge
+    (§2 "Git & Commits").
 11. **Before pushing more to an earlier pull request,** check that it was not merged already, because a merge deletes
     its branch and a push recreates it on `origin`: `test "$(gh api repos/dheid/adocfmt/pulls/<n> --jq .merged)" =
     false && git push`. If it was merged, start a new branch from `origin/main`. In Claude Code, `.claude/settings.json` enforces this with the
@@ -176,8 +179,8 @@ is ambiguous as described under "No Speculation".
 - **Tests:** JUnit 5 + AssertJ, AsciidoctorJ (test-only, for semantic HTML-equivalence assertions), coverage via
   JaCoCo.
 - **Formatting:** Spotless: Google Java Format, `sortPom`, flexmark for `*.md`.
-- **CI:** `.github/workflows/ci.yml` runs `./mvnw -B verify` for every pull request on Linux, Windows and macOS (Linux
-  only on `main`) plus `shellcheck`; also CodeQL, dependency review, the PR title check, OpenSSF Scorecard and Release
+- **CI:** `.github/workflows/ci.yml` runs `./mvnw -B verify` for every pull request on Linux and Windows (macOS is
+  switched off for pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md#protection-of-main); Linux only on `main`) plus `shellcheck`; also CodeQL, dependency review, the PR title check, OpenSSF Scorecard and Release
   Please (`.github/workflows/`). On Linux, any warning of Maven, a plugin or the JVM in the build log (`[WARNING]`,
   `WARNING:`, `VM warning:`) fails the build, so fix every warning a local build prints.
 - **Main class:** `org.drjekyll.adocfmt.cli.AsciidocFormatterCli`; the runnable jar is `cli/target/adocfmt.jar`.
@@ -373,8 +376,8 @@ A task is considered complete ONLY when:
   `docs/SUPPLY_CHAIN.md`.
 - [ ] Every issue the agent created or worked on has one label from each label category and a
   milestone (see §7).
-- [ ] Commits, pushes and merges by the agent (if any) follow §2 "Git & Commits": feature branch, after the
-  checks of §5 "Before a commit", Conventional Commits, no force-push, no tags.
+- [ ] Commits, pushes and merges by the agent follow §2 "Git & Commits": feature branch, after the
+  checks of §5 "Before a commit", Conventional Commits, no force-push, no tags, auto-merge enabled on the pull request.
 - [ ] The diff is minimal and focused: one logical change per commit, no dead code, no commented-out code.
 - [ ] No temporary files, debug output, or scratch spec drafts remain in
   the codebase (scratch `spec_draft.md` files are working documents, not deliverables —

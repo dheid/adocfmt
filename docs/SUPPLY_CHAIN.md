@@ -39,13 +39,13 @@ or release files.
 - **License**: `LICENSE` stays untouched (Apache-2.0); new files and dependencies must be compatible with it.
 - **Dependency-Update-Tool**: `.github/dependabot.yml` covers Maven, GitHub Actions and every composite action
   directory. Add new ones there in the same change.
-- **CI-Tests**: every pull request is built and tested on Linux, Windows and macOS; never merge with a red check.
+- **CI-Tests**: every pull request is built and tested on Linux and Windows (macOS is switched off, see "Protection of `main`" in [CONTRIBUTING.md](../CONTRIBUTING.md)); never merge with a red check.
 - **Branch-Protection** ([#58](https://github.com/dheid/adocfmt/issues/58)): everything reaches `main` through a pull
   request; never push to `main` or weaken the ruleset (see "Protection of `main`" in
   [CONTRIBUTING.md](../CONTRIBUTING.md)). If a required check is renamed, update the ruleset in the same change and tell
   the maintainer.
 - **Code-Review** ([#65](https://github.com/dheid/adocfmt/issues/65)): agents never approve pull requests; they merge
-  their own only under the rules of [AGENTS.md](../AGENTS.md) §2. Merges without approval keep this check low, which is
+  their own only by enabling auto-merge under the rules of [AGENTS.md](../AGENTS.md) §2. Merges without approval keep this check low, which is
   accepted. Keep `.github/CODEOWNERS` current. Dependabot pull requests are merged automatically and must stay that way
   (see "Dependabot pull requests" in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
