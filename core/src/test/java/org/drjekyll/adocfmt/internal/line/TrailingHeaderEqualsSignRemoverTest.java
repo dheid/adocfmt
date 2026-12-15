@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TrailingHeaderEqualsSignRemoverTest {
 
@@ -99,5 +101,13 @@ class TrailingHeaderEqualsSignRemoverTest {
               cfg.removeTrailingHeaderEqualsSign(true);
             });
     assertThat(output).isEqualTo("== Title\r\n\r\nBody.\r\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void removesTrailingEqualsFromHeadingWithLineSeparator(int codePoint) {
+    String separator = Character.toString(codePoint);
+    assertThat(apply("== Heading" + separator + "with separator =="))
+        .isEqualTo("== Heading" + separator + "with separator\n");
   }
 }

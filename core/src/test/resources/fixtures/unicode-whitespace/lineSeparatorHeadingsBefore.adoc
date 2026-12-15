@@ -1,0 +1,13 @@
+= Document
+
+Intro.
+
+== Heading 2028 with separator ==
+1. Item.
+2. Item.
+
+=== Heading 2029 with separator
+- Item.
+
+== Heading 0085 withseparator
+Text.

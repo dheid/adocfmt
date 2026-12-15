@@ -146,4 +146,13 @@ class OrderedListMarkerNormalizerTest {
   void numberedListItemOutsideParagraphConverted(String input, String expected) {
     assertThat(apply(input.translateEscapes())).isEqualTo(expected.translateEscapes());
   }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void numberedItemAfterHeadingWithLineSeparatorConverted(int codePoint) {
+    String separator = Character.toString(codePoint);
+    String heading = "== Heading" + separator + "with separator\n";
+
+    assertThat(apply(heading + "1. item")).isEqualTo(heading + ". item\n");
+  }
 }

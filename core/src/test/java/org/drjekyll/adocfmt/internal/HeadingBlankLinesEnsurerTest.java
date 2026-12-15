@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class HeadingBlankLinesEnsurerTest {
 
@@ -94,5 +96,16 @@ class HeadingBlankLinesEnsurerTest {
     String once = apply(input);
     String twice = apply(once);
     assertThat(twice).isEqualTo(once);
+  }
+
+  // Asciidoctor treats line and paragraph separators as ordinary characters of a title.
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void blankLinesAddedAroundHeadingWithLineSeparator(int codePoint) {
+    String separator = Character.toString(codePoint);
+    String heading = "== Heading" + separator + "with separator";
+
+    assertThat(apply("Text.\n" + heading + "\nParagraph."))
+        .isEqualTo("Text.\n\n" + heading + "\n\nParagraph.\n");
   }
 }

@@ -17,10 +17,18 @@ package org.drjekyll.adocfmt.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
 import java.util.regex.Matcher;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SectionHeadingMatcherTest {
+
+  private static Optional<String> title(String line) {
+    Matcher matcher = SectionHeadingMatcher.createSectionHeadingMatcher(line);
+    return matcher.matches() ? Optional.of(matcher.group(2)) : Optional.empty();
+  }
 
   @Test
   void matchesLevel1Heading() {
@@ -85,5 +93,29 @@ class SectionHeadingMatcherTest {
     Matcher m = SectionHeadingMatcher.createSectionHeadingMatcher("=== Getting Started Guide");
     assertThat(m.matches()).isTrue();
     assertThat(m.group(2)).isEqualTo("Getting Started Guide");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void lineSeparatorIsPartOfTitle(int codePoint) {
+    String separator = Character.toString(codePoint);
+    assertThat(title("== A" + separator + "B")).contains("A" + separator + "B");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void lineSeparatorAtEndIsKeptInTitle(int codePoint) {
+    String separator = Character.toString(codePoint);
+    assertThat(title("== Title" + separator)).contains("Title" + separator);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void doesNotMatchLineSeparatorInsteadOfSpace(int codePoint) {
+    String separator = Character.toString(codePoint);
+    assertThat(
+            SectionHeadingMatcher.createSectionHeadingMatcher("==" + separator + "Heading")
+                .matches())
+        .isFalse();
   }
 }

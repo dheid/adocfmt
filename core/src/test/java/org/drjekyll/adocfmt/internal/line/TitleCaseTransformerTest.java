@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TitleCaseTransformerTest {
 
@@ -170,5 +172,13 @@ class TitleCaseTransformerTest {
   void headingWithNumericWordPreservesIt() {
     // "42" has no letters → firstLetter == -1 → return word unchanged
     assertThat(apply("== Step 42 Done")).isEqualTo("== Step 42 Done\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void titleCasesHeadingWithLineSeparator(int codePoint) {
+    String separator = Character.toString(codePoint);
+    assertThat(apply("== the heading" + separator + "with separator"))
+        .isEqualTo("== The Heading" + separator + "with Separator\n");
   }
 }
