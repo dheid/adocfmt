@@ -177,26 +177,55 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       return handleStdin(config, diagnostics);
     }
 
-    boolean anyChanged = false;
-    try {
-      List<Path> resolvedFiles = AsciidocFiles.expand(files);
-      FileProcessor processor =
-          new FileProcessor(config, mode.isCheck(), mode.isWrite(), fileWriter, diagnostics);
-      for (Path file : resolvedFiles) {
-        if (processor.process(file, resolvedFiles.size())) {
-          anyChanged = true;
-        }
+    return processFiles(config, diagnostics);
+  }
+
+  private int processFiles(AsciidocFormatterConfig config, Diagnostics diagnostics) {
+    List<FileProcessingException> failures = new ArrayList<>();
+    List<Path> resolvedFiles = AsciidocFiles.expand(files, failures);
+    FileProcessor processor =
+        new FileProcessor(config, mode.isCheck(), mode.isWrite(), fileWriter, diagnostics);
+    List<PreparedFile> prepared = new ArrayList<>();
+    for (Path file : resolvedFiles) {
+      try {
+        prepared.add(processor.prepare(file));
+      } catch (FileProcessingException e) {
+        failures.add(e);
       }
-    } catch (FileProcessingException e) {
-      diagnostics.expectedError(e.errorLine(), e.getCause());
-      return 2;
+    }
+    // Nothing is written unless every operand is valid (CLI-ROB-1).
+    if (mode.isWrite() && !failures.isEmpty()) {
+      return report(failures, diagnostics);
     }
 
-    if (mode.isCheck() && anyChanged) {
-      return 1;
+    boolean anyChanged = applyAll(processor, prepared, resolvedFiles.size(), failures);
+    if (!failures.isEmpty()) {
+      return report(failures, diagnostics);
     }
+    return mode.isCheck() && anyChanged ? 1 : 0;
+  }
 
-    return 0;
+  private static boolean applyAll(
+      FileProcessor processor,
+      List<PreparedFile> prepared,
+      int totalFiles,
+      List<FileProcessingException> failures) {
+    boolean anyChanged = false;
+    for (PreparedFile file : prepared) {
+      try {
+        anyChanged |= processor.apply(file, totalFiles);
+      } catch (FileProcessingException e) {
+        failures.add(e);
+      }
+    }
+    return anyChanged;
+  }
+
+  private static int report(List<FileProcessingException> failures, Diagnostics diagnostics) {
+    for (FileProcessingException failure : failures) {
+      diagnostics.expectedError(failure.errorLine(), failure.getCause());
+    }
+    return 2;
   }
 
   private AsciidocFormatterConfig createConfig(int maxLineWidth) {

@@ -531,10 +531,53 @@ class AsciidocFormatterCliTest {
   }
 
   @Test
-  void firstInvalidFileStopsProcessingAndReturnsExitCode2() throws Exception {
+  void invalidFileDoesNotStopCheckOfTheOtherFiles() throws Exception {
     Path missing = tempDir.resolve("missing.adoc");
-    Path valid = writeFile("valid.adoc", FORMATTED);
-    assertThat(execute(missing.toString(), valid.toString())).isEqualTo(2);
+    Path unformatted = writeFile("unformatted.adoc", UNFORMATTED);
+    ByteArrayOutputStream stdout =
+        captureStdout(() ->
+            assertThat(execute("--check", missing.toString(), unformatted.toString()))
+                .isEqualTo(2));
+    assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("unformatted.adoc");
+  }
+
+  @Test
+  void everyInvalidFileIsReportedOnce() throws Exception {
+    Path first = tempDir.resolve("first.adoc");
+    Path second = tempDir.resolve("second.adoc");
+    ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+    int exitCode =
+        captureStderr(stderr, () -> execute("--check", first.toString(), second.toString()));
+    assertThat(exitCode).isEqualTo(2);
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
+        .isEqualTo(
+            "adocfmt: "
+                + first
+                + ": No such file or directory"
+                + System.lineSeparator()
+                + "adocfmt: "
+                + second
+                + ": No such file or directory"
+                + System.lineSeparator());
+  }
+
+  @Test
+  void writeWithInvalidFileWritesNoFile() throws Exception {
+    Path missing = tempDir.resolve("missing.adoc");
+    Path unformatted = writeFile("unformatted.adoc", UNFORMATTED);
+    assertThat(execute("-w", missing.toString(), unformatted.toString())).isEqualTo(2);
+    assertThat(Files.readString(unformatted)).isEqualTo(UNFORMATTED);
+  }
+
+  @Test
+  void missingOperandDoesNotHideTheOtherOperandsOfADirectoryWalk() throws Exception {
+    Path missing = tempDir.resolve("missing.adoc");
+    Path dir = Files.createDirectory(tempDir.resolve("docs"));
+    writeFileIn(dir, "a.adoc", UNFORMATTED);
+    ByteArrayOutputStream stdout =
+        captureStdout(
+            () -> assertThat(execute("--check", missing.toString(), dir.toString())).isEqualTo(2));
+    assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("a.adoc");
   }
 
   @Test

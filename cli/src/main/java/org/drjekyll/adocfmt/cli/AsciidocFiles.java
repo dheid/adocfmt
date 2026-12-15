@@ -31,8 +31,14 @@ final class AsciidocFiles {
 
   private AsciidocFiles() {}
 
-  /** Replaces every directory in {@code paths} by the AsciiDoc files below it. */
-  static List<Path> expand(List<Path> paths) throws FileProcessingException {
+  /**
+   * Replaces every directory in {@code paths} by the AsciiDoc files below it.
+   *
+   * @param paths the operands
+   * @param failures receives one failure for every directory that cannot be walked; the other
+   *     operands are expanded nevertheless
+   */
+  static List<Path> expand(List<Path> paths, List<FileProcessingException> failures) {
     List<Path> result = new ArrayList<>();
     for (Path path : paths) {
       if (Files.isDirectory(path)) {
@@ -44,9 +50,9 @@ final class AsciidocFiles {
               .sorted()
               .forEach(result::add);
         } catch (UncheckedIOException e) {
-          throw walkFailure(e, path);
+          failures.add(walkFailure(e, path));
         } catch (IOException e) {
-          throw walkFailure(e, path);
+          failures.add(walkFailure(e, path));
         }
       } else {
         result.add(path);
