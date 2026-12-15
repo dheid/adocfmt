@@ -56,6 +56,9 @@ class AsciidocFormatterTest {
           .tableLayout(TableLayout.AUTO)
           .build();
 
+  private static final AsciidocFormatterConfig SOURCE_DELIMITERS =
+      AsciidocFormatterConfig.builder().ensureSourceDelimiters(true).build();
+
   // -------------------------------------------------------------------------
   // format(String)
   // -------------------------------------------------------------------------
@@ -351,6 +354,33 @@ class AsciidocFormatterTest {
             .normalizeBlockDelimiters(true)
             .removeTrailingHeaderEqualsSign(true)
             .build());
+  }
+
+  @Test
+  void sourceDelimitersFollowBlockMetadata() throws Exception {
+    testResource(
+        "fixtures/source/blockMetadataBefore.adoc",
+        "fixtures/source/blockMetadataAfter.adoc",
+        SOURCE_DELIMITERS);
+  }
+
+  @Test
+  void sourceDelimitersAfterBlockMetadataAreIdempotent() throws Exception {
+    AsciidocFormatter formatter = new AsciidocFormatter(SOURCE_DELIMITERS);
+    String output = formatter.format(readResource("fixtures/source/blockMetadataBefore.adoc"));
+
+    assertThat(formatter.format(output)).isEqualTo(output);
+  }
+
+  @Test
+  void sourceDelimitersAfterBlockMetadataPreserveSemantics() throws Exception {
+    String input = readResource("fixtures/source/blockMetadataBefore.adoc");
+    String output = new AsciidocFormatter(SOURCE_DELIMITERS).format(input);
+    try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
+      Options options = Options.builder().safe(SafeMode.SAFE).standalone(false).build();
+      assertThat(normalizeHtml(asciidoctor.convert(output, options)))
+          .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
+    }
   }
 
   @Test

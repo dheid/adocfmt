@@ -32,7 +32,8 @@ import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
  *
  * <p>When a source or listing attribute line is immediately followed by code without block
  * delimiters, an opening {@code ----} is inserted before the code and a closing {@code ----} after
- * the last non-blank line. Lines already inside a delimited block are left untouched.
+ * the last non-blank line. Block titles and line comments between the attribute line and the code
+ * stay above the opening delimiter. Lines already inside a delimited block are left untouched.
  */
 @RequiredArgsConstructor
 public class SourceDelimiter implements Runnable {
@@ -43,6 +44,12 @@ public class SourceDelimiter implements Runnable {
   // [source%linenums,java], [source#id,java], etc.
   private static final Pattern SOURCE_BLOCK_ATTR =
       Pattern.compile("^\\[(source|listing)[,\\]%#].*");
+
+  // Block title as Asciidoctor reads it: ".Title" or "..Title", but not ". item" or "..."
+  private static final Pattern BLOCK_TITLE = Pattern.compile("\\.\\.?[^ \\t.].*");
+
+  // Line comment: "//" not followed by a third slash
+  private static final Pattern COMMENT_LINE = Pattern.compile("//(?:[^/].*)?");
 
   /** Performs the source-delimiter insertion transformation. */
   @Override
@@ -70,7 +77,7 @@ public class SourceDelimiter implements Runnable {
       result.add(line);
       i++;
       if (SOURCE_BLOCK_ATTR.matcher(line).matches()) {
-        i = appendSourceBlock(result, bt, i);
+        i = appendSourceBlock(result, i);
       }
     }
     lines.clear();
@@ -81,27 +88,35 @@ public class SourceDelimiter implements Runnable {
    * Handles the lines after a source attribute line, from {@code start} on, and returns the index
    * of the first line not appended.
    */
-  private int appendSourceBlock(Collection<String> result, BlockTracker bt, int start) {
-    if (start >= lines.size()) {
+  private int appendSourceBlock(Collection<String> result, int start) {
+    int code = start;
+    while (code < lines.size() && isTitleOrComment(lines.get(code))) {
+      code++;
+    }
+    // an existing delimiter is opened by the caller like any other
+    if (code >= lines.size()
+        || BlockDelimiter.isBlockDelimiter(lines.get(code))
+        || isLeftAlone(lines.get(code))) {
       return start;
     }
-    String first = lines.get(start);
-    if (BlockDelimiter.isBlockDelimiter(first)) {
-      result.add(first);
-      bt.open(first);
-      return start + 1;
-    }
-    if (isLeftAlone(first)) {
-      return start;
-    }
+    result.addAll(lines.subList(start, code));
     result.add("----");
-    int i = start;
+    int i = code;
     while (i < lines.size() && !AsciiWhitespace.isBlank(lines.get(i))) {
       result.add(lines.get(i));
       i++;
     }
     result.add("----");
     return i;
+  }
+
+  // Block titles and line comments belong to the block metadata, which precedes the delimiter.
+  // Placeholders look like line comments but stand for content.
+  private static boolean isTitleOrComment(String line) {
+    return BLOCK_TITLE.matcher(line).matches()
+        || (COMMENT_LINE.matcher(line).matches()
+            && !VerbatimBlocks.isPlaceholder(line)
+            && !FormattingOffRegions.isPlaceholder(line));
   }
 
   // Open blocks, extracted verbatim content, regions not to be formatted and further attribute
