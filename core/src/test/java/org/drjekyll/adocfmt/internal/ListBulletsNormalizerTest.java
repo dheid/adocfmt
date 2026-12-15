@@ -118,4 +118,12 @@ class ListBulletsNormalizerTest {
 
     assertThat(apply(heading + "- item")).isEqualTo(heading + "* item\n");
   }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void dashItemAfterBlockTitleWithLineSeparatorConverted(int codePoint) {
+    String title = ".Title" + Character.toString(codePoint) + "more\n";
+
+    assertThat(apply(title + "- item")).isEqualTo(title + "* item\n");
+  }
 }

@@ -66,7 +66,8 @@ class VerbatimBlocksTest {
         "emptyBlock",
         "sourceBeforeLongDelimiters",
         "unclosedNestedDelimiter",
-        "nestedInCompounds"
+        "nestedInCompounds",
+        "lineSeparatorMetadata"
       })
   void keepsVerbatimContent(String name) throws IOException, UnsupportedLineEndingException {
     String input = readFixture(name);

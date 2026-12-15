@@ -40,8 +40,8 @@ The following transformations are available (default state shown):
 - **Trailing Newline:** Formatted output always ends with exactly one newline.
 
 Only space, tab, vertical tab, form feed, carriage return and line feed count as whitespace, as in Asciidoctor.
-Every other character, such as the ideographic space (U+3000) or the line separator (U+2028), is content and is never
-removed or replaced by a line break.
+Every other character, such as the ideographic space (U+3000) or the line separator (U+2028), is content: it is never
+removed, never ends a line and is never replaced by a line break.
 
 ## Code Style
 

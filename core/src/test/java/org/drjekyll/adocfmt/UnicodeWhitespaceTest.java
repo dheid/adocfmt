@@ -54,7 +54,8 @@ class UnicodeWhitespaceTest {
         Arguments.of("unicodeSpaces", allOptions),
         Arguments.of("tabs", allOptions),
         Arguments.of("byteOrderMark", allOptions),
-        Arguments.of("lineSeparatorHeadings", allOptions));
+        Arguments.of("lineSeparatorHeadings", allOptions),
+        Arguments.of("lineSeparatorMetadata", allOptions));
   }
 
   private static AsciidocFormatterConfig.AsciidocFormatterConfigBuilder allOptionsBuilder() {

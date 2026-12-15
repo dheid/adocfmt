@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SourceDelimiterTest {
 
@@ -99,5 +101,14 @@ class SourceDelimiterTest {
   void sourceBlockWithIdShorthandGetsWrapped() {
     assertThat(apply("[source#intro,java]\npublic void foo() {}"))
         .isEqualTo("[source#intro,java]\n----\npublic void foo() {}\n----\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void sourceBlockWithLineSeparatorInAttributesGetsWrapped(int codePoint) {
+    String attributes = "[source,java,title=\"One" + Character.toString(codePoint) + "Two\"]\n";
+
+    assertThat(apply(attributes + "public void foo() {}"))
+        .isEqualTo(attributes + "----\npublic void foo() {}\n----\n");
   }
 }

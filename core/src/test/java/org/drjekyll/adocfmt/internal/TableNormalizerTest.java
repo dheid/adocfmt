@@ -13,8 +13,13 @@ import org.drjekyll.adocfmt.TableBlankLines;
 import org.drjekyll.adocfmt.TableLayout;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TableNormalizerTest {
+
+  private static final AsciidocFormatterConfig EXPANDED =
+      AsciidocFormatterConfig.builder().tableLayout(TableLayout.EXPANDED).build();
 
   @Test
   void alignsSimpleTable() {
@@ -176,5 +181,22 @@ class TableNormalizerTest {
 
   private static String normalizeHtml(String html) {
     return html.replaceAll("\\s+", " ").trim();
+  }
+
+  // Asciidoctor treats line and paragraph separators as ordinary characters of a line.
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void readsColumnsBeforeTitleWithLineSeparator(int codePoint) {
+    String head = "[cols=\"1,1\"]\n.Title" + Character.toString(codePoint) + "more\n|===\n";
+
+    assertThat(apply(head + "| A | B\n|===", EXPANDED)).isEqualTo(head + "| A\n| B\n|===");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void readsColumnsFromAttributeLineWithLineSeparator(int codePoint) {
+    String head = "[cols=\"1,1\",role=\"a" + Character.toString(codePoint) + "b\"]\n|===\n";
+
+    assertThat(apply(head + "| A | B\n|===", EXPANDED)).isEqualTo(head + "| A\n| B\n|===");
   }
 }
