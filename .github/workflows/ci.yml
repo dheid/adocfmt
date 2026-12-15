@@ -58,7 +58,7 @@ jobs:
             while IFS= read -r file; do
               case "${file%$'\r'}" in
                 */src/*) docs_only=false ;;
-                *.md | docs/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS) ;;
+                *.md | docs/* | _config.yml | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS) ;;
                 *) docs_only=false ;;
               esac
             done <<< "$files"
