@@ -33,7 +33,7 @@ jobs:
       # Uploading the SpotBugs findings to code scanning.
       security-events: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Detect documentation-only change
@@ -102,7 +102,7 @@ jobs:
         if: steps.change.outputs.docs-only != 'true' && matrix.os != 'ubuntu-latest'
         shell: bash
         run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
-      - uses: dorny/test-reporter@v3
+      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: always() && steps.change.outputs.docs-only != 'true'
         with:
           name: JUnit Tests (${{ matrix.os }})
@@ -187,16 +187,16 @@ jobs:
           path: target/module-coverage
           if-no-files-found: error
           retention-days: 30
-      - uses: madrapps/jacoco-report@v1.8.0
+      - uses: madrapps/jacoco-report@e51ce1f46f7f8b5331593f935e59cbaf44b84920 # v1.8.0
         if: steps.change.outputs.docs-only != 'true' && matrix.os == 'ubuntu-latest'
         with:
           paths: ${{ github.workspace }}/**/target/site/jacoco/jacoco.xml
           token: ${{ secrets.GITHUB_TOKEN }}
           min-coverage-overall: 80
           min-coverage-changed-files: 80
-      - uses: actions/configure-pages@v6
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.ref == 'refs/heads/main'
-      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         if: github.ref == 'refs/heads/main'
         with:
           destination: ./page
@@ -204,7 +204,7 @@ jobs:
         shell: bash
         run: |
           cp -r page/. _site/
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.ref == 'refs/heads/main'
 
   coverage-badge:
@@ -258,4 +258,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
