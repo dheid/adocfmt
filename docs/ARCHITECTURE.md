@@ -41,7 +41,7 @@ the verbatim content back.
 | 5c | `TitleCaseTransformer`            | `titleCase`                              | Title case (ICU, locale-sensitive).        |
 | 6  | `OrderedListMarkerNormalizer`     | `normalizeOrderedListMarkers`            | `1.` to `.`, not in paragraphs.            |
 | 7  | `HeadingBlankLinesEnsurer`        | `ensureHeadingBlankLines`                | One blank line around headings.            |
-| 8  | `ListBulletsNormalizer`           | `normalizeListBullets`                   | `-` to `*`.                                |
+| 8  | `ListBulletsNormalizer`           | `normalizeListBullets`, `listBullet`     | `-` to `*` or `*` to `-`, not in nesting.  |
 | 9  | `OneSentencePerLineApplier`       | `oneSentencePerLine`                     | One sentence per line.                     |
 | 10 | `BlankLinesCollapser`             | `collapseConsecutiveBlankLines`          | Collapses runs of blank lines, everywhere. |
 

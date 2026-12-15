@@ -16,6 +16,7 @@
 package org.drjekyll.adocfmt.cli;
 
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
+import org.drjekyll.adocfmt.ListBullet;
 import picocli.CommandLine.Option;
 
 /** The options that switch single transformations on and off. */
@@ -94,8 +95,17 @@ final class TransformationOptions {
   private boolean normalizeListBullets;
 
   @Option(
-      names = {"-nolm", "--normalize-ordered-list-markers"},
+      names = "--list-bullet",
       order = 16,
+      defaultValue = "ASTERISK",
+      description =
+          "Set the bullet for --normalize-list-bullets (ASTERISK, HYPHEN). Default:"
+              + " ${DEFAULT-VALUE}.")
+  private ListBullet listBullet;
+
+  @Option(
+      names = {"-nolm", "--normalize-ordered-list-markers"},
+      order = 17,
       defaultValue = "false",
       negatable = true,
       fallbackValue = "true",
@@ -113,7 +123,7 @@ final class TransformationOptions {
 
   @Option(
       names = {"-esd", "--ensure-source-delimiters"},
-      order = 17,
+      order = 18,
       defaultValue = "false",
       negatable = true,
       fallbackValue = "true",
@@ -130,6 +140,7 @@ final class TransformationOptions {
         .titleCase(titleCase)
         .removeTrailingWhitespace(removeTrailingWhitespace)
         .normalizeListBullets(normalizeListBullets)
+        .listBullet(listBullet)
         .normalizeOrderedListMarkers(normalizeOrderedListMarkers)
         .ensureHeadingBlankLines(ensureHeadingBlankLines)
         .ensureSourceDelimiters(ensureSourceDelimiters);

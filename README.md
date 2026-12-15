@@ -27,7 +27,7 @@ The following transformations are available (default state shown):
 | Ensure heading blank lines       | **on**  | Surround each section heading with exactly one blank line                |
 | Format tables                    | **on**  | Align table cells and format layouts                                     |
 | Title case                       | off     | Apply title-case formatting to section headings and block titles         |
-| Normalize list bullets           | off     | Normalise unordered list bullets from `- ` to `* `                       |
+| Normalize list bullets           | off     | Normalise unordered list bullets to `* ` (or `- `)                       |
 | Normalize ordered list markers   | off     | Replace explicit numbers (`1. `, `2. `) with the auto-number marker `. ` |
 | Ensure source delimiters         | off     | Wrap bare `[source]`/`[listing]` blocks in `----` delimiters             |
 
@@ -307,7 +307,7 @@ int y = 2;
 
 ### List Bullets (optional, off by default)
 
-Unordered list items use `*` as the bullet character.
+By default, unordered list items use `*` as the bullet character.
 The `-` form is converted for consistency.
 
 ```asciidoc
@@ -319,6 +319,26 @@ The `-` form is converted for consistency.
 * Item A
 * Item B
 ```
+
+With `--list-bullet=HYPHEN` (`listBullet(ListBullet.HYPHEN)`), `*` items become `-` items instead.
+`-` has only one level in AsciiDoc, so nested items keep their `**`, `***`, … markers.
+
+```asciidoc
+// Before
+* Item A
+** Nested
+* Item B
+
+// After
+- Item A
+** Nested
+- Item B
+```
+
+A list that already uses the target bullet keeps all its bullets, because there the other bullet starts a nested
+level.
+So does a list with a line such as `- - -` or `* * *`, which Asciidoctor may render as a thematic break.
+A `-` or `*` line that only continues a paragraph is not a list item and stays unchanged.
 
 ### Ordered Lists (optional, off by default)
 
@@ -443,6 +463,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
+import org.drjekyll.adocfmt.ListBullet;
 import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 
 AsciidocFormatterConfig config = AsciidocFormatterConfig.builder()
@@ -455,6 +476,7 @@ AsciidocFormatterConfig config = AsciidocFormatterConfig.builder()
         .ensureHeadingBlankLines(true)
         .titleCase(false)
         .normalizeListBullets(false)
+        .listBullet(ListBullet.ASTERISK)
         .normalizeOrderedListMarkers(false)
         .ensureSourceDelimiters(false)
         .build();
@@ -486,28 +508,29 @@ Usage: adocfmt [OPTION]... [FILE]...
 Every on/off option also has a negated form: `--no-one-sentence-per-line` switches `--one-sentence-per-line` off.
 The older `--one-sentence-per-line=false` form still works.
 
-|                   Option                    | Default |                                           Description                                            |
-|---------------------------------------------|---------|--------------------------------------------------------------------------------------------------|
-| `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified; not with `-w`         |
-| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks; needs a writable directory |
-| `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                                                   |
-| `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                                                 |
-| `-ols`, `--one-sentence-per-line`           | `true`  | One sentence per line                                                                            |
-| `-nbd`, `--normalize-block-delimiters`      | `true`  | Normalise block delimiters to four characters                                                    |
-| `-rthe`, `--remove-trailing-header-equals`  | `true`  | Remove trailing `=` from headings                                                                |
-| `-rtrw`, `--remove-trailing-whitespace`     | `true`  | Remove trailing whitespace                                                                       |
-| `-ehlb`, `--ensure-heading-blank-lines`     | `true`  | Ensure blank lines around headings                                                               |
-| `-ft`, `--format-tables`                    | `true`  | Format AsciiDoc tables                                                                           |
-| `-tl`, `--table-layout`                     | `AUTO`  | Table layout (AUTO, EXPANDED, PRESERVE)                                                          |
-| `-tmlw`, `--table-max-line-width`           | `120`   | Max line width for tables (minimum 1)                                                            |
-| `-tbl`, `--table-blank-lines`               | `ALL`   | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                                              |
-| `-tc`, `--title-case`                       | `false` | Apply title case to headings                                                                     |
-| `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                                                    |
-| `-nolm`, `--normalize-ordered-list-markers` | `false` | Replace explicit numbers with `.`                                                                |
-| `-esd`, `--ensure-source-delimiters`        | `false` | Add missing `----` delimiters around source blocks                                               |
-| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                                              |
-| `-h`, `--help`                              | --      | Show the help message and exit                                                                   |
-| `-V`, `--version`                           | --      | Print version information and exit                                                               |
+|                   Option                    |  Default   |                                           Description                                            |
+|---------------------------------------------|------------|--------------------------------------------------------------------------------------------------|
+| `-c`, `--check`                             | --         | Print a diff and exit 1 if any file would change; leaves files unmodified; not with `-w`         |
+| `-w`, `--write`                             | --         | Write formatted content back to files atomically, following symlinks; needs a writable directory |
+| `-nsh`, `--normalize-setext-headings`       | `true`     | Convert setext headings to ATX                                                                   |
+| `-cbl`, `--collapse-blank-lines`            | `true`     | Collapse consecutive blank lines                                                                 |
+| `-ols`, `--one-sentence-per-line`           | `true`     | One sentence per line                                                                            |
+| `-nbd`, `--normalize-block-delimiters`      | `true`     | Normalise block delimiters to four characters                                                    |
+| `-rthe`, `--remove-trailing-header-equals`  | `true`     | Remove trailing `=` from headings                                                                |
+| `-rtrw`, `--remove-trailing-whitespace`     | `true`     | Remove trailing whitespace                                                                       |
+| `-ehlb`, `--ensure-heading-blank-lines`     | `true`     | Ensure blank lines around headings                                                               |
+| `-ft`, `--format-tables`                    | `true`     | Format AsciiDoc tables                                                                           |
+| `-tl`, `--table-layout`                     | `AUTO`     | Table layout (AUTO, EXPANDED, PRESERVE)                                                          |
+| `-tmlw`, `--table-max-line-width`           | `120`      | Max line width for tables (minimum 1)                                                            |
+| `-tbl`, `--table-blank-lines`               | `ALL`      | Blank lines in tables (NONE, HEADER, ALL, PRESERVE)                                              |
+| `-tc`, `--title-case`                       | `false`    | Apply title case to headings                                                                     |
+| `-nlb`, `--normalize-list-bullets`          | `false`    | Normalise list bullets to the `--list-bullet`                                                    |
+| `--list-bullet`                             | `ASTERISK` | Bullet for `--normalize-list-bullets` (ASTERISK, HYPHEN)                                         |
+| `-nolm`, `--normalize-ordered-list-markers` | `false`    | Replace explicit numbers with `.`                                                                |
+| `-esd`, `--ensure-source-delimiters`        | `false`    | Add missing `----` delimiters around source blocks                                               |
+| `-d`, `--debug`                             | --         | Print stack traces and diagnostic details to stderr                                              |
+| `-h`, `--help`                              | --         | Show the help message and exit                                                                   |
+| `-V`, `--version`                           | --         | Print version information and exit                                                               |
 
 #### Exit Codes
 
@@ -574,6 +597,9 @@ adocfmt -w --no-one-sentence-per-line --no-collapse-blank-lines my.adoc
 
 # Enable optional transformations
 adocfmt -w --title-case --normalize-list-bullets my.adoc
+
+# Normalise list bullets to hyphens instead of asterisks
+adocfmt -w --normalize-list-bullets --list-bullet=HYPHEN my.adoc
 
 # Enable optional transformations using short aliases
 adocfmt -w -tc -nlb -nolm -esd my.adoc

@@ -18,6 +18,7 @@ package org.drjekyll.adocfmt.internal;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
+import org.drjekyll.adocfmt.ListBullet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -26,6 +27,11 @@ class ListBulletsNormalizerTest {
 
   private static String apply(String input) {
     return AsciidocFormatterTestSupport.apply(input, cfg -> cfg.normalizeListBullets(true));
+  }
+
+  private static String applyHyphen(String input) {
+    return AsciidocFormatterTestSupport.apply(
+        input, cfg -> cfg.normalizeListBullets(true).listBullet(ListBullet.HYPHEN));
   }
 
   @Test
@@ -125,5 +131,68 @@ class ListBulletsNormalizerTest {
     String title = ".Title" + Character.toString(codePoint) + "more\n";
 
     assertThat(apply(title + "- item")).isEqualTo(title + "* item\n");
+  }
+
+  @Test
+  void asteriskItemsConvertedToHyphen() {
+    assertThat(applyHyphen("* one\n* two")).isEqualTo("- one\n- two\n");
+  }
+
+  @Test
+  void nestedAsteriskLevelsKeptWhenConvertingToHyphen() {
+    assertThat(applyHyphen("* one\n** nested\n* two")).isEqualTo("- one\n** nested\n- two\n");
+  }
+
+  @Test
+  void listWithHyphenKeepsAsteriskItems() {
+    String input = "* one\n- nested by the other bullet\n* two\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void hyphenItemsUnchangedWhenConvertingToHyphen() {
+    String input = "- one\n- two\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void asteriskLineContinuingParagraphUnchanged() {
+    String input = "Lorem ipsum dolor sit amet\n* consectetur adipiscing elit.\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void asteriskInsideCodeBlockUntouchedWhenConvertingToHyphen() {
+    String input = "----\n* not a list item\n----\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void asteriskThematicBreakNotConvertedToHyphen() {
+    String input = "* * *\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void hyphenThematicBreakNotConvertedToAsterisk() {
+    String input = "- - -\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void listWithHyphenThematicBreakKeepsItsBullets() {
+    String input = "- one\n- - -\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void hyphenItemWithMoreThanThreeHyphensConverted() {
+    assertThat(apply("- - - -")).isEqualTo("* - - -\n");
+  }
+
+  @Test
+  void hyphenNormalizationIsIdempotent() {
+    String once = applyHyphen("* one\n** nested\n* two");
+    assertThat(applyHyphen(once)).isEqualTo(once);
   }
 }

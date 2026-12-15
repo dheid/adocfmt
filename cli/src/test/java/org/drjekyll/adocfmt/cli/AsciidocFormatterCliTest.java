@@ -782,6 +782,27 @@ class AsciidocFormatterCliTest {
     assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("* item\n");
   }
 
+  @Test
+  void listBulletWithAttachedValueSelectsHyphen() throws Exception {
+    Path file = writeFile("test.adoc", "* item\n");
+    execute("--write", "--normalize-list-bullets", "--list-bullet=HYPHEN", file.toString());
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("- item\n");
+  }
+
+  @Test
+  void listBulletWithSeparateValueSelectsHyphen() throws Exception {
+    Path file = writeFile("test.adoc", "* item\n");
+    execute("--write", "--normalize-list-bullets", "--list-bullet", "HYPHEN", file.toString());
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("- item\n");
+  }
+
+  @Test
+  void listBulletAloneLeavesBulletsUnchanged() throws Exception {
+    Path file = writeFile("test.adoc", "* item\n");
+    execute("--write", "--list-bullet=HYPHEN", file.toString());
+    assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo("* item\n");
+  }
+
   // -------------------------------------------------------------------------
   // Helpers
   // -------------------------------------------------------------------------

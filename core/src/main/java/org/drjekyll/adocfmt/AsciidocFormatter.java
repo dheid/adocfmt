@@ -184,7 +184,10 @@ public class AsciidocFormatter {
     applyFormatting(
         result, config::isNormalizeOrderedListMarkers, OrderedListMarkerNormalizer::new);
     applyFormatting(result, config::isEnsureHeadingBlankLines, HeadingBlankLinesEnsurer::new);
-    applyFormatting(result, config::isNormalizeListBullets, ListBulletsNormalizer::new);
+    applyFormatting(
+        result,
+        config::isNormalizeListBullets,
+        linesList -> new ListBulletsNormalizer(linesList, config.getListBullet()));
     applyFormatting(result, config::isOneSentencePerLine, OneSentencePerLineApplier::new);
     applyFormatting(result, config::isCollapseConsecutiveBlankLines, BlankLinesCollapser::new);
 
