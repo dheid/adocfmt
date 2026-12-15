@@ -196,6 +196,19 @@ jobs:
           min-coverage-changed-files: 80
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.ref == 'refs/heads/main'
+      - name: Keep template tags in Markdown files literal
+        # Jekyll 3.10 runs every Markdown file through Liquid, so a documented `{% include … %}` or
+        # `${{ github.event.* }}` breaks the build or vanishes from the page. Wrapping such a file in
+        # raw tags here, on the runner only, leaves it unchanged for readers on GitHub.
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          git ls-files -z '*.md' | while IFS= read -r -d '' file; do
+            if grep -qE '\{\{|\{%' "$file"; then
+              { echo '{% raw %}'; cat "$file"; echo '{% endraw %}'; } > "$file.tmp"
+              mv "$file.tmp" "$file"
+            fi
+          done
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         if: github.ref == 'refs/heads/main'
         with:
