@@ -373,7 +373,8 @@ class AsciidocFormatterCliTest {
         file, new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0x0D});
 
     assertThat(stderrOf(file.toString()))
-        .startsWith("adocfmt: " + file + ": cannot detect the character encoding\n");
+        .startsWith(
+            "adocfmt: " + file + ": cannot detect the character encoding" + System.lineSeparator());
   }
 
   @Test
