@@ -3,6 +3,7 @@ package org.drjekyll.adocfmt.internal;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /** What the attribute line in front of a table says about it. */
 record TableAttributes(boolean explicitHeader, boolean hasColumns, int columnCountHint) {
@@ -32,7 +33,7 @@ record TableAttributes(boolean explicitHeader, boolean hasColumns, int columnCou
 
   private static int countColumns(String attributes) {
     Matcher matcher = COLS_ATTRIBUTE_PATTERN.matcher(attributes);
-    if (!matcher.find() || matcher.group(1).isBlank()) {
+    if (!matcher.find() || AsciiWhitespace.isBlank(matcher.group(1))) {
       return 0;
     }
     return matcher.group(1).split(",").length;

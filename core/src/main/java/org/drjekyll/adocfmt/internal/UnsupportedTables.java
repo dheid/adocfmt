@@ -2,6 +2,7 @@ package org.drjekyll.adocfmt.internal;
 
 import java.util.List;
 import java.util.regex.Pattern;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /** Recognises the tables that are left untouched because parsing them would lose information. */
 final class UnsupportedTables {
@@ -27,7 +28,7 @@ final class UnsupportedTables {
     return line.contains("!===")
         || trimmed.startsWith("include::")
         || SPAN_OR_BLOCK_PATTERN.matcher(line).find()
-        || (!trimmed.isBlank()
+        || (!AsciiWhitespace.isBlank(trimmed)
             && !trimmed.startsWith("//")
             && TableCells.hasTextBeforeFirstCell(line));
   }

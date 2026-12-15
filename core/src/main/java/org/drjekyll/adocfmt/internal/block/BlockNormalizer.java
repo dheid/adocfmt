@@ -17,6 +17,7 @@ package org.drjekyll.adocfmt.internal.block;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /**
  * Normalises block delimiter lines to the canonical four-character form.
@@ -80,7 +81,7 @@ public class BlockNormalizer implements Runnable {
       return false;
     }
     String previous = lines.get(index - 1);
-    return !previous.isBlank()
+    return !AsciiWhitespace.isBlank(previous)
         && SetextUnderlineDetector.detectSetextUnderline(previous, lines.get(index)) != null;
   }
 }

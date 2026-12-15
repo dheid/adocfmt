@@ -3,6 +3,7 @@ package org.drjekyll.adocfmt.internal;
 import java.util.List;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -30,7 +31,7 @@ public class BlankLinesCollapser implements Runnable {
     // only writes to positions already read.
     for (String line : lines) {
       openTable = openTableAfter(openTable, line);
-      if (line.isBlank() && openTable == null) {
+      if (AsciiWhitespace.isBlank(line) && openTable == null) {
         consecutiveBlank++;
         if (consecutiveBlank <= 1) {
           lines.set(writeIdx++, line);
@@ -48,8 +49,8 @@ public class BlankLinesCollapser implements Runnable {
   /** Returns the delimiter of the table that is open after {@code line}, or {@code null}. */
   private static @Nullable String openTableAfter(@Nullable String openTable, String line) {
     if (openTable == null) {
-      return TABLE_DELIMITER.matcher(line).matches() ? line.stripTrailing() : null;
+      return TABLE_DELIMITER.matcher(line).matches() ? AsciiWhitespace.stripTrailing(line) : null;
     }
-    return openTable.equals(line.stripTrailing()) ? null : openTable;
+    return openTable.equals(AsciiWhitespace.stripTrailing(line)) ? null : openTable;
   }
 }

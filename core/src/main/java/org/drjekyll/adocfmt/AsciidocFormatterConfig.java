@@ -81,7 +81,7 @@ public class AsciidocFormatterConfig {
   boolean titleCase;
 
   /**
-   * Whether to strip trailing whitespace characters from every line.
+   * Whether to strip trailing ASCII whitespace from every line.
    *
    * @param removeTrailingWhitespace {@code true} to strip trailing whitespace
    * @return {@code true} if trailing whitespace is stripped

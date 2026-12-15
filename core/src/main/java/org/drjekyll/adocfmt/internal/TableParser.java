@@ -3,6 +3,7 @@ package org.drjekyll.adocfmt.internal;
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 import org.jspecify.annotations.Nullable;
 
 /** Groups the lines of one table into rows and comment lines. */
@@ -28,7 +29,7 @@ final class TableParser {
 
   private void accept(String line) {
     String trimmed = line.trim();
-    if (trimmed.isBlank()) {
+    if (AsciiWhitespace.isBlank(trimmed)) {
       acceptBlankLine();
     } else if (trimmed.startsWith("//")) {
       endRow();

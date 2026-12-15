@@ -2,6 +2,7 @@ package org.drjekyll.adocfmt.internal;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /** Splits the source lines of a table into cells. */
 final class TableCells {
@@ -10,7 +11,7 @@ final class TableCells {
 
   /** Returns the cells that start in {@code line}. */
   static List<TableCell> parse(String line) {
-    String normalizedLine = line.replace('\t', ' ').stripTrailing();
+    String normalizedLine = AsciiWhitespace.stripTrailing(line.replace('\t', ' '));
     List<TableCell> cells = new ArrayList<>();
     int position = 0;
     while (position < normalizedLine.length()) {

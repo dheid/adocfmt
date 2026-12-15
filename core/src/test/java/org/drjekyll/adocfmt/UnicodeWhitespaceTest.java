@@ -31,10 +31,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/**
- * Guards documents with Unicode whitespace. {@code unicodeSpaces} leaves out the positions and the
- * options at which these characters are still lost.
- */
+/** Guards documents with Unicode whitespace. */
 class UnicodeWhitespaceTest {
 
   private static Asciidoctor asciidoctor;
@@ -52,11 +49,9 @@ class UnicodeWhitespaceTest {
   static Stream<Arguments> fixtures() {
     // title case is left out, because it changes the rendered text by design
     AsciidocFormatterConfig allOptions = allOptionsBuilder().build();
-    AsciidocFormatterConfig keepingSpaces =
-        allOptionsBuilder().oneSentencePerLine(false).removeTrailingWhitespace(false).build();
     return Stream.of(
         Arguments.of("nonBreakingSpaces", allOptions),
-        Arguments.of("unicodeSpaces", keepingSpaces),
+        Arguments.of("unicodeSpaces", allOptions),
         Arguments.of("tabs", allOptions),
         Arguments.of("byteOrderMark", allOptions));
   }

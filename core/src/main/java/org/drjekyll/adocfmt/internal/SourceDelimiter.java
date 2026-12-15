@@ -23,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
 import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /**
  * Ensures that {@code [source]} and {@code [listing]} attribute blocks are wrapped in {@code ----}
@@ -94,7 +95,7 @@ public class SourceDelimiter implements Runnable {
     }
     result.add("----");
     int i = start;
-    while (i < lines.size() && !lines.get(i).isBlank()) {
+    while (i < lines.size() && !AsciiWhitespace.isBlank(lines.get(i))) {
       result.add(lines.get(i));
       i++;
     }
@@ -104,9 +105,9 @@ public class SourceDelimiter implements Runnable {
 
   // Open blocks, extracted verbatim content and further attribute lines need no delimiters.
   private static boolean isLeftAlone(String line) {
-    return "--".equals(line.stripTrailing())
+    return "--".equals(AsciiWhitespace.stripTrailing(line))
         || VerbatimBlocks.isPlaceholder(line)
-        || line.isBlank()
+        || AsciiWhitespace.isBlank(line)
         || line.startsWith("[");
   }
 }
