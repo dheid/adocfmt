@@ -18,8 +18,6 @@ public class PerLineTransformer implements Runnable {
   private static final TrailingWhitespaceRemover TRAILING_WHITESPACE_REMOVER =
       new TrailingWhitespaceRemover();
   private static final TitleCaseTransformer TITLE_CASE_TRANSFORMER = new TitleCaseTransformer();
-  private static final OrderedListMarkerNormalizer ORDERED_LIST_MARKER_NORMALIZER =
-      new OrderedListMarkerNormalizer();
   private static final TrailingHeaderEqualsSignRemover TRAILING_HEADER_EQUALS_SIGN_REMOVER =
       new TrailingHeaderEqualsSignRemover();
 
@@ -40,7 +38,6 @@ public class PerLineTransformer implements Runnable {
       } else {
         applyLineTransformation(i, TRAILING_HEADER_EQUALS_SIGN_REMOVER);
         applyLineTransformation(i, TITLE_CASE_TRANSFORMER);
-        applyLineTransformation(i, ORDERED_LIST_MARKER_NORMALIZER);
       }
     }
   }

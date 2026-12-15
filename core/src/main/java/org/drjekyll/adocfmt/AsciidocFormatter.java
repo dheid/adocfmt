@@ -35,6 +35,7 @@ import org.drjekyll.adocfmt.internal.FrontMatter;
 import org.drjekyll.adocfmt.internal.HeadingBlankLinesEnsurer;
 import org.drjekyll.adocfmt.internal.ListBulletsNormalizer;
 import org.drjekyll.adocfmt.internal.OneSentencePerLineApplier;
+import org.drjekyll.adocfmt.internal.OrderedListMarkerNormalizer;
 import org.drjekyll.adocfmt.internal.SourceDelimiter;
 import org.drjekyll.adocfmt.internal.TableNormalizer;
 import org.drjekyll.adocfmt.internal.block.BlockNormalizer;
@@ -188,6 +189,8 @@ public class AsciidocFormatter {
     PerLineTransformer perLineTransformer = new PerLineTransformer(result, config);
     perLineTransformer.run();
 
+    applyFormatting(
+        result, config::isNormalizeOrderedListMarkers, OrderedListMarkerNormalizer::new);
     applyFormatting(result, config::isEnsureHeadingBlankLines, HeadingBlankLinesEnsurer::new);
     applyFormatting(result, config::isNormalizeListBullets, ListBulletsNormalizer::new);
     applyFormatting(result, config::isOneSentencePerLine, OneSentencePerLineApplier::new);

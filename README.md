@@ -256,6 +256,8 @@ The `-` form is converted for consistency.
 
 Ordered list items use the AsciiDoc auto-numbering marker `.` instead of explicit numbers.
 This prevents numbering from going out of sync when items are reordered.
+A numbered line that only continues a paragraph, such as a wrapped sentence starting with `2024.`, is not a list item
+and stays unchanged; the same applies to a `-` line in a paragraph.
 
 ```asciidoc
 // Before
