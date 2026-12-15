@@ -28,6 +28,9 @@ import lombok.Value;
 // to the builder method and the @return line to the getter.
 @Builder
 @Value
+// The public API is one flat, immutable list of independent options, one field each; grouping them
+// would break every caller, so the number of options is not a design smell here.
+@SuppressWarnings("PMD.TooManyFields")
 public class AsciidocFormatterConfig {
 
   /**
@@ -89,12 +92,21 @@ public class AsciidocFormatterConfig {
   boolean removeTrailingWhitespace;
 
   /**
-   * Whether to normalise unordered list bullets from {@code - } to {@code * }.
+   * Whether to normalise unordered list bullets to the bullet set by {@code listBullet}.
    *
    * @param normalizeListBullets {@code true} to normalise list bullets
    * @return {@code true} if list bullets are normalised
    */
   boolean normalizeListBullets;
+
+  /**
+   * The bullet that list bullet normalisation gives unordered list items; it takes effect only when
+   * {@code normalizeListBullets} is set.
+   *
+   * @param listBullet the bullet; default {@link ListBullet#ASTERISK}
+   * @return the bullet
+   */
+  ListBullet listBullet;
 
   /**
    * Whether to replace explicit ordered-list numbers ({@code 1. }, {@code 2. }, …) with the
@@ -171,6 +183,8 @@ public class AsciidocFormatterConfig {
 
     private static final int DEFAULT_TABLE_MAX_LINE_WIDTH = 120;
 
+    private ListBullet listBullet = ListBullet.ASTERISK;
+
     private boolean formatTables = true;
 
     private TableLayout tableLayout = TableLayout.AUTO;
@@ -194,6 +208,7 @@ public class AsciidocFormatterConfig {
           titleCase,
           removeTrailingWhitespace,
           normalizeListBullets,
+          listBullet,
           normalizeOrderedListMarkers,
           ensureHeadingBlankLines,
           ensureSourceDelimiters,

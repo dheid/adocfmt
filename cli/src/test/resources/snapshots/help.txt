@@ -36,6 +36,9 @@ An opinionated AsciiDoc formatter.
                   Apply title case to headings. Default: false.
       -nlb, --[no-]normalize-list-bullets
                   Normalize list bullets. Default: false.
+      --list-bullet=<listBullet>
+                  Set the bullet for --normalize-list-bullets (ASTERISK,
+                    HYPHEN). Default: ASTERISK.
       -nolm, --[no-]normalize-ordered-list-markers
                   Normalize ordered list markers. Default: false.
       -esd, --[no-]ensure-source-delimiters

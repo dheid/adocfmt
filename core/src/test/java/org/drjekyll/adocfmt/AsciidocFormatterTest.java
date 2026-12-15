@@ -36,6 +36,9 @@ import org.asciidoctor.Attributes;
 import org.asciidoctor.Options;
 import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 class AsciidocFormatterTest {
 
@@ -161,6 +164,36 @@ class AsciidocFormatterTest {
       assertThat(normalizeHtml(asciidoctor.convert(output, options)))
           .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
     }
+  }
+
+  @ParameterizedTest
+  @CsvSource({"ASTERISK, Asterisk", "HYPHEN, Hyphen"})
+  void normalizesListBulletsToConfiguredBullet(ListBullet bullet, String fixtureName)
+      throws Exception {
+    testResource(
+        "fixtures/lists/listBulletsBefore.adoc",
+        "fixtures/lists/listBullets" + fixtureName + "After.adoc",
+        listBulletsConfig(bullet));
+  }
+
+  @ParameterizedTest
+  @EnumSource(ListBullet.class)
+  void listBulletNormalizationPreservesSemantics(ListBullet bullet) throws Exception {
+    String input = readResource("fixtures/lists/listBulletsBefore.adoc");
+    String output = new AsciidocFormatter(listBulletsConfig(bullet)).format(input);
+    try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
+      Options options = Options.builder().safe(SafeMode.SAFE).standalone(false).build();
+      assertThat(normalizeHtml(asciidoctor.convert(output, options)))
+          .isEqualTo(normalizeHtml(asciidoctor.convert(input, options)));
+    }
+  }
+
+  @ParameterizedTest
+  @EnumSource(ListBullet.class)
+  void listBulletNormalizationIsIdempotent(ListBullet bullet) throws Exception {
+    AsciidocFormatter formatter = new AsciidocFormatter(listBulletsConfig(bullet));
+    String output = formatter.format(readResource("fixtures/lists/listBulletsBefore.adoc"));
+    assertThat(formatter.format(output)).isEqualTo(output);
   }
 
   @Test
@@ -717,6 +750,10 @@ class AsciidocFormatterTest {
     String before = readResource(beforeRes);
     String after = readResource(afterRes);
     assertThat(new AsciidocFormatter(config).format(before)).isEqualTo(after);
+  }
+
+  private static AsciidocFormatterConfig listBulletsConfig(ListBullet bullet) {
+    return AsciidocFormatterConfig.builder().normalizeListBullets(true).listBullet(bullet).build();
   }
 
   private static String readResource(String path) throws IOException, URISyntaxException {

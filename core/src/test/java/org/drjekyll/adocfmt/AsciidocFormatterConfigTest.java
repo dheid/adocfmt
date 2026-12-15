@@ -47,6 +47,19 @@ class AsciidocFormatterConfigTest {
   }
 
   @Test
+  void defaultBuilderUsesAsteriskListBullet() {
+    AsciidocFormatterConfig config = AsciidocFormatterConfig.builder().build();
+    assertThat(config.getListBullet()).isEqualTo(ListBullet.ASTERISK);
+  }
+
+  @Test
+  void builderOverridesListBullet() {
+    AsciidocFormatterConfig config =
+        AsciidocFormatterConfig.builder().listBullet(ListBullet.HYPHEN).build();
+    assertThat(config.getListBullet()).isEqualTo(ListBullet.HYPHEN);
+  }
+
+  @Test
   void builderOverridesTableDefaults() {
     AsciidocFormatterConfig config =
         AsciidocFormatterConfig.builder()

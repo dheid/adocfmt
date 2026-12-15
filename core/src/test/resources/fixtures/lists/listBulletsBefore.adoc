@@ -1,0 +1,45 @@
+= List Bullets
+
+== Hyphen List
+
+- one
+- two
+** nested
+- three
+
+== Asterisk List
+
+* one
+* two
+** nested
+*** deeper
+* three
+
+== Mixed List
+
+* one
+- nested by the other bullet
+* two
+
+== Wrapped Item Text
+
+- one
+continues here
+- two
+
+== Paragraph
+
+A paragraph line
+- that continues with a hyphen
+* and an asterisk.
+
+== Thematic Breaks
+
+- - -
+
+* * *
+
+----
+- verbatim
+* verbatim
+----

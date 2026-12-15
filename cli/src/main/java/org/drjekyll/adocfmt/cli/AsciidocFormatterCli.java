@@ -77,7 +77,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Option(
       names = {"-d", "--debug"},
-      order = 18,
+      order = 19,
       description = "Print stack traces and diagnostic details to stderr.")
   private boolean debug;
 
@@ -89,7 +89,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-h", "--help"},
       usageHelp = true,
-      order = 19,
+      order = 20,
       description = "Show this help message and exit.")
   private boolean helpRequested;
 
@@ -97,7 +97,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-V", "--version"},
       versionHelp = true,
-      order = 20,
+      order = 21,
       description = "Print version information and exit.")
   private boolean versionRequested;
 
