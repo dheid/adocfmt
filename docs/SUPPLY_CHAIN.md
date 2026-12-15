@@ -81,7 +81,7 @@ or release files.
   ```bash
   gh run list --workflow <file> --json databaseId,createdAt,updatedAt
   ```
-- Set up Java and the caches only through `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Windows and
+- Set up Java and the caches only through `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Linux, Windows and
   macOS caches that pull requests read. Coverage and formatting run once, on Linux.
 - Dependency snapshots are submitted by `dependency-submission.yml`. Keep GitHub's "Automatic Dependency Submission"
   disabled; it cannot use these caches.

@@ -1,8 +1,9 @@
 name: Warm caches
 
 # Pull requests can only read caches written on main. Pushes to main only build on Linux (see
-# ci.yml), so this workflow fills the Windows and macOS caches whenever dependencies change and
-# twice a week (GitHub evicts caches that were not used for 7 days).
+# ci.yml), and only a build that misses the exact key saves a cache, so a cache evicted after 7 days
+# without use is not rewritten by a push that changes no pom.xml. This workflow fills the Linux, Windows
+# and macOS caches whenever dependencies change and twice a week, which also keeps them from being evicted.
 
 on:
   push:
@@ -31,13 +32,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ windows-latest, macos-latest ]
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-java-maven
-      # Same command as the pull request build, so exactly the needed artifacts are cached (see
+        with:
+          # As in ci.yml: Linux also needs 21 for the formatter and Error Prone, the static analysis
+          # plugins are resolved there too.
+          java-version: ${{ fromJSON(matrix.os == 'ubuntu-latest' && '"17\n21"' || '"17"') }}
+      # Same commands as the pull request build, so exactly the needed artifacts are cached (see
       # ci.yml for why Windows uses mvnw.cmd).
-      - run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
+      - name: Resolve all artifacts (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: ./mvnw -B -ntp verify -Dspotless.goal=check -Djvm="$JAVA_HOME_17_X64/bin/java"
+      - name: Resolve all artifacts
+        if: matrix.os != 'ubuntu-latest'
+        run: ${{ runner.os == 'Windows' && './mvnw.cmd' || './mvnw' }} -B -ntp verify -Djacoco.skip=true -Dspotless.apply.skip=true
         shell: bash

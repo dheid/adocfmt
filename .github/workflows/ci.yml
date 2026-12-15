@@ -1,7 +1,7 @@
 name: Java CI with Maven
 
 # Pull requests run on Linux, Windows and macOS. Pushes to main only run on Linux; cache-warm.yml
-# fills the Windows and macOS caches for the pull requests.
+# fills the Linux (when evicted), Windows and macOS caches for the pull requests.
 
 on:
   push:
