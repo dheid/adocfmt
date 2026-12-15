@@ -111,6 +111,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   static int run(AsciidocFormatterCli cli, String... args) {
     try {
       return new CommandLine(cli)
+          .setParameterExceptionHandler(new UsageErrorHandler())
           .setExecutionExceptionHandler(
               (failure, commandLine, parseResult) -> cli.internalError(failure))
           .execute(args);

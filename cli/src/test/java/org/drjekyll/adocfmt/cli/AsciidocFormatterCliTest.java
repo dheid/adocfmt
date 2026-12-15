@@ -687,8 +687,9 @@ class AsciidocFormatterCliTest {
   @Test
   void nonNumericTableMaxLineWidthIsAUsageError() {
     assertThat(stderrOf("--table-max-line-width=abc"))
-        .startsWith("Invalid value for option '--table-max-line-width': 'abc' is not an int")
-        .contains("Usage:");
+        .startsWith(
+            "adocfmt: invalid value for option '--table-max-line-width': 'abc' is not an int")
+        .contains("Try 'adocfmt --help' for more information.");
   }
 
   @Test
@@ -712,7 +713,7 @@ class AsciidocFormatterCliTest {
   }
 
   private static int execute(String... args) {
-    return new CommandLine(new AsciidocFormatterCli()).execute(args);
+    return AsciidocFormatterCli.run(new AsciidocFormatterCli(), args);
   }
 
   /**
