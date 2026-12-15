@@ -1,0 +1,34 @@
+= Source Blocks With Block Metadata
+
+[source]
+.An open block with a title
+--
+- a
+--
+
+[source,java]
+.Code with a title
+int x = 1;
+
+[source,java]
+// a comment between the attribute line and the code
+int y = 2;
+
+[source,java]
+.Code with a title and a comment
+// a comment
+int z = 3;
+
+[listing]
+.A listing with a title
+----
+text
+----
+
+[source]
+.A title before another attribute line
+[#answer]
+int answer = 42;
+
+[source]
+. not a title but code

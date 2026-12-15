@@ -280,16 +280,28 @@ Second sentence.
 
 `[source]` and `[listing]` attribute lines that are not followed by `----` delimiters
 have them added automatically, ensuring the code is rendered as a verbatim block.
+Block titles and line comments between the attribute line and the code belong to the block, not to the code,
+so the opening delimiter goes after them; a block that already has a delimiter after them is left as it is.
 
 ```asciidoc
 // Before
 [source,java]
 int x = 1;
 
+[source,java]
+.Example
+int y = 2;
+
 // After
 [source,java]
 ----
 int x = 1;
+----
+
+[source,java]
+.Example
+----
+int y = 2;
 ----
 ```
 
