@@ -307,7 +307,7 @@ class ConfigurationCliTest {
     ByteArrayOutputStream err = new ByteArrayOutputStream();
     int status = captureStderr(err, () -> execute(workingDirectory, args.toArray(String[]::new)));
     assertThat(status).isEqualTo(2);
-    return err.toString(StandardCharsets.UTF_8);
+    return err.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
   }
 
   private String stderr(Path workingDirectory, String... args) {
