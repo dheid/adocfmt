@@ -314,7 +314,8 @@ The rules are written for what adocfmt is:
 - **CLI-ROB-2** In-place writes MUST be atomic: write the new content to a temporary file **in the same directory** as
   the target (so the rename stays on one file system), copy the original permissions, then `Files.move(…,
   ATOMIC_MOVE, REPLACE_EXISTING)`. An interrupted or failed run leaves every file either completely old or completely
-  new. There is no non-atomic fallback. The replaced file gets a new inode: other hard links keep the old content,
+  new. There is no non-atomic fallback: if the directory is not writable, the run fails before any file is changed, and
+  the message names the directory. The replaced file gets a new inode: other hard links keep the old content,
   and owner, group, ACLs and extended attributes beyond the POSIX permissions are not copied (as with `sed -i`).
   [clig "crash-only", GNU §4.2]
 - **CLI-ROB-3** A symbolic link operand MUST stay a link: its target's content is replaced, not the link itself.
