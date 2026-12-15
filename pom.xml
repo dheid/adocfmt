@@ -195,6 +195,8 @@
               <java.util.logging.config.file>${maven.multiModuleProjectDirectory}/.mvn/test-logging.properties</java.util.logging.config.file>
               <!-- ArchUnit logs through SLF4J; without a provider SLF4J would announce that. -->
               <slf4j.internal.verbosity>ERROR</slf4j.internal.verbosity>
+              <!-- Lets the tests of the command line compare its version output with the POM. -->
+              <adocfmt.projectVersion>${project.version}</adocfmt.projectVersion>
             </systemPropertyVariables>
             <!-- forkCount stays at its default of 1: 2 forks took as long, 4 longer (2026-12). -->
           </configuration>

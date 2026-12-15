@@ -24,8 +24,7 @@
       "extra-files": [
         "README.md",
         "action.yml",
-        "pre-commit/adocfmt.sh",
-        "cli/src/main/java/org/drjekyll/adocfmt/cli/AsciidocFormatterCli.java"
+        "pre-commit/adocfmt.sh"
       ]
     }
   }
