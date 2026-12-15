@@ -4,7 +4,8 @@
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -19,7 +20,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -34,7 +36,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -49,7 +52,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -64,7 +68,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -79,7 +84,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -94,7 +100,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -109,7 +116,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -124,7 +132,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -139,7 +148,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -154,7 +164,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -169,7 +180,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -184,7 +196,8 @@ Ends with it.  Next line.
 
 　Starts with it.
 Then.　Between sentences.
-Ends with it.　 Next line.
+Ends with it.　
+Next line.
 
 * 　Item.　Second sentence.
 * Plain item.
@@ -199,7 +212,8 @@ Ends with it.　 Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.
@@ -214,7 +228,8 @@ Ends with it.  Next line.
 
  Starts with it.
 Then. Between sentences.
-Ends with it.  Next line.
+Ends with it. 
+Next line.
 
 *  Item. Second sentence.
 * Plain item.

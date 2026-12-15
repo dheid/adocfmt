@@ -19,8 +19,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class OneSentencePerLineApplierTest {
+
+  private static final String NO_BREAK_SPACE = Character.toString(0x00A0);
+  private static final String IDEOGRAPHIC_SPACE = Character.toString(0x3000);
 
   private static String apply(String input) {
     return AsciidocFormatterTestSupport.apply(input, builder -> builder.oneSentencePerLine(true));
@@ -519,5 +524,54 @@ Two sentences.
   void isDescriptionListIsTrue() {
     assertThat(OneSentencePerLineApplier.isSpecialLine("A description List:: With values"))
         .isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x00A0, 0x2007, 0x202F, 0x0085, 0x1680, 0x2003, 0x2028, 0x3000})
+  void keepsSentenceEndingWithUnicodeSpaceAtLineEndOnItsOwnLine(int space) {
+    String input = "Ends with it." + Character.toString(space) + "\nNext line.\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void splitsAfterUnicodeSpaceFollowedBySpace() {
+    assertThat(apply("It ends." + NO_BREAK_SPACE + " Next one."))
+        .isEqualTo("It ends." + NO_BREAK_SPACE + "\nNext one.\n");
+  }
+
+  @Test
+  void splitsAfterRunOfUnicodeSpacesFollowedBySpace() {
+    assertThat(apply("It ends." + NO_BREAK_SPACE + IDEOGRAPHIC_SPACE + " Next one."))
+        .isEqualTo("It ends." + NO_BREAK_SPACE + IDEOGRAPHIC_SPACE + "\nNext one.\n");
+  }
+
+  @Test
+  void splitsAfterClosingCharAndUnicodeSpace() {
+    String input = "(It ends.)" + NO_BREAK_SPACE + "\nNext one.\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void splitsAfterExclamationAndUnicodeSpaceBeforeLowercaseWord() {
+    String input = "Stop!" + NO_BREAK_SPACE + "\nmaybe not.\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void doesNotSplitAtUnicodeSpaceGluedToNextWord() {
+    String input = "Then." + NO_BREAK_SPACE + "Between sentences.\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void doesNotSplitAfterAbbreviationAndUnicodeSpace() {
+    assertThat(apply("See e.g." + NO_BREAK_SPACE + "\nThe docs."))
+        .isEqualTo("See e.g." + NO_BREAK_SPACE + " The docs.\n");
+  }
+
+  @Test
+  void doesNotSplitAfterUnicodeSpaceBeforeLowercaseWord() {
+    assertThat(apply("It ends." + NO_BREAK_SPACE + "\nthe docs."))
+        .isEqualTo("It ends." + NO_BREAK_SPACE + " the docs.\n");
   }
 }
