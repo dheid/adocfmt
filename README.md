@@ -425,6 +425,9 @@ try (InputStream in = Files.newInputStream(path);
 Usage: adocfmt [OPTION]... [FILE]...
 ```
 
+Every on/off option also has a negated form: `--no-one-sentence-per-line` switches `--one-sentence-per-line` off.
+The older `--one-sentence-per-line=false` form still works.
+
 |                   Option                    | Default |                                           Description                                            |
 |---------------------------------------------|---------|--------------------------------------------------------------------------------------------------|
 | `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified; not with `-w`         |
@@ -506,10 +509,10 @@ find . -name "*.adoc" | xargs adocfmt --check
 git diff --cached --name-only --diff-filter=ACM | grep '\.adoc$' | xargs adocfmt --check
 
 # Disable a transformation that is on by default
-adocfmt -w --one-sentence-per-line=false my.adoc
+adocfmt -w --no-one-sentence-per-line my.adoc
 
 # Disable multiple default transformations
-adocfmt -w -ols=false -cbl=false my.adoc
+adocfmt -w --no-one-sentence-per-line --no-collapse-blank-lines my.adoc
 
 # Enable optional transformations
 adocfmt -w --title-case --normalize-list-bullets my.adoc
@@ -518,7 +521,7 @@ adocfmt -w --title-case --normalize-list-bullets my.adoc
 adocfmt -w -tc -nlb -nolm -esd my.adoc
 
 # Enable all optional transformations and disable one default
-adocfmt -w -tc -nlb -nolm -esd -ols=false my.adoc
+adocfmt -w -tc -nlb -nolm -esd --no-one-sentence-per-line my.adoc
 ```
 
 ## pre-commit

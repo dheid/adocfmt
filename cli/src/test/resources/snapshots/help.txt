@@ -2,50 +2,47 @@ exit status: 0
 --- stdout ---
 Usage: adocfmt [OPTION]... [FILE]...
 An opinionated AsciiDoc formatter.
-      [FILE]...              Files and directories to format. Directories are
-                               searched for .adoc and .asciidoc files; symbolic
-                               links found there are not followed. If empty,
-                               read from stdin.
-  -c, --check                Check if files are formatted without modifying
-                               them. Print a diff and exit with 1 if any file
-                               would change.
-  -w, --write                Write formatted content back to files.
-      -nsh, --normalize-setext-headings
-                             Convert setext headings to ATX. Default: true.
-      -cbl, --collapse-blank-lines
-                             Collapse consecutive blank lines. Default: true.
-      -ols, --one-sentence-per-line
-                             Write one sentence per line. Default: true.
-      -nbd, --normalize-block-delimiters
-                             Normalize block delimiters. Default: true.
-      -rthe, --remove-trailing-header-equals
-                             Remove trailing header equals sign. Default: true.
-      -rtrw, --remove-trailing-whitespace
-                             Remove trailing whitespace. Default: true.
-      -ehlb, --ensure-heading-blank-lines
-                             Ensure blank lines around headings. Default: true.
-      -ft, --format-tables   Format AsciiDoc tables. Default: true.
+      [FILE]...   Files and directories to format. Directories are searched for
+                    .adoc and .asciidoc files; symbolic links found there are
+                    not followed. If empty, read from stdin.
+  -c, --check     Check if files are formatted without modifying them. Print a
+                    diff and exit with 1 if any file would change.
+  -w, --write     Write formatted content back to files.
+      -nsh, --[no-]normalize-setext-headings
+                  Convert setext headings to ATX. Default: true.
+      -cbl, --[no-]collapse-blank-lines
+                  Collapse consecutive blank lines. Default: true.
+      -ols, --[no-]one-sentence-per-line
+                  Write one sentence per line. Default: true.
+      -nbd, --[no-]normalize-block-delimiters
+                  Normalize block delimiters. Default: true.
+      -rthe, --[no-]remove-trailing-header-equals
+                  Remove trailing header equals sign. Default: true.
+      -rtrw, --[no-]remove-trailing-whitespace
+                  Remove trailing whitespace. Default: true.
+      -ehlb, --[no-]ensure-heading-blank-lines
+                  Ensure blank lines around headings. Default: true.
+      -ft, --[no-]format-tables
+                  Format AsciiDoc tables. Default: true.
       -tl, --table-layout=<tableLayout>
-                             Set the table layout (AUTO, EXPANDED, PRESERVE).
-                               Default: AUTO.
+                  Set the table layout (AUTO, EXPANDED, PRESERVE). Default:
+                    AUTO.
       -tmlw, --table-max-line-width=<tableMaxLineWidth>
-                             Set the max table line width (minimum 1). Default:
-                               120.
+                  Set the max table line width (minimum 1). Default: 120.
       -tbl, --table-blank-lines=<tableBlankLines>
-                             Set blank lines in tables (NONE, HEADER, ALL,
-                               PRESERVE). Default: ALL.
-      -tc, --title-case      Apply title case to headings. Default: false.
-      -nlb, --normalize-list-bullets
-                             Normalize list bullets. Default: false.
-      -nolm, --normalize-ordered-list-markers
-                             Normalize ordered list markers. Default: false.
-      -esd, --ensure-source-delimiters
-                             Add missing source block delimiters. Default:
-                               false.
-  -d, --debug                Print stack traces and diagnostic details to
-                               stderr.
-  -h, --help                 Show this help message and exit.
-  -V, --version              Print version information and exit.
+                  Set blank lines in tables (NONE, HEADER, ALL, PRESERVE).
+                    Default: ALL.
+      -tc, --[no-]title-case
+                  Apply title case to headings. Default: false.
+      -nlb, --[no-]normalize-list-bullets
+                  Normalize list bullets. Default: false.
+      -nolm, --[no-]normalize-ordered-list-markers
+                  Normalize ordered list markers. Default: false.
+      -esd, --[no-]ensure-source-delimiters
+                  Add missing source block delimiters. Default: false.
+  -d, --debug     Print stack traces and diagnostic details to stderr.
+  -h, --help      Show this help message and exit.
+  -V, --version   Print version information and exit.
 
 Exit status:
   0   Success.
