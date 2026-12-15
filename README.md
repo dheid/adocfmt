@@ -37,7 +37,7 @@ The following transformations are available (default state shown):
 - **Safe:** The content of [verbatim blocks](#verbatim-blocks), comment blocks, directives, YAML front matter and
   [formatting off regions](#formatting-off-regions) is never modified.
 - **Semantic:** Input and output render to identical normalised HTML (verified via AsciidoctorJ in tests).
-- **Trailing Newline:** Formatted output always ends with exactly one newline.
+- **Trailing Newline:** Formatted output always ends with exactly one newline, except that empty or whitespace-only input gives empty output ([FAQ](#why-is-the-output-empty-when-the-input-is-empty)).
 
 Only space, tab, vertical tab, form feed, carriage return and line feed count as whitespace, as in Asciidoctor.
 Every other character, such as the ideographic space (U+3000) or the line separator (U+2028), is content: it is never
@@ -673,6 +673,27 @@ steps:
 - Only `.adoc` and `.asciidoc` files are selected during directory traversal. Explicitly listed file paths are always processed regardless of extension.
 - `paths` is split at spaces and newlines, and globs such as `docs/*.adoc` are expanded. The shell does not interpret anything else: quotes, `~` and `$VAR` are taken literally (use `${{ github.workspace }}` or `${{ env.NAME }}` instead), so a path cannot contain spaces.
 - The action downloads the adocfmt jar from the GitHub release on first use. Subsequent runs in the same job reuse the cached jar.
+
+## FAQ
+
+### Why does adocfmt change the syntax of my Jekyll, Antora, Hugo or preprocessor setup?
+
+adocfmt formats plain AsciiDoc. It leaves alone what AsciiDoc itself marks as verbatim or non-content:
+[verbatim blocks](#verbatim-blocks), comment blocks and lines, directives (such as `include::` and `ifdef::`),
+[YAML front matter](#front-matter) and [formatting off regions](#formatting-off-regions). It does not know the syntax
+that other tools put into the running text: Jekyll/Liquid tags, Hugo shortcodes, Antora extensions, or the markers of a
+custom preprocessor. Such text is formatted like any other text, so a tag can be re-wrapped or have its spacing
+changed.
+
+To keep such syntax safe, put it between the line comments `// adocfmt-off` and `// adocfmt-on`
+([Formatting Off Regions](#formatting-off-regions)), or into a passthrough or listing block. If adocfmt breaks a
+construct that a widely used tool relies on, [open an issue](https://github.com/dheid/adocfmt/issues) with a minimal
+example.
+
+### Why is the output empty when the input is empty?
+
+The invariant "output ends with exactly one newline" applies to every document with content. Empty input and input that
+consists only of whitespace produce empty output, without a newline: there is nothing to end.
 
 ## Development
 
