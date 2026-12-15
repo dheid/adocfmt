@@ -1,0 +1,63 @@
+= Non-breaking whitespace
+
+== Heading 00A0 with space U+00A0
+
+ Starts with it.
+Then. Between sentences.
+Ends with it.  Next line.
+
+*  Item. Second sentence. 
+* Plain item.
+
+|===
+|  Cell. More.  | x
+
+| y             | z 
+|===
+
+== Heading 2007 with space U+2007
+
+ Starts with it.
+Then. Between sentences.
+Ends with it.  Next line.
+
+*  Item. Second sentence. 
+* Plain item.
+
+|===
+|  Cell. More.  | x
+
+| y             | z 
+|===
+
+== Heading 202F with space U+202F
+
+ Starts with it.
+Then. Between sentences.
+Ends with it.  Next line.
+
+*  Item. Second sentence. 
+* Plain item.
+
+|===
+|  Cell. More.  | x
+
+| y             | z 
+|===
+
+== Heading 0085 withspace U+0085
+
+Starts with it.
+Then.Between sentences.
+Ends with it. Next line.
+
+* Item.Second sentence.
+* Plain item.
+
+|===
+| Cell.More. | x
+
+| y             | z
+|===
+
+Last paragraph.

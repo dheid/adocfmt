@@ -1,0 +1,213 @@
+= Unicode spaces and separators
+
+== Heading 2000 with space U+2000
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2001 with space U+2001
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2002 with space U+2002
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2003 with space U+2003
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2004 with space U+2004
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2005 with space U+2005
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2006 with space U+2006
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2008 with space U+2008
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2009 with space U+2009
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 200A with space U+200A
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 205F with space U+205F
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 3000 with　space U+3000
+
+　Starts with it. Then.　Between sentences.
+Ends with it.　
+Next line.
+
+* 　Item.　Second sentence.
+* Plain item.
+
+|===
+| Cell.　More. | x
+
+| y           | z
+|===
+
+== Heading 2028 with space U+2028
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+== Heading 2029 with space U+2029
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+| Cell. More. | x
+
+| y           | z
+|===
+
+Last paragraph.
