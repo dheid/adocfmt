@@ -76,8 +76,11 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      id-token: write # sign the GitHub artifact attestation
+      attestations: write # store the GitHub artifact attestation
     outputs:
       jar_sha256: ${{ steps.checksums.outputs.jar_sha256 }}
+      hashes: ${{ steps.checksums.outputs.hashes }}
     env:
       NFPM_VERSION: 2.49.2
       NFPM_SHA256: e0bdebb4da741c4aa36a807543769fef350f0c9c444e4838b57477162af75456
@@ -101,26 +104,56 @@ jobs:
 
       - name: Create Linux packages
         run: |
-          nfpm pkg --packager deb --target .
-          nfpm pkg --packager rpm --target .
+          mkdir dist
+          cp cli/target/adocfmt.jar cli/target/adocfmt.exe dist/
+          nfpm pkg --packager deb --target dist
+          nfpm pkg --packager rpm --target dist
         env:
           VERSION: ${{ needs.release-please.outputs.version }}
 
+      # Computed inside dist/, so that the file names match the downloads and `sha256sum -c` works.
+      # The same lines, base64-encoded, are the subjects of the SLSA provenance.
       - name: Generate checksums
         id: checksums
+        working-directory: dist
         run: |
-          sha256sum -- cli/target/adocfmt.jar cli/target/adocfmt.exe *.deb *.rpm > checksums.txt
-          echo "jar_sha256=$(sha256sum cli/target/adocfmt.jar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          sha256sum -- * > ../checksums.txt
+          echo "jar_sha256=$(sha256sum adocfmt.jar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "hashes=$(base64 -w0 ../checksums.txt)" >> "$GITHUB_OUTPUT"
+
+      # Lets users verify a download with `gh attestation verify`.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: checksums.txt
 
       # Release Please has created the release and written its notes; only add the assets. No
       # --clobber: files of a published release are never replaced.
       - name: Upload assets
         run: |
-          gh release upload "$TAG_NAME" --repo "$GITHUB_REPOSITORY" \
-            cli/target/adocfmt.jar cli/target/adocfmt.exe ./*.deb ./*.rpm checksums.txt
+          gh release upload "$TAG_NAME" --repo "$GITHUB_REPOSITORY" dist/* checksums.txt
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
+
+  # SLSA Build Level 3 provenance for every release asset, attached as adocfmt.intoto.jsonl; it is
+  # what `slsa-verifier verify-artifact` checks and what Scorecard's Signed-Releases check looks for.
+  # The generator is referenced by tag, not by SHA: it verifies its own ref and refuses to run from a
+  # commit SHA. Dependabot keeps the tag current. A job that calls a reusable workflow cannot set
+  # timeout-minutes; the generator's own jobs set theirs.
+  provenance:
+    name: Generate SLSA provenance
+    needs: [ release-please, assets ]
+    permissions:
+      actions: read # read the workflow run that built the assets
+      id-token: write # sign the provenance with Sigstore
+      contents: write # upload the provenance to the release
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.assets.outputs.hashes }}
+      upload-assets: true
+      upload-tag-name: ${{ needs.release-please.outputs.tag_name }}
+      provenance-name: adocfmt.intoto.jsonl
 
   homebrew:
     name: Update the Homebrew formula
