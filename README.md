@@ -431,6 +431,36 @@ slsa-verifier build attestations.intoto.jsonl adocfmt.jar \
 `slsa-verifier` accepts several files after the attestation.
 With the GitHub CLI, `gh attestation verify adocfmt.jar --repo dheid/adocfmt` checks the attestation instead, and `sha256sum --ignore-missing -c checksums.txt` checks only the checksums.
 
+### Uninstalling
+
+Remove the package with the tool that installed it:
+
+```bash
+# Debian / Ubuntu (add "purge" to also remove configuration files)
+sudo apt remove adocfmt
+```
+
+```bash
+# Fedora / RHEL / CentOS
+sudo dnf remove adocfmt
+```
+
+```bash
+# macOS (Homebrew)
+brew uninstall adocfmt
+```
+
+Optionally remove the tap as well with `brew untap drjekyll-org/tap`.
+
+For the universal jar or the Windows executable, delete the file you downloaded (`adocfmt.jar` or `adocfmt.exe`).
+
+For the pre-commit hook, remove the `adocfmt` entries from `.pre-commit-config.yaml` and run `pre-commit clean` to drop the hook repository that pre-commit cached.
+The hook also caches the jar it downloads in `$XDG_CACHE_HOME/adocfmt/` (default `~/.cache/adocfmt/`); delete that directory to remove it:
+
+```bash
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/adocfmt"
+```
+
 ## Usage
 
 ### Java Library
