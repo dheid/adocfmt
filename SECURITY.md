@@ -6,7 +6,7 @@ The following versions of `adocfmt` are currently being supported with security 
 
 Only the latest minor release line receives security fixes. Upgrade to the newest release to get them.
 
-| Version              |     Supported      |
+|       Version        |     Supported      |
 |----------------------|--------------------|
 | Latest minor release | :white_check_mark: |
 | Older releases       | :x:                |
@@ -38,3 +38,4 @@ Please include:
 - **Fix:** we aim to publish a fix within 90 days of the report, sooner for critical issues. We will tell you if we need more time.
 - **Coordinated disclosure:** we agree a disclosure date with you and do not publish details before a fix is released. We credit reporters unless they prefer to stay anonymous.
 - **Advisory:** where appropriate, we publish a GitHub Security Advisory and request a CVE.
+
