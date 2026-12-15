@@ -104,7 +104,9 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @SuppressWarnings({"java:S1181", "PMD.AvoidCatchingGenericException"})
   static int run(AsciidocFormatterCli cli, String... args) {
     try {
-      return new CommandLine(cli).execute(args);
+      return new CommandLine(cli)
+          .setParameterExceptionHandler(new UsageErrorHandler())
+          .execute(args);
     } catch (Error e) {
       e.printStackTrace(System.err);
       return 2;

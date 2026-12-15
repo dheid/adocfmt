@@ -57,6 +57,11 @@ final class ErrorMessages {
     return PROGRAM + ": " + file + ": " + message;
   }
 
+  /** Returns {@code adocfmt: MESSAGE}. */
+  static String withoutFile(String message) {
+    return PROGRAM + ": " + message;
+  }
+
   /** Returns the reason for a failed operating-system operation. */
   static String reason(IOException e) {
     if (e instanceof NoSuchFileException) {
