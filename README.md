@@ -145,6 +145,21 @@ Next sentence.
 
 Common abbreviations (e.g. `Dr.`, `etc.`, `ca.`) are recognised and do not trigger a split.
 
+Unicode spaces after a sentence, such as the non-breaking space (U+00A0) or the ideographic space (U+3000), stay at the
+end of its line, and the sentence ends there if a space or a line break follows them.
+A Unicode space directly before the next word keeps both sentences on one line.
+
+```asciidoc
+// Before (· stands for U+00A0)
+Ends with it.·
+Next line. Then.·Between sentences.
+
+// After
+Ends with it.·
+Next line.
+Then.·Between sentences.
+```
+
 ### Consecutive Blank Lines
 
 At most one consecutive blank line is permitted.

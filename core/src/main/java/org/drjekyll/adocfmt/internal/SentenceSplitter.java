@@ -24,6 +24,8 @@ import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 /** Splits the text of a paragraph into its sentences, never inside a template tag. */
 final class SentenceSplitter {
 
+  private static final char NEXT_LINE = '\u0085';
+
   // Known abbreviations that end with a period but do not end a sentence
   private static final Set<String> ABBREVIATIONS =
       Set.of(
@@ -206,7 +208,8 @@ final class SentenceSplitter {
       } else if (text.startsWith("..", i)) {
         i = skipDots(text, i);
       } else if (isTerminator(text.charAt(i))) {
-        int end = skipClosingChars(text, i + 1);
+        // Unicode spaces are content: they stay on the line of the sentence they follow
+        int end = skipUnicodeSpaces(text, skipClosingChars(text, i + 1));
         int next = skipWhitespace(text, end);
         if (next > end && endsSentence(text, i, next)) {
           addSentence(sentences, text.substring(start, end));
@@ -244,6 +247,19 @@ final class SentenceSplitter {
       i++;
     }
     return i;
+  }
+
+  private static int skipUnicodeSpaces(String text, int from) {
+    int i = from;
+    while (i < text.length() && isUnicodeSpace(text.charAt(i))) {
+      i++;
+    }
+    return i;
+  }
+
+  // Space, line and paragraph separators and NEXT LINE, which Asciidoctor keeps as content.
+  private static boolean isUnicodeSpace(char c) {
+    return !AsciiWhitespace.isWhitespace(c) && (Character.isSpaceChar(c) || c == NEXT_LINE);
   }
 
   private static int skipWhitespace(String text, int from) {
