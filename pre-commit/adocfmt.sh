@@ -49,7 +49,8 @@ download() {
   fetch "${ADOCFMT_RELEASE_URL}/adocfmt.jar" "$tmp_jar"
   fetch "${ADOCFMT_RELEASE_URL}/checksums.txt" "$tmp_sums"
 
-  # The release lists the file with its build directory: <hash>  cli/target/adocfmt.jar
+  # Releases up to 0.3.2 list the file with its build directory (<hash>  cli/target/adocfmt.jar),
+  # later ones without it.
   expected=$(awk '{ name = $2; sub(/^\*/, "", name); sub(/.*\//, "", name) }
     name == "adocfmt.jar" { print $1; exit }' "$tmp_sums") || die "cannot read checksums.txt"
   [ -n "$expected" ] || die "no checksum for adocfmt.jar in checksums.txt"

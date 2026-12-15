@@ -49,8 +49,11 @@ or release files.
   accepted. Keep `.github/CODEOWNERS` current. Dependabot pull requests are merged automatically and must stay that way
   (see "Dependabot pull requests" in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
-  workflows. Never upload hand-built artifacts and never replace files of a published release. Signatures and provenance
-  are attached by the workflow.
+  workflows. Never upload hand-built artifacts and never replace files of a published release. Every release asset is
+  listed in `checksums.txt`, whose lines are the subjects of the SLSA provenance (`attestations.intoto.jsonl`, by the
+  [SLSA attester](https://github.com/slsa-framework/actions); the older slsa-github-generator is archived) and of the
+  GitHub artifact attestation; a new asset goes into `dist/` of the `assets` job, so it is covered automatically. How
+  users verify a download is described in [README.md](../README.md#verifying-a-download).
 - **SBOM** ([#61](https://github.com/dheid/adocfmt/issues/61)): a release asset or build change must not drop
   dependencies from the SBOM; generate it in the build, never by hand.
 - **Packaging** ([#62](https://github.com/dheid/adocfmt/issues/62)): publishing stays in a GitHub Actions workflow that
@@ -66,7 +69,8 @@ or release files.
 
 - Review workflow diffs line by line. Never restructure or "clean up" workflows wholesale.
 - Every new action or tool is justified in the pull request, pinned and minimally permitted in the same change.
-- Every workflow has `concurrency` and every job has `timeout-minutes`. Cancel superseded pull request runs, never
+- Every workflow has `concurrency` and every job has `timeout-minutes`, except a job that calls a reusable workflow,
+  where GitHub does not allow it. Cancel superseded pull request runs, never
   running releases.
 - No `paths` filter and no job-level `if` on a **required** check: a skipped job blocks merging forever (a skipped matrix
   job even reports an unexpanded name). Skip work with step conditions instead.
