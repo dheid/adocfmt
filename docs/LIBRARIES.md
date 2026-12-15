@@ -14,6 +14,9 @@ one.
 ## Decisions
 
 Add a row in the pull request that adds, replaces or rejects a dependency; analysis tools get theirs when they arrive.
+A runtime dependency is shaded into `adocfmt.jar`: add its license to
+[`THIRD-PARTY-NOTICES`](../cli/src/main/resources/META-INF/THIRD-PARTY-NOTICES), with its version as a property of the
+parent POM, so that it follows the updates. Read the license text again when a library changes it.
 
 |            Candidate            |          Decision           |                                                    Reason                                                     |
 |---------------------------------|-----------------------------|---------------------------------------------------------------------------------------------------------------|

@@ -612,7 +612,8 @@ PRs are squash-merged, so the PR title becomes the commit message and the change
 
 ## Project Info
 
-- **License:** [Apache License, Version 2.0](LICENSE)
+- **License:** [Apache License, Version 2.0](LICENSE); the licenses of the libraries inside `adocfmt.jar` are in its
+  [`META-INF/THIRD-PARTY-NOTICES`](cli/src/main/resources/META-INF/THIRD-PARTY-NOTICES)
 - **Author:** Daniel Heid
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
 - **CLI Guidelines:** [docs/cli-guidelines.md](docs/cli-guidelines.md)
