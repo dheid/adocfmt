@@ -430,6 +430,8 @@ Usage: adocfmt [OPTION]... [FILE]...
 | `-nolm`, `--normalize-ordered-list-markers` | `false` | Replace explicit numbers with `.`                                                        |
 | `-esd`, `--ensure-source-delimiters`        | `false` | Add missing `----` delimiters around source blocks                                       |
 | `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                                      |
+| `-h`, `--help`                              | --      | Show the help message and exit                                                           |
+| `-V`, `--version`                           | --      | Print version information and exit                                                       |
 
 #### Exit Codes
 
