@@ -1,3 +1,9 @@
 # Jekyll settings of the GitHub Pages site (built from README.md)
 url: https://adocfmt.drjekyll.org
 baseurl: ""
+# Build output of the Maven modules: the CI job has built them before Jekyll runs, and some files in there
+# are not readable for the copy step that follows (spotbugsAuxClasspath*.tmp), which fails the job.
+exclude:
+  - target
+  - core/target
+  - cli/target
