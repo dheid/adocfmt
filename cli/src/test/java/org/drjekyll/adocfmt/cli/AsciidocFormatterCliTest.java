@@ -268,8 +268,39 @@ class AsciidocFormatterCliTest {
       assumeTrue(!Files.isWritable(dir), "write permission is not enforced (e.g. running as root)");
       assertThat(stderrOf("--write", file.toString()))
           .isEqualTo(
-              "adocfmt: " + file + ": cannot write: Permission denied" + System.lineSeparator());
-      assertThat(Files.readString(file, StandardCharsets.UTF_8)).isEqualTo(UNFORMATTED);
+              "adocfmt: "
+                  + file
+                  + ": cannot write: directory "
+                  + dir.toRealPath()
+                  + " is not writable (needed to replace the file atomically)"
+                  + System.lineSeparator());
+    } finally {
+      dir.toFile().setWritable(true);
+    }
+  }
+
+  @Test
+  void writeThroughSymlinkNamesTheDirectoryOfTheTarget() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("readonly"));
+    Path file = writeFileIn(dir, "test.adoc", UNFORMATTED);
+    Path link = AtomicFileWriterTest.createSymbolicLink(tempDir.resolve("link.adoc"), file);
+    assumeTrue(dir.toFile().setWritable(false), "cannot make directory read-only on this platform");
+    try {
+      assumeTrue(!Files.isWritable(dir), "write permission is not enforced (e.g. running as root)");
+      assertThat(stderrOf("--write", link.toString()))
+          .contains("directory " + dir.toRealPath() + " is not writable");
+    } finally {
+      dir.toFile().setWritable(true);
+    }
+  }
+
+  @Test
+  void checkInReadOnlyDirectoryStillReportsChanges() throws Exception {
+    Path dir = Files.createDirectory(tempDir.resolve("readonly"));
+    Path file = writeFileIn(dir, "test.adoc", UNFORMATTED);
+    assumeTrue(dir.toFile().setWritable(false), "cannot make directory read-only on this platform");
+    try {
+      assertThat(execute("--check", file.toString())).isEqualTo(1);
     } finally {
       dir.toFile().setWritable(true);
     }

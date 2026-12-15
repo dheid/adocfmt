@@ -112,16 +112,26 @@ final class FileProcessor {
       throw new FileProcessingException(
           file.toString(), "cannot read: " + ErrorMessages.PERMISSION_DENIED);
     }
-    if (write && !(Files.isWritable(file) && isTargetDirectoryWritable(file))) {
-      throw new FileProcessingException(
-          file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
+    if (write) {
+      checkWriteAccess(file);
     }
   }
 
-  /** Checks the directory {@link AtomicFileWriter} creates its temporary file in. */
-  private static boolean isTargetDirectoryWritable(Path file) throws FileProcessingException {
+  /** Checks the file and the directory {@link AtomicFileWriter} creates its temporary file in. */
+  private static void checkWriteAccess(Path file) throws FileProcessingException {
+    if (!Files.isWritable(file)) {
+      throw new FileProcessingException(
+          file.toString(), "cannot write: " + ErrorMessages.PERMISSION_DENIED);
+    }
     try {
-      return Files.isWritable(AtomicFileWriter.targetDirectory(file));
+      Path directory = AtomicFileWriter.targetDirectory(file);
+      if (!Files.isWritable(directory)) {
+        throw new FileProcessingException(
+            file.toString(),
+            "cannot write: directory "
+                + directory
+                + " is not writable (needed to replace the file atomically)");
+      }
     } catch (IOException e) {
       throw new FileProcessingException(file.toString(), ErrorMessages.writeFailure(e), e);
     }
