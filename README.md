@@ -7,7 +7,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/dheid/adocfmt)](https://github.com/dheid/adocfmt/releases/latest)
 [![Java](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net/)
 
-An opinionated AsciiDoc formatter for Java and the command line.
+An opinionated AsciiDoc formatter for Java, the command line and [Spotless](#spotless-gradle-and-maven).
 
 ![adocfmt Banner](banner.png)
 
@@ -788,6 +788,26 @@ steps:
 - `paths` is split at spaces and newlines, and globs such as `docs/*.adoc` are expanded. The shell does not interpret anything else: quotes, `~` and `$VAR` are taken literally (use `${{ github.workspace }}` or `${{ env.NAME }}` instead), so a path cannot contain spaces.
 - The action downloads the adocfmt jar from the GitHub release on first use. Subsequent runs in the same job reuse the cached jar.
 - The action runs in the workspace root, so a `.adocfmt.properties` there sets its formatting options ([Configuration Files](#configuration-files)).
+
+## Spotless (Gradle and Maven)
+
+adocfmt is built into [Spotless](https://github.com/diffplug/spotless), so Gradle and Maven builds can format and
+check AsciiDoc files without the CLI. A minimal Gradle setup:
+
+```gradle
+spotless {
+  asciidoc {
+    target 'src/docs/**/*.adoc'
+    adocfmt()
+  }
+}
+```
+
+Spotless offers every option of the [Java library](#java-library), with conservative defaults of its own: for
+example, one sentence per line and setext heading normalization are off there. The options, their defaults and the
+Maven configuration are documented by Spotless:
+[Gradle plugin](https://github.com/diffplug/spotless/tree/main/plugin-gradle#asciidoc),
+[Maven plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven#asciidoc).
 
 ## FAQ
 
