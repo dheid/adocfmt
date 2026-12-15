@@ -23,68 +23,79 @@ final class TransformationOptions {
 
   @Option(
       names = {"-nsh", "--normalize-setext-headings"},
+      order = 3,
       defaultValue = "true",
-      description = "Normalize setext headings to ATX. Default: ${DEFAULT-VALUE}")
+      description = "Convert setext headings to ATX. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeSetextHeadings;
 
   @Option(
       names = {"-cbl", "--collapse-blank-lines"},
+      order = 4,
       defaultValue = "true",
-      description = "Collapse consecutive blank lines. Default: ${DEFAULT-VALUE}")
+      description = "Collapse consecutive blank lines. Default: ${DEFAULT-VALUE}.")
   private boolean collapseBlankLines;
 
   @Option(
       names = {"-ols", "--one-sentence-per-line"},
+      order = 5,
       defaultValue = "true",
-      description = "One sentence per line. Default: ${DEFAULT-VALUE}")
+      description = "Write one sentence per line. Default: ${DEFAULT-VALUE}.")
   private boolean oneSentencePerLine;
 
   @Option(
       names = {"-nbd", "--normalize-block-delimiters"},
+      order = 6,
       defaultValue = "true",
-      description = "Normalize block delimiters. Default: ${DEFAULT-VALUE}")
+      description = "Normalize block delimiters. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeBlockDelimiters;
 
   @Option(
       names = {"-rthe", "--remove-trailing-header-equals"},
+      order = 7,
       defaultValue = "true",
-      description = "Remove trailing header equals sign. Default: ${DEFAULT-VALUE}")
+      description = "Remove trailing header equals sign. Default: ${DEFAULT-VALUE}.")
   private boolean removeTrailingHeaderEquals;
 
   @Option(
       names = {"-tc", "--title-case"},
+      order = 14,
       defaultValue = "false",
-      description = "Apply title case to headings. Default: ${DEFAULT-VALUE}")
+      description = "Apply title case to headings. Default: ${DEFAULT-VALUE}.")
   private boolean titleCase;
 
   @Option(
       names = {"-rtrw", "--remove-trailing-whitespace"},
+      order = 8,
       defaultValue = "true",
-      description = "Remove trailing whitespace. Default: ${DEFAULT-VALUE}")
+      description = "Remove trailing whitespace. Default: ${DEFAULT-VALUE}.")
   private boolean removeTrailingWhitespace;
 
   @Option(
       names = {"-nlb", "--normalize-list-bullets"},
+      order = 15,
       defaultValue = "false",
-      description = "Normalize list bullets. Default: ${DEFAULT-VALUE}")
+      description = "Normalize list bullets. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeListBullets;
 
   @Option(
       names = {"-nolm", "--normalize-ordered-list-markers"},
+      order = 16,
       defaultValue = "false",
-      description = "Normalize ordered list markers. Default: ${DEFAULT-VALUE}")
+      description = "Normalize ordered list markers. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeOrderedListMarkers;
 
   @Option(
       names = {"-ehlb", "--ensure-heading-blank-lines"},
+      order = 9,
       defaultValue = "true",
-      description = "Ensure blank lines around headings. Default: ${DEFAULT-VALUE}")
+      description = "Ensure blank lines around headings. Default: ${DEFAULT-VALUE}.")
   private boolean ensureHeadingBlankLines;
 
   @Option(
       names = {"-esd", "--ensure-source-delimiters"},
+      order = 17,
       defaultValue = "false",
-      description = "Ensure source delimiters. Default: ${DEFAULT-VALUE}")
+      description = "Add missing source block delimiters. Default: ${DEFAULT-VALUE}.")
   private boolean ensureSourceDelimiters;
 
   void applyTo(AsciidocFormatterConfig.AsciidocFormatterConfigBuilder builder) {

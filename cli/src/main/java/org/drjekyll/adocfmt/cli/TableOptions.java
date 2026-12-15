@@ -28,27 +28,31 @@ final class TableOptions {
 
   @Option(
       names = {"-ft", "--format-tables"},
+      order = 10,
       defaultValue = "true",
-      description = "Format tables. Default: ${DEFAULT-VALUE}")
+      description = "Format AsciiDoc tables. Default: ${DEFAULT-VALUE}.")
   private boolean formatTables;
 
   @Option(
       names = {"-tl", "--table-layout"},
+      order = 11,
       defaultValue = "AUTO",
-      description = "Table layout (AUTO, EXPANDED, PRESERVE). Default: ${DEFAULT-VALUE}")
+      description = "Set the table layout (AUTO, EXPANDED, PRESERVE). Default: ${DEFAULT-VALUE}.")
   private TableLayout tableLayout;
 
   @Option(
       names = {"-tmlw", "--table-max-line-width"},
+      order = 12,
       defaultValue = "120",
-      description = "Max line width for tables (minimum 1). Default: ${DEFAULT-VALUE}")
+      description = "Set the max table line width (minimum 1). Default: ${DEFAULT-VALUE}.")
   private String tableMaxLineWidth;
 
   @Option(
       names = {"-tbl", "--table-blank-lines"},
+      order = 13,
       defaultValue = "ALL",
       description =
-          "Blank lines in tables (NONE, HEADER, ALL, PRESERVE). Default: ${DEFAULT-VALUE}")
+          "Set blank lines in tables (NONE, HEADER, ALL, PRESERVE). Default: ${DEFAULT-VALUE}.")
   private TableBlankLines tableBlankLines;
 
   /**

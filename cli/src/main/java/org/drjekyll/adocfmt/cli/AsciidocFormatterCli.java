@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.AsciidocFormatter;
 import org.drjekyll.adocfmt.AsciidocFormatterConfig;
@@ -47,7 +48,24 @@ import picocli.CommandLine.Spec;
  */
 @Command(
     name = "adocfmt",
-    mixinStandardHelpOptions = true,
+    customSynopsis = "adocfmt [OPTION]... [FILE]...",
+    sortOptions = false,
+    exitCodeListHeading = "%nExit status:%n",
+    exitCodeList = {
+      "0:Success.",
+      "1:--check found files that would change.",
+      "2:Error: usage, file access, I/O or internal error."
+    },
+    footer = {
+      "",
+      "Examples:",
+      "  adocfmt --write README.adoc       Format a file in place.",
+      "  adocfmt --check docs              Check all AsciiDoc files below docs.",
+      "  adocfmt < in.adoc > out.adoc      Format stdin to stdout.",
+      "",
+      "Report bugs to: https://github.com/dheid/adocfmt/issues",
+      "adocfmt home page: <https://github.com/dheid/adocfmt>"
+    },
     versionProvider = VersionProvider.class,
     description = "An opinionated AsciiDoc formatter.",
     exitCodeOnExecutionException = 2)
@@ -59,6 +77,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Option(
       names = {"-d", "--debug"},
+      order = 18,
       description = "Print stack traces and diagnostic details to stderr.")
   private boolean debug;
 
@@ -66,9 +85,30 @@ public class AsciidocFormatterCli implements Callable<Integer> {
 
   @Mixin private final TableOptions tables = new TableOptions();
 
+  @Getter(AccessLevel.PACKAGE)
+  @Option(
+      names = {"-h", "--help"},
+      usageHelp = true,
+      order = 19,
+      description = "Show this help message and exit.")
+  private boolean helpRequested;
+
+  @Getter(AccessLevel.PACKAGE)
+  @Option(
+      names = {"-V", "--version"},
+      versionHelp = true,
+      order = 20,
+      description = "Print version information and exit.")
+  private boolean versionRequested;
+
   @Spec private CommandSpec spec;
 
-  @Parameters(description = "Files to format. If empty, reads from stdin.")
+  @Parameters(
+      paramLabel = "[FILE]...",
+      hideParamSyntax = true,
+      description =
+          "Files and directories to format. Directories are searched for .adoc and .asciidoc files;"
+              + " symbolic links found there are not followed. If empty, read from stdin.")
   private List<Path> files = new ArrayList<>();
 
   private final AtomicFileWriter fileWriter;
