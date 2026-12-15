@@ -319,7 +319,8 @@ class AsciidocFormatterCliTest {
         captureStderr(
             stderr,
             () ->
-                new CommandLine(new AsciidocFormatterCli(failing))
+                new CommandLine(
+                        new AsciidocFormatterCli(failing, ConfigurationLocations.ofThisProcess()))
                     .execute("--write", file.toString()));
 
     assertThat(exitCode).isEqualTo(2);

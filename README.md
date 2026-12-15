@@ -453,7 +453,8 @@ Requires Java 17+. Add the core module to your project:
 On the module path, the jar has the stable module name `org.drjekyll.adocfmt` (`requires org.drjekyll.adocfmt;`).
 
 Build an `AsciidocFormatterConfig` with the desired transformations enabled, then create an `AsciidocFormatter` and call
-one of its `format` overloads:
+one of its `format` overloads. The library reads no [configuration file](#configuration-files); only the command line
+does.
 
 ```java
 import java.io.IOException;
@@ -528,6 +529,8 @@ The older `--one-sentence-per-line=false` form still works.
 | `--list-bullet`                             | `ASTERISK` | Bullet for `--normalize-list-bullets` (ASTERISK, HYPHEN)                                         |
 | `-nolm`, `--normalize-ordered-list-markers` | `false`    | Replace explicit numbers with `.`                                                                |
 | `-esd`, `--ensure-source-delimiters`        | `false`    | Add missing `----` delimiters around source blocks                                               |
+| `--config`                                  | --         | Read the formatting options from this file only ([Configuration Files](#configuration-files))    |
+| `--no-config`                               | --         | Read no configuration file                                                                       |
 | `-d`, `--debug`                             | --         | Print stack traces and diagnostic details to stderr                                              |
 | `-h`, `--help`                              | --         | Show the help message and exit                                                                   |
 | `-V`, `--version`                           | --         | Print version information and exit                                                               |
@@ -559,8 +562,44 @@ adocfmt: internal error: IllegalStateException: message
 adocfmt: please report this at https://github.com/dheid/adocfmt/issues
 ```
 
-With `-d`/`--debug`, adocfmt additionally prints stack traces and, for each file, the detected charset. Attach that
-output to bug reports.
+With `-d`/`--debug`, adocfmt additionally prints stack traces, the configuration files it read and, for each file, the
+detected charset. Attach that output to bug reports.
+
+#### Configuration Files
+
+A team can pin its formatting options in a version-controlled `.adocfmt.properties` file, so that the command line,
+the pre-commit hook and the GitHub Action format alike. Each line sets one formatting option by its long name without
+`--`; on/off options take `true` or `false`, the other options the values of the command line:
+
+```properties
+# .adocfmt.properties
+title-case = true
+one-sentence-per-line = false
+table-layout = EXPANDED
+table-max-line-width = 100
+```
+
+adocfmt reads these files, the most important first:
+
+|  Level  |                                                    File                                                     |
+|---------|-------------------------------------------------------------------------------------------------------------|
+| project | `.adocfmt.properties` in the working directory or the nearest parent directory that has one                 |
+| user    | `$XDG_CONFIG_HOME/adocfmt/adocfmt.properties` (default `~/.config/adocfmt/adocfmt.properties`)              |
+| system  | `adocfmt/adocfmt.properties` in the first directory of `$XDG_CONFIG_DIRS` that has one (default `/etc/xdg`) |
+
+The files are merged per option: an option given on the command line wins, then the project file, the user file, the
+system file and the built-in default. A missing file is skipped; an empty file changes nothing. `--config=FILE` reads
+only `FILE`, `--no-config` reads no file, and `-d`/`--debug` names every file read. A file that cannot be read, a key
+that is not a formatting option and an invalid value are errors (exit status 2), and nothing is formatted:
+
+```
+adocfmt: /home/me/project/.adocfmt.properties: unknown option 'title-cse'
+adocfmt: /home/me/project/.adocfmt.properties: invalid value for 'table-layout': 'WIDE' (expected AUTO, EXPANDED, PRESERVE)
+```
+
+The files are the properties format of Java, read as UTF-8: `#` starts a comment, and blanks around `=` do not
+matter. Only the command line reads them; the [Java library](#java-library) takes its options from
+`AsciidocFormatterConfig` alone.
 
 #### Examples
 
@@ -635,6 +674,8 @@ The hook downloads `adocfmt.jar` from the GitHub release on first use and caches
 it in `~/.cache/adocfmt/` (or `$XDG_CACHE_HOME/adocfmt/`).
 Set the `ADOCFMT_JAR` environment variable to point at a local jar to skip the
 download entirely.
+The hooks run in the repository root, so a `.adocfmt.properties` there sets their
+options ([Configuration Files](#configuration-files)).
 
 ## GitHub Actions
 
@@ -699,6 +740,7 @@ steps:
 - Only `.adoc` and `.asciidoc` files are selected during directory traversal. Explicitly listed file paths are always processed regardless of extension.
 - `paths` is split at spaces and newlines, and globs such as `docs/*.adoc` are expanded. The shell does not interpret anything else: quotes, `~` and `$VAR` are taken literally (use `${{ github.workspace }}` or `${{ env.NAME }}` instead), so a path cannot contain spaces.
 - The action downloads the adocfmt jar from the GitHub release on first use. Subsequent runs in the same job reuse the cached jar.
+- The action runs in the workspace root, so a `.adocfmt.properties` there sets its formatting options ([Configuration Files](#configuration-files)).
 
 ## FAQ
 

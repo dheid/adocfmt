@@ -92,6 +92,18 @@
         <artifactId>maven-pmd-plugin</artifactId>
       </plugin>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <!-- The user and system configuration files of the machine must not change what the tests
+               of the command line see; these directories do not exist. -->
+          <environmentVariables>
+            <XDG_CONFIG_HOME>${project.build.directory}/no-user-configuration</XDG_CONFIG_HOME>
+            <XDG_CONFIG_DIRS>${project.build.directory}/no-system-configuration</XDG_CONFIG_DIRS>
+          </environmentVariables>
+        </configuration>
+      </plugin>
+      <plugin>
         <!-- Writes target/man-source/adocfmt.adoc from the picocli model, so that the man page cannot drift
              from the help output (CLI-HELP-9). -->
         <groupId>org.codehaus.mojo</groupId>

@@ -63,6 +63,12 @@ import picocli.CommandLine.Spec;
       "  adocfmt --check docs              Check all AsciiDoc files below docs.",
       "  adocfmt < in.adoc > out.adoc      Format stdin to stdout.",
       "",
+      "Configuration files set formatting options as 'title-case = true' lines.",
+      "The command line overrides them, and each file overrides those below it:",
+      "  .adocfmt.properties in the working directory or its nearest parent",
+      "  $XDG_CONFIG_HOME/adocfmt/adocfmt.properties (default ~/.config)",
+      "  adocfmt/adocfmt.properties in $XDG_CONFIG_DIRS (default /etc/xdg)",
+      "",
       "Report bugs to: https://github.com/dheid/adocfmt/issues",
       "adocfmt home page: <https://github.com/dheid/adocfmt>"
     },
@@ -75,9 +81,12 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @ArgGroup(exclusive = true)
   private final ModeOptions mode = new ModeOptions();
 
+  @ArgGroup(exclusive = true)
+  private final ConfigurationOptions configuration = new ConfigurationOptions();
+
   @Option(
       names = {"-d", "--debug"},
-      order = 19,
+      order = 21,
       description = "Print stack traces and diagnostic details to stderr.")
   private boolean debug;
 
@@ -89,7 +98,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-h", "--help"},
       usageHelp = true,
-      order = 20,
+      order = 22,
       description = "Show this help message and exit.")
   private boolean helpRequested;
 
@@ -97,7 +106,7 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @Option(
       names = {"-V", "--version"},
       versionHelp = true,
-      order = 21,
+      order = 23,
       description = "Print version information and exit.")
   private boolean versionRequested;
 
@@ -113,9 +122,11 @@ public class AsciidocFormatterCli implements Callable<Integer> {
 
   private final AtomicFileWriter fileWriter;
 
+  private final ConfigurationLocations locations;
+
   /** Creates the command with the atomic file writer used for {@code --write}. */
   public AsciidocFormatterCli() {
-    this(new AtomicFileWriter());
+    this(new AtomicFileWriter(), ConfigurationLocations.ofThisProcess());
   }
 
   /**
@@ -166,13 +177,18 @@ public class AsciidocFormatterCli implements Callable<Integer> {
    */
   @Override
   public Integer call() {
+    Diagnostics diagnostics = new Diagnostics(debug);
+    try {
+      new ConfiguredOptions(spec, diagnostics).apply(configuration.files(locations));
+    } catch (FileProcessingException e) {
+      return report(List.of(e), diagnostics);
+    }
     int maxLineWidth = tables.parseMaxLineWidth(spec.commandLine());
     if (maxLineWidth < 1) {
       return 2;
     }
     AsciidocFormatterConfig config = createConfig(maxLineWidth);
 
-    Diagnostics diagnostics = new Diagnostics(debug);
     if (files.isEmpty()) {
       return handleStdin(config, diagnostics);
     }

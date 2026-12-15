@@ -2,50 +2,53 @@ exit status: 0
 --- stdout ---
 Usage: adocfmt [OPTION]... [FILE]...
 An opinionated AsciiDoc formatter.
-      [FILE]...   Files and directories to format. Directories are searched for
-                    .adoc and .asciidoc files; symbolic links found there are
-                    not followed. If empty, read from stdin.
-  -c, --check     Check if files are formatted without modifying them. Print a
-                    diff and exit with 1 if any file would change.
-  -w, --write     Write formatted content back to files.
+      [FILE]...       Files and directories to format. Directories are searched
+                        for .adoc and .asciidoc files; symbolic links found
+                        there are not followed. If empty, read from stdin.
+  -c, --check         Check if files are formatted without modifying them.
+                        Print a diff and exit with 1 if any file would change.
+  -w, --write         Write formatted content back to files.
       -nsh, --[no-]normalize-setext-headings
-                  Convert setext headings to ATX. Default: true.
+                      Convert setext headings to ATX. Default: true.
       -cbl, --[no-]collapse-blank-lines
-                  Collapse consecutive blank lines. Default: true.
+                      Collapse consecutive blank lines. Default: true.
       -ols, --[no-]one-sentence-per-line
-                  Write one sentence per line. Default: true.
+                      Write one sentence per line. Default: true.
       -nbd, --[no-]normalize-block-delimiters
-                  Normalize block delimiters. Default: true.
+                      Normalize block delimiters. Default: true.
       -rthe, --[no-]remove-trailing-header-equals
-                  Remove trailing header equals sign. Default: true.
+                      Remove trailing header equals sign. Default: true.
       -rtrw, --[no-]remove-trailing-whitespace
-                  Remove trailing whitespace. Default: true.
+                      Remove trailing whitespace. Default: true.
       -ehlb, --[no-]ensure-heading-blank-lines
-                  Ensure blank lines around headings. Default: true.
+                      Ensure blank lines around headings. Default: true.
       -ft, --[no-]format-tables
-                  Format AsciiDoc tables. Default: true.
+                      Format AsciiDoc tables. Default: true.
       -tl, --table-layout=<tableLayout>
-                  Set the table layout (AUTO, EXPANDED, PRESERVE). Default:
-                    AUTO.
+                      Set the table layout (AUTO, EXPANDED, PRESERVE). Default:
+                        AUTO.
       -tmlw, --table-max-line-width=<tableMaxLineWidth>
-                  Set the max table line width (minimum 1). Default: 120.
+                      Set the max table line width (minimum 1). Default: 120.
       -tbl, --table-blank-lines=<tableBlankLines>
-                  Set blank lines in tables (NONE, HEADER, ALL, PRESERVE).
-                    Default: ALL.
+                      Set blank lines in tables (NONE, HEADER, ALL, PRESERVE).
+                        Default: ALL.
       -tc, --[no-]title-case
-                  Apply title case to headings. Default: false.
+                      Apply title case to headings. Default: false.
       -nlb, --[no-]normalize-list-bullets
-                  Normalize list bullets. Default: false.
+                      Normalize list bullets. Default: false.
       --list-bullet=<listBullet>
-                  Set the bullet for --normalize-list-bullets (ASTERISK,
-                    HYPHEN). Default: ASTERISK.
+                      Set the bullet for --normalize-list-bullets (ASTERISK,
+                        HYPHEN). Default: ASTERISK.
       -nolm, --[no-]normalize-ordered-list-markers
-                  Normalize ordered list markers. Default: false.
+                      Normalize ordered list markers. Default: false.
       -esd, --[no-]ensure-source-delimiters
-                  Add missing source block delimiters. Default: false.
-  -d, --debug     Print stack traces and diagnostic details to stderr.
-  -h, --help      Show this help message and exit.
-  -V, --version   Print version information and exit.
+                      Add missing source block delimiters. Default: false.
+      --config=FILE   Read the formatting options from FILE only, not from the
+                        configuration files below.
+      --no-config     Read no configuration file.
+  -d, --debug         Print stack traces and diagnostic details to stderr.
+  -h, --help          Show this help message and exit.
+  -V, --version       Print version information and exit.
 
 Exit status:
   0   Success.
@@ -56,6 +59,12 @@ Examples:
   adocfmt --write README.adoc       Format a file in place.
   adocfmt --check docs              Check all AsciiDoc files below docs.
   adocfmt < in.adoc > out.adoc      Format stdin to stdout.
+
+Configuration files set formatting options as 'title-case = true' lines.
+The command line overrides them, and each file overrides those below it:
+  .adocfmt.properties in the working directory or its nearest parent
+  $XDG_CONFIG_HOME/adocfmt/adocfmt.properties (default ~/.config)
+  adocfmt/adocfmt.properties in $XDG_CONFIG_DIRS (default /etc/xdg)
 
 Report bugs to: https://github.com/dheid/adocfmt/issues
 adocfmt home page: <https://github.com/dheid/adocfmt>

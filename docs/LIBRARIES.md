@@ -36,6 +36,7 @@ parent POM, so that it follows the updates. Read the license text again when a l
 | PMD and CPD                     | Build only                  | Design rules, the project's own XPath rules and duplicated code; findings in code scanning.                   |
 | extra-enforcer-rules (MojoHaus) | Build only                  | `enforceBytecodeVersion` guards the minimum Java version.                                                     |
 | CycloneDX Maven plugin          | Build only                  | Writes the SBOM of each release; Lombok and JSpecify stay out of it.                                          |
+| TOML parser (such as tomlj)     | Rejected                    | `java.util.Properties` reads the flat `key = value` configuration files without a new runtime dependency.     |
 | Guava                           | Rejected                    | `Objects.requireNonNull` and standard exceptions cover the preconditions; no new runtime dependency.          |
 | JMH                             | Rejected for now            | The budgets concern milliseconds per document; a timed test without a new dependency is enough (PERFORMANCE). |
 

@@ -110,8 +110,14 @@ class DiagnosticsCliTest {
   @Test
   void debugPrintsTheDetectedCharsetOfEachFile() throws IOException {
     Path file = write("test.adoc", "== Title\n\nGrüße aus Köln, schöne Grüße.\n");
-    String stderr = stderrOf(new AsciidocFormatterCli(), "--debug", "--check", file.toString());
-    assertThat(stderr).isEqualTo("adocfmt: debug: " + file + ": detected charset UTF-8\n");
+    String stderr =
+        stderrOf(new AsciidocFormatterCli(), "--debug", "--no-config", "--check", file.toString());
+    assertThat(stderr)
+        .isEqualTo(
+            "adocfmt: debug: no configuration file\n"
+                + "adocfmt: debug: "
+                + file
+                + ": detected charset UTF-8\n");
   }
 
   private static AsciidocFormatterCli failingWith(RuntimeException failure) {

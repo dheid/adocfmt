@@ -2,5 +2,5 @@ exit status: 2
 --- stdout ---
 --- stderr ---
 adocfmt: unknown option: '--no-such-option'
-Possible solutions: --normalize-setext-headings, --normalize-block-delimiters, --normalize-list-bullets, -nolm, --normalize-ordered-list-markers
+Possible solutions: --no-config, --normalize-setext-headings, --normalize-block-delimiters, --normalize-list-bullets, -nolm, --normalize-ordered-list-markers
 Try 'adocfmt --help' for more information.
