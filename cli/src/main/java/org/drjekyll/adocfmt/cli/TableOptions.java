@@ -30,6 +30,8 @@ final class TableOptions {
       names = {"-ft", "--format-tables"},
       order = 10,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Format AsciiDoc tables. Default: ${DEFAULT-VALUE}.")
   private boolean formatTables;
 

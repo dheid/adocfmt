@@ -25,6 +25,8 @@ final class TransformationOptions {
       names = {"-nsh", "--normalize-setext-headings"},
       order = 3,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Convert setext headings to ATX. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeSetextHeadings;
 
@@ -32,6 +34,8 @@ final class TransformationOptions {
       names = {"-cbl", "--collapse-blank-lines"},
       order = 4,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Collapse consecutive blank lines. Default: ${DEFAULT-VALUE}.")
   private boolean collapseBlankLines;
 
@@ -39,6 +43,8 @@ final class TransformationOptions {
       names = {"-ols", "--one-sentence-per-line"},
       order = 5,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Write one sentence per line. Default: ${DEFAULT-VALUE}.")
   private boolean oneSentencePerLine;
 
@@ -46,6 +52,8 @@ final class TransformationOptions {
       names = {"-nbd", "--normalize-block-delimiters"},
       order = 6,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Normalize block delimiters. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeBlockDelimiters;
 
@@ -53,6 +61,8 @@ final class TransformationOptions {
       names = {"-rthe", "--remove-trailing-header-equals"},
       order = 7,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Remove trailing header equals sign. Default: ${DEFAULT-VALUE}.")
   private boolean removeTrailingHeaderEquals;
 
@@ -60,6 +70,8 @@ final class TransformationOptions {
       names = {"-tc", "--title-case"},
       order = 14,
       defaultValue = "false",
+      negatable = true,
+      fallbackValue = "true",
       description = "Apply title case to headings. Default: ${DEFAULT-VALUE}.")
   private boolean titleCase;
 
@@ -67,6 +79,8 @@ final class TransformationOptions {
       names = {"-rtrw", "--remove-trailing-whitespace"},
       order = 8,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Remove trailing whitespace. Default: ${DEFAULT-VALUE}.")
   private boolean removeTrailingWhitespace;
 
@@ -74,6 +88,8 @@ final class TransformationOptions {
       names = {"-nlb", "--normalize-list-bullets"},
       order = 15,
       defaultValue = "false",
+      negatable = true,
+      fallbackValue = "true",
       description = "Normalize list bullets. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeListBullets;
 
@@ -81,6 +97,8 @@ final class TransformationOptions {
       names = {"-nolm", "--normalize-ordered-list-markers"},
       order = 16,
       defaultValue = "false",
+      negatable = true,
+      fallbackValue = "true",
       description = "Normalize ordered list markers. Default: ${DEFAULT-VALUE}.")
   private boolean normalizeOrderedListMarkers;
 
@@ -88,6 +106,8 @@ final class TransformationOptions {
       names = {"-ehlb", "--ensure-heading-blank-lines"},
       order = 9,
       defaultValue = "true",
+      negatable = true,
+      fallbackValue = "true",
       description = "Ensure blank lines around headings. Default: ${DEFAULT-VALUE}.")
   private boolean ensureHeadingBlankLines;
 
@@ -95,6 +115,8 @@ final class TransformationOptions {
       names = {"-esd", "--ensure-source-delimiters"},
       order = 17,
       defaultValue = "false",
+      negatable = true,
+      fallbackValue = "true",
       description = "Add missing source block delimiters. Default: ${DEFAULT-VALUE}.")
   private boolean ensureSourceDelimiters;
 
