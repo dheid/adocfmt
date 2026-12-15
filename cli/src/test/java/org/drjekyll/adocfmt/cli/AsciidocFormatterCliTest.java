@@ -388,7 +388,13 @@ class AsciidocFormatterCliTest {
   void mixedLineEndingsInFileAreReportedInGnuFormat() throws Exception {
     Path file = writeFile("mixed.adoc", "line1\nline2\r\nline3");
     assertThat(stderrOf("--check", file.toString()))
-        .isEqualTo("adocfmt: " + file + ": mixed line endings" + System.lineSeparator());
+        .isEqualTo(
+            "adocfmt: "
+                + file
+                + ": mixed line endings"
+                + System.lineSeparator()
+                + "adocfmt: hint: convert all line endings to either LF or CRLF"
+                + System.lineSeparator());
   }
 
   @Test
@@ -397,7 +403,11 @@ class AsciidocFormatterCliTest {
     try {
       System.setIn(new ByteArrayInputStream("a\nb\r\n".getBytes(StandardCharsets.UTF_8)));
       assertThat(stderrOf())
-          .isEqualTo("adocfmt: (standard input): mixed line endings" + System.lineSeparator());
+          .isEqualTo(
+              "adocfmt: (standard input): mixed line endings"
+                  + System.lineSeparator()
+                  + "adocfmt: hint: convert all line endings to either LF or CRLF"
+                  + System.lineSeparator());
     } finally {
       System.setIn(originalIn);
     }
@@ -497,7 +507,8 @@ class AsciidocFormatterCliTest {
     ByteArrayOutputStream stderr = new ByteArrayOutputStream();
     int exitCode = captureStderr(stderr, () -> AsciidocFormatterCli.run(failing, "--check"));
     assertThat(exitCode).isEqualTo(2);
-    assertThat(stderr.toString(StandardCharsets.UTF_8)).contains("StackOverflowError: deep");
+    assertThat(stderr.toString(StandardCharsets.UTF_8))
+        .contains("internal error: StackOverflowError: deep");
   }
 
   @Test

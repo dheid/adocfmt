@@ -401,7 +401,7 @@ try (InputStream in = Files.newInputStream(path);
 ### CLI
 
 ```
-Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
+Usage: adocfmt [-cdhVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
                [-esd[=<true|false>]] [-nbd[=<true|false>]] [-nlb[=<true|false>]]
                [-nolm[=<true|false>]] [-nsh[=<true|false>]] [-ols[=<true|false>]]
                [-rthe[=<true|false>]] [-rtrw[=<true|false>]] [-tc[=<true|false>]]
@@ -412,6 +412,7 @@ Usage: adocfmt [-chVw] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 |---------------------------------------------|---------|---------------------------------------------------------------------------|
 | `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks      |
 | `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified |
+| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                       |
 | `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                            |
 | `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                          |
 | `-ols`, `--one-sentence-per-line`           | `true`  | One sentence per line                                                     |
@@ -446,6 +447,17 @@ adocfmt: docs/missing.adoc: No such file or directory
 adocfmt: docs/locked.adoc: cannot write: Permission denied
 adocfmt: (standard input): mixed line endings
 ```
+
+Where the fix is obvious (mixed line endings, undetectable or unsupported character encoding), one `adocfmt: hint: …`
+line follows. An unexpected error is a bug and is reported as such (exit status 2):
+
+```
+adocfmt: internal error: IllegalStateException: message
+adocfmt: please report this at https://github.com/dheid/adocfmt/issues
+```
+
+With `-d`/`--debug`, adocfmt additionally prints stack traces and, for each file, the detected charset. Attach that
+output to bug reports.
 
 #### Examples
 

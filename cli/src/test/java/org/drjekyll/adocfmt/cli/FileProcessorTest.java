@@ -55,6 +55,7 @@ class FileProcessorTest {
 
   private static FileProcessor processor(AtomicFileWriter writer) {
     AsciidocFormatterConfig config = AsciidocFormatterConfig.builder().build();
-    return new FileProcessor(config, /* check= */ false, /* write= */ true, writer);
+    return new FileProcessor(
+        config, /* check= */ false, /* write= */ true, writer, new Diagnostics(/* debug= */ false));
   }
 }
