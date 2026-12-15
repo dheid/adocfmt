@@ -37,11 +37,11 @@ enabled transformers on the remaining lines, in this order:
 | 5a | `TrailingWhitespaceRemover`       | `removeTrailingWhitespace`               | Every line, block content included.        |
 | 5b | `TrailingHeaderEqualsSignRemover` | `removeTrailingHeaderEqualsSign`         | `== Title ==` to `== Title`.               |
 | 5c | `TitleCaseTransformer`            | `titleCase`                              | Title case (ICU, locale-sensitive).        |
-| 5d | `OrderedListMarkerNormalizer`     | `normalizeOrderedListMarkers`            | `1.` to `.`.                               |
-| 6  | `HeadingBlankLinesEnsurer`        | `ensureHeadingBlankLines`                | One blank line around headings.            |
-| 7  | `ListBulletsNormalizer`           | `normalizeListBullets`                   | `-` to `*`.                                |
-| 8  | `OneSentencePerLineApplier`       | `oneSentencePerLine`                     | One sentence per line.                     |
-| 9  | `BlankLinesCollapser`             | `collapseConsecutiveBlankLines`          | Collapses runs of blank lines, everywhere. |
+| 6  | `OrderedListMarkerNormalizer`     | `normalizeOrderedListMarkers`            | `1.` to `.`, not in paragraphs.            |
+| 7  | `HeadingBlankLinesEnsurer`        | `ensureHeadingBlankLines`                | One blank line around headings.            |
+| 8  | `ListBulletsNormalizer`           | `normalizeListBullets`                   | `-` to `*`.                                |
+| 9  | `OneSentencePerLineApplier`       | `oneSentencePerLine`                     | One sentence per line.                     |
+| 10 | `BlankLinesCollapser`             | `collapseConsecutiveBlankLines`          | Collapses runs of blank lines, everywhere. |
 
 `SectionHeadingMatcher` (ATX heading pattern) and `SetextUnderlineDetector` support these classes. The end of line of
 the last line is added after the pipeline.

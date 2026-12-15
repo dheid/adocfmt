@@ -13,12 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.drjekyll.adocfmt.internal.line;
+package org.drjekyll.adocfmt.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class OrderedListMarkerNormalizerTest {
 
@@ -94,5 +97,53 @@ class OrderedListMarkerNormalizerTest {
   void digitDotNonSeparatorUnchanged() {
     // sep is neither space nor tab
     assertThat(apply("1.x item")).isEqualTo("1.x item\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "a\n2. b\n",
+        "a\n1. b\n",
+        "1.a\n2. b\n",
+        "1.　a\n2. b\n",
+        "١. a\n2. b\n",
+        "NOTE: a\n2. b\n",
+        "  literal\n2. b\n",
+        "a\n== b\n2. c\n",
+        "a\n// comment\n2. b\n",
+        "* a\n+\nb\n1. c\n",
+        "a\n\n+\n2. b\n",
+        ". a\n\n  literal\n2. b\n"
+      })
+  void numberedLineContinuingParagraphUnchanged(String input) {
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      textBlock =
+          """
+          a\\n\\n1. b                   | a\\n\\n. b\\n
+          == S\\n1. a                   | == S\\n. a\\n
+          .Title\\n1. a                 | .Title\\n. a\\n
+          [arabic]\\n1. a               | [arabic]\\n. a\\n
+          1. a\\nwrapped\\n2. b         | . a\\nwrapped\\n. b\\n
+          * a\\nwrapped\\n2. b          | * a\\nwrapped\\n. b\\n
+          - a\\n2. b                    | - a\\n. b\\n
+          . a\\n2. b                    | . a\\n. b\\n
+          <1> a\\n2. b                  | <1> a\\n. b\\n
+          term::\\n2. b                 | term::\\n. b\\n
+          term:: text\\n2. b            | term:: text\\n. b\\n
+          ----\\ncode\\n----\\n1. a     | ----\\ncode\\n----\\n. a\\n
+          --\\n1. a\\n--                | --\\n. a\\n--\\n
+          a\\n\\nifdef::x[]\\n1. b      | a\\n\\nifdef::x[]\\n. b\\n
+          image::a.png[]\\n1. b         | image::a.png[]\\n. b\\n
+          1. a\\n+\\nb\\n2. c            | . a\\n+\\nb\\n. c\\n
+          1. a\\n\\n+\\n2. c             | . a\\n\\n+\\n. c\\n
+          == S::\\nb\\n2. c              | == S::\\nb\\n2. c\\n
+          """)
+  void numberedListItemOutsideParagraphConverted(String input, String expected) {
+    assertThat(apply(input.translateEscapes())).isEqualTo(expected.translateEscapes());
   }
 }
