@@ -38,7 +38,6 @@ import org.asciidoctor.SafeMode;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 class AsciidocFormatterTest {
 
@@ -167,19 +166,30 @@ class AsciidocFormatterTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"ASTERISK, Asterisk", "HYPHEN, Hyphen"})
-  void normalizesListBulletsToConfiguredBullet(ListBullet bullet, String fixtureName)
-      throws Exception {
+  @CsvSource({
+    "listBullets, ASTERISK, Asterisk",
+    "listBullets, HYPHEN, Hyphen",
+    "listNesting, ASTERISK, Asterisk",
+    "listNesting, HYPHEN, Hyphen"
+  })
+  void normalizesListBulletsToConfiguredBullet(
+      String fixture, ListBullet bullet, String expectedSuffix) throws Exception {
     testResource(
-        "fixtures/lists/listBulletsBefore.adoc",
-        "fixtures/lists/listBullets" + fixtureName + "After.adoc",
+        "fixtures/lists/" + fixture + "Before.adoc",
+        "fixtures/lists/" + fixture + expectedSuffix + "After.adoc",
         listBulletsConfig(bullet));
   }
 
   @ParameterizedTest
-  @EnumSource(ListBullet.class)
-  void listBulletNormalizationPreservesSemantics(ListBullet bullet) throws Exception {
-    String input = readResource("fixtures/lists/listBulletsBefore.adoc");
+  @CsvSource({
+    "listBullets, ASTERISK",
+    "listBullets, HYPHEN",
+    "listNesting, ASTERISK",
+    "listNesting, HYPHEN"
+  })
+  void listBulletNormalizationPreservesSemantics(String fixture, ListBullet bullet)
+      throws Exception {
+    String input = readResource("fixtures/lists/" + fixture + "Before.adoc");
     String output = new AsciidocFormatter(listBulletsConfig(bullet)).format(input);
     try (Asciidoctor asciidoctor = Asciidoctor.Factory.create()) {
       Options options = Options.builder().safe(SafeMode.SAFE).standalone(false).build();
@@ -189,10 +199,15 @@ class AsciidocFormatterTest {
   }
 
   @ParameterizedTest
-  @EnumSource(ListBullet.class)
-  void listBulletNormalizationIsIdempotent(ListBullet bullet) throws Exception {
+  @CsvSource({
+    "listBullets, ASTERISK",
+    "listBullets, HYPHEN",
+    "listNesting, ASTERISK",
+    "listNesting, HYPHEN"
+  })
+  void listBulletNormalizationIsIdempotent(String fixture, ListBullet bullet) throws Exception {
     AsciidocFormatter formatter = new AsciidocFormatter(listBulletsConfig(bullet));
-    String output = formatter.format(readResource("fixtures/lists/listBulletsBefore.adoc"));
+    String output = formatter.format(readResource("fixtures/lists/" + fixture + "Before.adoc"));
     assertThat(formatter.format(output)).isEqualTo(output);
   }
 
