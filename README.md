@@ -407,18 +407,13 @@ try (InputStream in = Files.newInputStream(path);
 ### CLI
 
 ```
-Usage: adocfmt [-dhV] [-c | -w] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
-               [-esd[=<true|false>]] [-nbd[=<true|false>]] [-nlb[=<true|false>]]
-               [-nolm[=<true|false>]] [-nsh[=<true|false>]] [-ols[=<true|false>]]
-               [-rthe[=<true|false>]] [-rtrw[=<true|false>]] [-tc[=<true|false>]]
-               [<files>...]
+Usage: adocfmt [OPTION]... [FILE]...
 ```
 
 |                   Option                    | Default |                                       Description                                        |
 |---------------------------------------------|---------|------------------------------------------------------------------------------------------|
-| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks                     |
 | `-c`, `--check`                             | --      | Print a diff and exit 1 if any file would change; leaves files unmodified; not with `-w` |
-| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                                      |
+| `-w`, `--write`                             | --      | Write formatted content back to files atomically, following symlinks                     |
 | `-nsh`, `--normalize-setext-headings`       | `true`  | Convert setext headings to ATX                                                           |
 | `-cbl`, `--collapse-blank-lines`            | `true`  | Collapse consecutive blank lines                                                         |
 | `-ols`, `--one-sentence-per-line`           | `true`  | One sentence per line                                                                    |
@@ -434,6 +429,7 @@ Usage: adocfmt [-dhV] [-c | -w] [-cbl[=<true|false>]] [-ehlb[=<true|false>]]
 | `-nlb`, `--normalize-list-bullets`          | `false` | Normalise list bullets to `*`                                                            |
 | `-nolm`, `--normalize-ordered-list-markers` | `false` | Replace explicit numbers with `.`                                                        |
 | `-esd`, `--ensure-source-delimiters`        | `false` | Add missing `----` delimiters around source blocks                                       |
+| `-d`, `--debug`                             | --      | Print stack traces and diagnostic details to stderr                                      |
 
 #### Exit Codes
 

@@ -1,47 +1,62 @@
 exit status: 0
 --- stdout ---
-Usage: adocfmt [-dhV] [-cbl] [-ehlb] [-esd] [-ft] [-nbd] [-nlb] [-nolm] [-nsh]
-               [-ols] [-rthe] [-rtrw] [-tc] [-tbl=<tableBlankLines>]
-               [-tl=<tableLayout>] [-tmlw=<tableMaxLineWidth>] [-c | -w]
-               [<files>...]
+Usage: adocfmt [OPTION]... [FILE]...
 An opinionated AsciiDoc formatter.
-      [<files>...]           Files to format. If empty, reads from stdin.
+      [FILE]...              Files and directories to format. Directories are
+                               searched for .adoc and .asciidoc files; symbolic
+                               links found there are not followed. If empty,
+                               read from stdin.
   -c, --check                Check if files are formatted without modifying
                                them. Print a diff and exit with 1 if any file
                                would change.
+  -w, --write                Write formatted content back to files.
+      -nsh, --normalize-setext-headings
+                             Convert setext headings to ATX. Default: true.
       -cbl, --collapse-blank-lines
-                             Collapse consecutive blank lines. Default: true
+                             Collapse consecutive blank lines. Default: true.
+      -ols, --one-sentence-per-line
+                             Write one sentence per line. Default: true.
+      -nbd, --normalize-block-delimiters
+                             Normalize block delimiters. Default: true.
+      -rthe, --remove-trailing-header-equals
+                             Remove trailing header equals sign. Default: true.
+      -rtrw, --remove-trailing-whitespace
+                             Remove trailing whitespace. Default: true.
+      -ehlb, --ensure-heading-blank-lines
+                             Ensure blank lines around headings. Default: true.
+      -ft, --format-tables   Format AsciiDoc tables. Default: true.
+      -tl, --table-layout=<tableLayout>
+                             Set the table layout (AUTO, EXPANDED, PRESERVE).
+                               Default: AUTO.
+      -tmlw, --table-max-line-width=<tableMaxLineWidth>
+                             Set the max table line width (minimum 1). Default:
+                               120.
+      -tbl, --table-blank-lines=<tableBlankLines>
+                             Set blank lines in tables (NONE, HEADER, ALL,
+                               PRESERVE). Default: ALL.
+      -tc, --title-case      Apply title case to headings. Default: false.
+      -nlb, --normalize-list-bullets
+                             Normalize list bullets. Default: false.
+      -nolm, --normalize-ordered-list-markers
+                             Normalize ordered list markers. Default: false.
+      -esd, --ensure-source-delimiters
+                             Add missing source block delimiters. Default:
+                               false.
   -d, --debug                Print stack traces and diagnostic details to
                                stderr.
-      -ehlb, --ensure-heading-blank-lines
-                             Ensure blank lines around headings. Default: true
-      -esd, --ensure-source-delimiters
-                             Ensure source delimiters. Default: false
-      -ft, --format-tables   Format tables. Default: true
   -h, --help                 Show this help message and exit.
-      -nbd, --normalize-block-delimiters
-                             Normalize block delimiters. Default: true
-      -nlb, --normalize-list-bullets
-                             Normalize list bullets. Default: false
-      -nolm, --normalize-ordered-list-markers
-                             Normalize ordered list markers. Default: false
-      -nsh, --normalize-setext-headings
-                             Normalize setext headings to ATX. Default: true
-      -ols, --one-sentence-per-line
-                             One sentence per line. Default: true
-      -rthe, --remove-trailing-header-equals
-                             Remove trailing header equals sign. Default: true
-      -rtrw, --remove-trailing-whitespace
-                             Remove trailing whitespace. Default: true
-      -tbl, --table-blank-lines=<tableBlankLines>
-                             Blank lines in tables (NONE, HEADER, ALL,
-                               PRESERVE). Default: ALL
-      -tc, --title-case      Apply title case to headings. Default: false
-      -tl, --table-layout=<tableLayout>
-                             Table layout (AUTO, EXPANDED, PRESERVE). Default:
-                               AUTO
-      -tmlw, --table-max-line-width=<tableMaxLineWidth>
-                             Max line width for tables (minimum 1). Default: 120
   -V, --version              Print version information and exit.
-  -w, --write                Write formatted content back to files.
+
+Exit status:
+  0   Success.
+  1   --check found files that would change.
+  2   Error: usage, file access, I/O or internal error.
+
+Examples:
+  adocfmt --write README.adoc       Format a file in place.
+  adocfmt --check docs              Check all AsciiDoc files below docs.
+  adocfmt < in.adoc > out.adoc      Format stdin to stdout.
+
+Report bugs to: https://github.com/dheid/adocfmt/issues
+adocfmt home page: <https://github.com/dheid/adocfmt>
 --- stderr ---

@@ -25,12 +25,14 @@ final class ModeOptions {
 
   @Option(
       names = {"-c", "--check"},
+      order = 1,
       description =
           "Check if files are formatted without modifying them. Print a diff and exit with 1 if any file would change.")
   private boolean check;
 
   @Option(
       names = {"-w", "--write"},
+      order = 2,
       description = "Write formatted content back to files.")
   private boolean write;
 }
