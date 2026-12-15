@@ -19,6 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.drjekyll.adocfmt.AsciidocFormatterTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ListBulletsNormalizerTest {
 
@@ -106,5 +108,14 @@ class ListBulletsNormalizerTest {
     String once = apply(input);
     String twice = apply(once);
     assertThat(twice).isEqualTo(once);
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void dashItemAfterHeadingWithLineSeparatorConverted(int codePoint) {
+    String separator = Character.toString(codePoint);
+    String heading = "== Heading" + separator + "with separator\n";
+
+    assertThat(apply(heading + "- item")).isEqualTo(heading + "* item\n");
   }
 }

@@ -16,7 +16,9 @@ public class SectionHeadingMatcher {
 
   // Section heading: = Title or == Title, etc.
   // Captured groups: (1) leading equals, (2) trimmed title text
-  private final Pattern SECTION_HEADING = Pattern.compile("^(={1,6})\\s+(\\S.*?)\\s*$");
+  // DOTALL: U+2028, U+2029 and U+0085 are title characters for Asciidoctor, not line ends.
+  private final Pattern SECTION_HEADING =
+      Pattern.compile("^(={1,6})\\s+(\\S.*?)\\s*$", Pattern.DOTALL);
 
   /**
    * Returns a {@link Matcher} for {@code line} pre-applied against the ATX heading pattern.

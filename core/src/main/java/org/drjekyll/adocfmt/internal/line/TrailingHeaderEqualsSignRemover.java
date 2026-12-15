@@ -15,8 +15,9 @@ public class TrailingHeaderEqualsSignRemover implements LineTransformer {
 
   // Heading with trailing = signs: == Title == or === Title ===
   // Captured groups: (1) leading equals, (2) title text (trimmed)
+  // DOTALL: U+2028, U+2029 and U+0085 are title characters for Asciidoctor, not line ends.
   private static final Pattern SYMMETRIC_HEADING =
-      Pattern.compile("^(={1,6})\\s+(.*\\S)\\s+=+\\s*$");
+      Pattern.compile("^(={1,6})\\s+(.*\\S)\\s+=+\\s*$", Pattern.DOTALL);
 
   /** {@inheritDoc} */
   @Override
