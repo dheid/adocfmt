@@ -53,6 +53,20 @@ final class Diagnostics {
     }
   }
 
+  /** Reports a configuration file that was read. */
+  void readConfiguration(Path file) {
+    if (debug) {
+      System.err.println(ErrorMessages.format("debug: " + file, "read configuration"));
+    }
+  }
+
+  /** Reports that no configuration file was read. */
+  void noConfiguration() {
+    if (debug) {
+      System.err.println(ErrorMessages.withoutFile("debug: no configuration file"));
+    }
+  }
+
   private void printStackTrace(Throwable failure) {
     if (debug) {
       failure.printStackTrace(System.err);

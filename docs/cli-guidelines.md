@@ -31,7 +31,7 @@ New code MUST follow these rules; existing deviations are fixed only through a s
 | **12F**                                                  | [12 Factor CLI Apps](https://jdxcode.medium.com/12-factor-cli-apps-dd3c227a0e46) (Jeff Dickey)                                                                                                                                                              | Help/version invocations, streams, error anatomy, fallback rules, startup time, XDG                      |
 | **Heroku**                                               | [Heroku CLI Style Guide](https://devcenter.heroku.com/articles/cli-style-guide)                                                                                                                                                                             | Descriptions, flags vs. args, stdout/stderr split, color use, grep-parseable and stable output           |
 | **TW**                                                   | [Thoughtworks: Elevate developer experiences with CLI design guidelines](https://www.thoughtworks.com/insights/blog/engineering-effectiveness/elevate-developer-experiences-cli-design-guidelines)                                                          | Consistent naming, expressive flags, no implicit steps, informative errors, machine-readable output      |
-| **XDG**                                                  | [XDG Base Directory Specification 0.8](https://specifications.freedesktop.org/basedir/latest/)                                                                                                                                                              | Locations of cache and (future) configuration files                                                      |
+| **XDG**                                                  | [XDG Base Directory Specification 0.8](https://specifications.freedesktop.org/basedir/latest/)                                                                                                                                                              | Locations of cache and configuration files                                                               |
 | **FHS** / **Debian**                                     | [Filesystem Hierarchy Standard 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html), [Debian Policy](https://www.debian.org/doc/debian-policy/) ch. 9, 10, 12, [Debian Java Policy](https://www.debian.org/doc/packaging-manuals/java-policy/) | Installation layout of the `.deb`/`.rpm` packages, launcher scripts, man page, copyright file            |
 | **ANSI** / **NO_COLOR** / **FORCE_COLOR** / **CLICOLOR** | [ansi.md (ANSI escape codes)](https://gist.github.com/fnky/458719343aabd01cfb17a3a4f7296797), [no-color.org](https://no-color.org/), [force-color.org](https://force-color.org/), [bixense.com/clicolors](https://bixense.com/clicolors/)                   | Which escape sequences may be used, and when color is on or off                                          |
 
@@ -43,7 +43,8 @@ The rules are written for what adocfmt is:
 - that reads AsciiDoc from **file operands, directory operands (walked recursively) or standard input**;
 - that either prints the result, **rewrites files in place** (`-w`) or **checks** them (`-c`) and reports a diff;
 - that runs unattended in **CI, pre-commit hooks and the GitHub Action** at least as often as interactively;
-- that has **no network access, no prompts, no persistent state and no configuration file** (yet);
+- that has **no network access, no prompts and no persistent state**, and reads its formatting options from optional
+  configuration files (CLI-XDG);
 - that is shipped as a fat jar, a Windows launcher, `.deb`/`.rpm` packages, a Homebrew formula, a pre-commit hook and a
   composite GitHub Action.
 
@@ -353,6 +354,8 @@ The rules are written for what adocfmt is:
   | `NO_COLOR`                      | `adocfmt`               | Disable color (CLI-COLOR-2)                                         |
   | `FORCE_COLOR`, `CLICOLOR_FORCE` | `adocfmt`               | Force color (CLI-COLOR-2)                                           |
   | `TERM`                          | `adocfmt`               | `dumb` disables color                                               |
+  | `XDG_CONFIG_HOME`               | `adocfmt`               | Location of the user configuration file (CLI-XDG-2)                 |
+  | `XDG_CONFIG_DIRS`               | `adocfmt`               | Locations of the system configuration file (CLI-XDG-2)              |
   | `ADOCFMT_JAR`                   | `pre-commit/adocfmt.sh` | Use this local jar instead of downloading one                       |
   | `ADOCFMT_VERSION`               | `pre-commit/adocfmt.sh` | Release to download                                                 |
   | `XDG_CACHE_HOME`, `HOME`        | `pre-commit/adocfmt.sh` | Location of the downloaded jar (CLI-XDG-2)                          |
@@ -367,7 +370,9 @@ The rules are written for what adocfmt is:
 
 ### 3.12 Configuration and file locations (`CLI-XDG`)
 
-adocfmt has no configuration file today. If one is introduced (through a spec), these rules apply:
+adocfmt reads its formatting options from optional configuration files, whose names, format and merging the README
+describes ([Configuration Files](../README.md#configuration-files)). These rules apply to them and to every
+configuration file added later (through a spec):
 
 - **CLI-XDG-1** Precedence, highest first: command-line options → environment variables → project configuration
   (a version-controlled file found in the working directory or its parents) → user configuration → system

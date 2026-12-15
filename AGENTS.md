@@ -275,6 +275,9 @@ large inline string literals.
   older tests with several assertions when you change them, not in a sweep of their own.
 - **Deterministic:** no wall clock, no sleeps, no shared mutable state, no dependency on test order or on the default
   locale and charset; set `Locale` explicitly, because `TitleCaseTransformer` uses ICU and is locale-sensitive.
+  The CLI reads configuration files: `cli/pom.xml` points `XDG_CONFIG_HOME` and `XDG_CONFIG_DIRS` of the tests at
+  missing directories, but the search for `.adocfmt.properties` still walks up from `cli/`, so a test that depends on
+  the options passes `--no-config` or its own `ConfigurationLocations`.
 - **Coverage:** new and changed code has at least 90 % line coverage, and overall coverage never decreases (the
   commands above). Coverage is a floor, not a goal.
 
