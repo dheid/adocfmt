@@ -224,6 +224,20 @@
           </configuration>
         </plugin>
         <plugin>
+          <!-- SBOM of each release (issue #61). Bound to no phase, so ordinary builds stay fast; the
+               release workflow calls makeAggregateBom, which covers core and cli. Test and provided
+               dependencies (Lombok, JSpecify) are not shipped and stay out. -->
+          <groupId>org.cyclonedx</groupId>
+          <artifactId>cyclonedx-maven-plugin</artifactId>
+          <version>2.9.3</version>
+          <configuration>
+            <projectType>application</projectType>
+            <includeProvidedScope>false</includeProvidedScope>
+            <outputFormat>json</outputFormat>
+            <outputName>adocfmt-${project.version}.cdx</outputName>
+          </configuration>
+        </plugin>
+        <plugin>
           <groupId>org.sonatype.central</groupId>
           <artifactId>central-publishing-maven-plugin</artifactId>
           <version>0.12.0</version>

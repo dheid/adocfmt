@@ -320,6 +320,7 @@ java -jar adocfmt.jar [args]
 ### Verifying a Download
 
 Every release after 0.3.2 carries `checksums.txt`, [SLSA Build Level 3](https://slsa.dev) provenance (`attestations.intoto.jsonl`) and a GitHub artifact attestation for all of its files.
+Releases also carry a [CycloneDX](https://cyclonedx.org) SBOM (`adocfmt-<version>.cdx.json`) that lists the dependencies of the jar.
 Download the file you need and `attestations.intoto.jsonl` from the same release, then check with [`slsa-verifier`](https://github.com/slsa-framework/verifier) that the file was built from `main` of this repository by its release workflow:
 
 ```bash
@@ -617,7 +618,7 @@ adocfmt uses Semantic Versioning. Note that any change to formatting output cons
 Releases are made with [Release Please](https://github.com/googleapis/release-please).
 It reads the [Conventional Commits](https://www.conventionalcommits.org/) on `main` and keeps a release PR open.
 Merging that PR sets the version, updates [CHANGELOG.md](CHANGELOG.md) and creates the tag and the GitHub release.
-The same workflow then publishes to Maven Central, attaches the jar, exe, deb, rpm, checksums and their [provenance](#verifying-a-download) to the release and updates the Homebrew formula.
+The same workflow then publishes to Maven Central, attaches the jar, exe, deb, rpm, SBOM, checksums and their [provenance](#verifying-a-download) to the release and updates the Homebrew formula.
 PRs are squash-merged, so the PR title becomes the commit message and the changelog entry:
 
 - `feat:` adds a feature (minor version) and `fix:` fixes a bug (patch version).
