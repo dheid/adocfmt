@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URISyntaxException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -477,6 +478,80 @@ class AsciidocFormatterTest {
     byte[] input = "line1\nline2\r\nline3".getBytes(StandardCharsets.UTF_8);
     assertThatThrownBy(() -> formatter.format(input))
         .isInstanceOf(UnsupportedLineEndingException.class);
+  }
+
+  @Test
+  void formatBytesRejectsBinaryInput() {
+    AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
+    byte[] input = allByteValues();
+    assertThatThrownBy(() -> formatter.format(input)).isInstanceOf(NonTextInputException.class);
+  }
+
+  @Test
+  void formatBytesRejectsTextWithEscapeCharacter() {
+    AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
+    byte[] input = "= Title\n\n\u001B[31mred\u001B[0m text\n".getBytes(StandardCharsets.UTF_8);
+    assertThatThrownBy(() -> formatter.format(input)).isInstanceOf(NonTextInputException.class);
+  }
+
+  @Test
+  void formatBytesRejectsTextWithNulCharacter() {
+    AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
+    byte[] input = "= Title\n\nSome\u0000text\n".getBytes(StandardCharsets.UTF_8);
+    assertThatThrownBy(() -> formatter.format(input)).isInstanceOf(NonTextInputException.class);
+  }
+
+  @Test
+  void formatBytesAcceptsUtf16WithByteOrderMark() throws Exception {
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(
+            AsciidocFormatterConfig.builder().removeTrailingWhitespace(true).build());
+    byte[] input = "= Title  \n\nSome text.\n".getBytes(StandardCharsets.UTF_16);
+    byte[] output = formatter.format(input);
+    assertThat(output).isEqualTo("= Title\n\nSome text.\n".getBytes(StandardCharsets.UTF_16));
+  }
+
+  @Test
+  void formatBytesAcceptsIso88591() throws Exception {
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(
+            AsciidocFormatterConfig.builder().removeTrailingWhitespace(true).build());
+    String text = "= Überschrift\n\nDer Bär läuft über die Straße und grüßt die Möwe.  \n";
+    byte[] output = formatter.format(text.getBytes(StandardCharsets.ISO_8859_1));
+    assertThat(output)
+        .isEqualTo(
+            "= Überschrift\n\nDer Bär läuft über die Straße und grüßt die Möwe.\n"
+                .getBytes(StandardCharsets.ISO_8859_1));
+  }
+
+  @Test
+  void formatBytesAcceptsWindows1252() throws Exception {
+    AsciidocFormatter formatter =
+        new AsciidocFormatter(
+            AsciidocFormatterConfig.builder().removeTrailingWhitespace(true).build());
+    Charset windows1252 = Charset.forName("windows-1252");
+    String text = "= Preise\n\nDas „Angebot“ kostet 20 € – oder 25 € mit Versand.  \n";
+    byte[] output = formatter.format(text.getBytes(windows1252));
+    assertThat(output)
+        .isEqualTo(
+            "= Preise\n\nDas „Angebot“ kostet 20 € – oder 25 € mit Versand.\n"
+                .getBytes(windows1252));
+  }
+
+  @Test
+  void formatStreamRejectsBinaryInput() {
+    AsciidocFormatter formatter = new AsciidocFormatter(AsciidocFormatterConfig.builder().build());
+    ByteArrayInputStream in = new ByteArrayInputStream(allByteValues());
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    assertThatThrownBy(() -> formatter.format(in, out)).isInstanceOf(NonTextInputException.class);
+  }
+
+  private static byte[] allByteValues() {
+    byte[] bytes = new byte[256];
+    for (int i = 0; i < bytes.length; i++) {
+      bytes[i] = (byte) i;
+    }
+    return bytes;
   }
 
   @Test

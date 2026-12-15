@@ -411,7 +411,9 @@ AsciidocFormatter formatter = new AsciidocFormatter(config);
 // Format a string
 String formatted = formatter.format("== my title\n\ncontent");
 
-// Format a file (charset is auto-detected and preserved)
+// Format a file (charset is auto-detected and preserved; input that is not text, such as
+// binary data or text with control characters other than TAB, LF, VT, FF and CR, throws
+// NonTextInputException, a subclass of UnsupportedEncodingException)
 Path path = Path.of("my.adoc");
 byte[] formattedBytes = formatter.format(Files.readAllBytes(path));
 

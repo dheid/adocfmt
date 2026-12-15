@@ -15,8 +15,6 @@
  */
 package org.drjekyll.adocfmt;
 
-import com.ibm.icu.text.CharsetDetector;
-import com.ibm.icu.text.CharsetMatch;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -38,6 +36,7 @@ import org.drjekyll.adocfmt.internal.OneSentencePerLineApplier;
 import org.drjekyll.adocfmt.internal.OrderedListMarkerNormalizer;
 import org.drjekyll.adocfmt.internal.SourceDelimiter;
 import org.drjekyll.adocfmt.internal.TableNormalizer;
+import org.drjekyll.adocfmt.internal.TextDecoder;
 import org.drjekyll.adocfmt.internal.block.BlockNormalizer;
 import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 import org.drjekyll.adocfmt.internal.line.PerLineTransformer;
@@ -73,6 +72,7 @@ public class AsciidocFormatter {
    * @param inputStream the source to read; must not be {@code null}
    * @param outputStream the destination to write; must not be {@code null}
    * @throws IOException if an I/O error occurs
+   * @throws NonTextInputException if the input is not text, see {@link #format(byte[])}
    * @throws UnsupportedLineEndingException if the input contains mixed line endings
    */
   public void format(InputStream inputStream, OutputStream outputStream)
@@ -86,21 +86,22 @@ public class AsciidocFormatter {
    * Formats raw AsciiDoc bytes, preserving the original charset encoding.
    *
    * <p>The charset is auto-detected from the byte content; the returned bytes use the same
-   * encoding.
+   * encoding. Input that is not text is rejected rather than formatted, because a charset can be
+   * detected even for binary data.
    *
    * @param input the raw AsciiDoc bytes; must not be {@code null}
    * @return the formatted bytes in the detected charset
+   * @throws NonTextInputException if the input is not text: no charset can be detected, its bytes
+   *     are invalid in the detected charset, or it contains a control character other than TAB, LF,
+   *     VT, FF and CR
    * @throws UnsupportedEncodingException if the detected charset is not supported by the JVM
    * @throws UnsupportedLineEndingException if the input contains mixed line endings
    */
   public byte[] format(byte[] input)
       throws UnsupportedEncodingException, UnsupportedLineEndingException {
     Objects.requireNonNull(input, "input must not be null");
-    CharsetDetector charsetDetector = new CharsetDetector();
-    charsetDetector.setText(input);
-    CharsetMatch charsetMatch = charsetDetector.detect();
-    Charset charset = toCharset(charsetMatch.getName());
-    return format(new String(input, charset)).getBytes(charset);
+    Charset charset = TextDecoder.detectCharset(input);
+    return format(TextDecoder.decode(input, charset)).getBytes(charset);
   }
 
   /**
@@ -163,17 +164,6 @@ public class AsciidocFormatter {
     List<String> result = new ArrayList<>(all.subList(0, frontMatterLength));
     result.addAll(formatDocument(all.subList(frontMatterLength, all.size())));
     return result;
-  }
-
-  private static Charset toCharset(String charsetName) throws UnsupportedEncodingException {
-    try {
-      return Charset.forName(charsetName);
-    } catch (IllegalArgumentException e) {
-      // Same exception as the String constructor that takes a charset name.
-      UnsupportedEncodingException unsupported = new UnsupportedEncodingException(charsetName);
-      unsupported.initCause(e);
-      throw unsupported;
-    }
   }
 
   private List<String> formatDocument(List<String> lines) {
