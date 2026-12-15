@@ -34,6 +34,7 @@ parent POM, so that it follows the updates. Read the license text again when a l
 | ArchUnit                        | Test only                   | Keeps package boundaries, cycles and the library role of `core` as tests.                                     |
 | PMD and CPD                     | Build only                  | Design rules, the project's own XPath rules and duplicated code; findings in code scanning.                   |
 | extra-enforcer-rules (MojoHaus) | Build only                  | `enforceBytecodeVersion` guards the minimum Java version.                                                     |
+| CycloneDX Maven plugin          | Build only                  | Writes the SBOM of each release; Lombok and JSpecify stay out of it.                                          |
 | Guava                           | Rejected                    | `Objects.requireNonNull` and standard exceptions cover the preconditions; no new runtime dependency.          |
 | JMH                             | Rejected for now            | The budgets concern milliseconds per document; a timed test without a new dependency is enough (PERFORMANCE). |
 

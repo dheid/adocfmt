@@ -54,8 +54,11 @@ jobs:
           server-password-env-var: CENTRAL_PASSWORD
           gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
 
+      # The goal after deploy writes the SBOM of core and cli to target/.
       - name: Build and publish to Maven Central
-        run: ./mvnw -B -ntp deploy -Prelease -DskipTests -Djacoco.skip=true
+        run: >-
+          ./mvnw -B -ntp deploy org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom
+          -Prelease -DskipTests -Djacoco.skip=true
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
@@ -67,6 +70,7 @@ jobs:
           path: |
             cli/target/adocfmt.jar
             cli/target/adocfmt.exe
+            target/adocfmt-*.cdx.json
           if-no-files-found: error
 
   assets:
@@ -92,8 +96,8 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          # Without a path: the artifact keeps cli/target/ and target/.
           name: cli
-          path: cli/target
 
       - name: Install nFPM
         run: |
@@ -105,7 +109,7 @@ jobs:
       - name: Create Linux packages
         run: |
           mkdir dist
-          cp cli/target/adocfmt.jar cli/target/adocfmt.exe dist/
+          cp cli/target/adocfmt.jar cli/target/adocfmt.exe target/adocfmt-*.cdx.json dist/
           nfpm pkg --packager deb --target dist
           nfpm pkg --packager rpm --target dist
         env:
