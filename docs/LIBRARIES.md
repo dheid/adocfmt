@@ -24,6 +24,7 @@ parent POM, so that it follows the updates. Read the license text again when a l
 | JSpecify (`org.jspecify`)       | Compile only, `core`, `cli` | Standard nullness annotations; not needed at runtime.                                                         |
 | Lombok                          | Compile only                | Builder and other boilerplate without a runtime dependency.                                                   |
 | picocli                         | Runtime, `cli`              | Option parsing, help and negatable switches; the JDK has no command line parser.                              |
+| picocli-codegen                 | Build only, `cli`           | `ManPageGenerator` writes the man page from the picocli model; `provided` scope keeps it out of the jar.      |
 | AsciidoctorJ                    | Test only                   | Reference renderer for the semantic equivalence tests.                                                        |
 | JUnit Jupiter                   | Test only                   | Test framework.                                                                                               |
 | AssertJ                         | Test only                   | Fluent assertions with readable failure messages.                                                             |

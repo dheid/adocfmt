@@ -70,6 +70,7 @@ jobs:
           path: |
             cli/target/adocfmt.jar
             cli/target/adocfmt.exe
+            cli/target/man/adocfmt.1
             target/adocfmt-*.cdx.json
           if-no-files-found: error
 
@@ -84,6 +85,7 @@ jobs:
       attestations: write # store the GitHub artifact attestation
     outputs:
       jar_sha256: ${{ steps.checksums.outputs.jar_sha256 }}
+      man_sha256: ${{ steps.checksums.outputs.man_sha256 }}
       hashes: ${{ steps.checksums.outputs.hashes }}
     env:
       NFPM_VERSION: 2.49.2
@@ -106,10 +108,14 @@ jobs:
           sudo dpkg -i nfpm.deb
           rm nfpm.deb
 
+      # The packages ship the man page and the changelog compressed (Debian Policy 12.1, 12.7); the
+      # release asset adocfmt.1 stays uncompressed, as the Homebrew formula installs it as it is.
       - name: Create Linux packages
         run: |
+          gzip -9 -n -c cli/target/man/adocfmt.1 > cli/target/man/adocfmt.1.gz
+          gzip -9 -n -c CHANGELOG.md > cli/target/changelog.gz
           mkdir dist
-          cp cli/target/adocfmt.jar cli/target/adocfmt.exe target/adocfmt-*.cdx.json dist/
+          cp cli/target/adocfmt.jar cli/target/adocfmt.exe cli/target/man/adocfmt.1 target/adocfmt-*.cdx.json dist/
           nfpm pkg --packager deb --target dist
           nfpm pkg --packager rpm --target dist
         env:
@@ -123,6 +129,7 @@ jobs:
         run: |
           sha256sum -- * > ../checksums.txt
           echo "jar_sha256=$(sha256sum adocfmt.jar | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "man_sha256=$(sha256sum adocfmt.1 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "hashes=$(base64 -w0 ../checksums.txt)" >> "$GITHUB_OUTPUT"
 
       # Lets users verify a download with `gh attestation verify`.
@@ -211,13 +218,20 @@ jobs:
 
             depends_on "openjdk@17"
 
+            resource "man" do
+              url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG_NAME}/adocfmt.1"
+              sha256 "${MAN_SHA256}"
+            end
+
             def install
               libexec.install "adocfmt.jar"
               bin.write_jar_script libexec/"adocfmt.jar", "adocfmt", java_version: "17"
+              resource("man").stage { man1.install "adocfmt.1" }
             end
 
             test do
               system "#{bin}/adocfmt", "--help"
+              assert_path_exists man1/"adocfmt.1"
             end
           end
           EOF
@@ -225,6 +239,7 @@ jobs:
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
           VERSION: ${{ needs.release-please.outputs.version }}
           JAR_SHA256: ${{ needs.assets.outputs.jar_sha256 }}
+          MAN_SHA256: ${{ needs.assets.outputs.man_sha256 }}
 
       - name: Commit and push
         run: |
