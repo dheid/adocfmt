@@ -52,15 +52,16 @@ final class FileProcessor {
     checkAccess(file);
     byte[] original;
     Charset charset;
+    String originalText;
     try {
       original = Files.readAllBytes(file);
       charset = toCharset(new CharsetDetector().setText(original).detect());
       diagnostics.detectedCharset(file, charset);
+      originalText = TextDecoder.decode(original, charset);
     } catch (IOException e) {
       throw new FileProcessingException(
           ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e), e);
     }
-    String originalText = new String(original, charset);
     String formattedText;
     try {
       formattedText = new AsciidocFormatter(config).format(originalText);

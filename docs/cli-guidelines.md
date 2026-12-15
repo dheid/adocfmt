@@ -132,10 +132,11 @@ The rules are written for what adocfmt is:
   `--help` because they read files the user did not name. [clig "be explicit about actions outside the arguments", TW
   "avoid implicit steps"]
 - **CLI-IO-5** Character encoding and line endings of every file MUST be preserved. Input that is not text (no charset
-  can be detected) MUST be reported as an error, never formatted. [GNU §4.2, existing behavior]
-- **CLI-IO-6** No arbitrary limits on file size, line length or number of files. Every character, including NUL and
-  other non-printing characters, MUST survive a round trip unchanged unless a documented transformation changes it.
-  [GNU §4.2]
+  can be detected, bytes that are invalid in the detected charset, or a control character other than TAB, LF, VT, FF
+  and CR) MUST be reported as an error, never formatted. [GNU §4.2]
+- **CLI-IO-6** No arbitrary limits on file size, line length or number of files. Every character of accepted text
+  (CLI-IO-5), including non-printing ones such as VT and FF, MUST survive a round trip unchanged unless a documented
+  transformation changes it. [GNU §4.2]
 
 ### 3.4 Help and version (`CLI-HELP`)
 
@@ -488,17 +489,16 @@ Measured against version 0.3.2 and the `main` branch at the time of writing. Eac
 it is changed; items marked **breaking** change behavior that scripts can observe and need a commit marked as breaking
 (`!` / `BREAKING CHANGE:`), from which the changelog is generated.
 
-|         Rule          |                                                             Current behavior                                                             |                               Target                               |  Breaking?   |
-|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|--------------|
-| CLI-IO-2              | `adocfmt -` fails with `File not found: -`                                                                                               | `-` reads stdin                                                    | no           |
-| CLI-IO-3              | Without operands and with a terminal on stdin, adocfmt waits silently                                                                    | One-line hint on stderr                                            | no           |
-| CLI-HELP-2            | `--help` lacks examples, exit status table and the bug-report/home-page lines                                                            | Add them                                                           | no           |
-| CLI-HELP-9, CLI-PKG-4 | No man page, no `copyright` or changelog file in the `.deb`/`.rpm`                                                                       | Generate and install them                                          | no           |
-| CLI-ARG-4             | Multi-character short aliases (`-nsh`, `-tc`, `-tmlw`, …) conflict with POSIX grouping                                                   | Keep for compatibility; no new ones                                | (no change)  |
-| CLI-ARG-7             | Booleans take an optional `=true|false` argument                                                                                         | Add negatable `--no-…` forms, keep `=false` for compatibility      | no           |
-| CLI-EXIT-5            | The first failing file aborts the run                                                                                                    | Process all files, report all errors                               | no           |
-| CLI-IO-5              | A file whose bytes happen to be detected as some charset (for example binary data) is formatted                                          | Reject non-text input                                              | **breaking** |
-| CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no           |
+|         Rule          |                                                             Current behavior                                                             |                               Target                               |  Breaking?  |
+|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|-------------|
+| CLI-IO-2              | `adocfmt -` fails with `File not found: -`                                                                                               | `-` reads stdin                                                    | no          |
+| CLI-IO-3              | Without operands and with a terminal on stdin, adocfmt waits silently                                                                    | One-line hint on stderr                                            | no          |
+| CLI-HELP-2            | `--help` lacks examples, exit status table and the bug-report/home-page lines                                                            | Add them                                                           | no          |
+| CLI-HELP-9, CLI-PKG-4 | No man page, no `copyright` or changelog file in the `.deb`/`.rpm`                                                                       | Generate and install them                                          | no          |
+| CLI-ARG-4             | Multi-character short aliases (`-nsh`, `-tc`, `-tmlw`, …) conflict with POSIX grouping                                                   | Keep for compatibility; no new ones                                | (no change) |
+| CLI-ARG-7             | Booleans take an optional `=true|false` argument                                                                                         | Add negatable `--no-…` forms, keep `=false` for compatibility      | no          |
+| CLI-EXIT-5            | The first failing file aborts the run                                                                                                    | Process all files, report all errors                               | no          |
+| CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no          |
 
 ## 7. Review checklist for CLI changes
 
