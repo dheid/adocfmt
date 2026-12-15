@@ -24,6 +24,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
@@ -37,6 +38,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import picocli.CommandLine;
 
 class AsciidocFormatterCliTest {
@@ -362,6 +365,41 @@ class AsciidocFormatterCliTest {
   // -------------------------------------------------------------------------
   // Error cases — exit code 2
   // -------------------------------------------------------------------------
+
+  @Test
+  void binaryFileIsRejected() throws Exception {
+    Path file = tempDir.resolve("image.adoc");
+    Files.write(
+        file, new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n', 0, 0, 0, 0x0D});
+
+    assertThat(stderrOf(file.toString()))
+        .startsWith("adocfmt: " + file + ": cannot detect the character encoding\n");
+  }
+
+  @Test
+  void binaryFileIsNotWritten() throws Exception {
+    Path file = tempDir.resolve("data.adoc");
+    byte[] binary = {'=', '=', ' ', 't', 0, 0, 'x', ' ', '=', '=', '\n'};
+    Files.write(file, binary);
+
+    stderrOf("--write", file.toString());
+
+    assertThat(file).hasBinaryContent(binary);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "UTF-8, '== Title\n\nGrößere Äpfel für 5 € – „Anführung“.\n'",
+    "UTF-16, '== Title\n\nGrößere Äpfel für 5 € – „Anführung“.\n'",
+    "ISO-8859-1, '== Title\n\nGrößere Äpfel, Öl und Übermaß, ça va, señor.\n'",
+    "windows-1252, '== Title\n\nGrößere Äpfel für 5 € – „Anführung“ und Übermaß.\n'"
+  })
+  void textInSupportedEncodingIsAccepted(String charset, String text) throws Exception {
+    Path file = tempDir.resolve("text.adoc");
+    Files.write(file, text.replace("\\n", "\n").getBytes(Charset.forName(charset)));
+
+    assertThat(execute("--check", file.toString())).isZero();
+  }
 
   @Test
   void nonExistentFileReturnsExitCode2() {
