@@ -80,7 +80,7 @@ does not mean that someone works on it.
    message and the changelog entry; how types and breaking changes affect the version is described in
    [README *Versioning*](README.md#versioning). Do not edit `CHANGELOG.md` by hand.
 
-A pull request that changes only Markdown, `docs/`, issue templates or `CODEOWNERS` skips the build and tests in CI;
+A pull request that changes only Markdown, `docs/`, `_config.yml` (Pages), issue templates or `CODEOWNERS` skips the build and tests in CI;
 CI then only checks the Markdown format (`./mvnw verify` formats it locally).
 
 ## 5. Review and merge
