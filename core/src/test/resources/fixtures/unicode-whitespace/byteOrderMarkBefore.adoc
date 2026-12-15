@@ -1,0 +1,3 @@
+﻿= Byte order mark
+
+First sentence. Second sentence.
