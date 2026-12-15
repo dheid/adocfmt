@@ -120,6 +120,11 @@
         <artifactId>picocli</artifactId>
         <version>${picocli.version}</version>
       </dependency>
+      <dependency>
+        <groupId>info.picocli</groupId>
+        <artifactId>picocli-codegen</artifactId>
+        <version>${picocli.version}</version>
+      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -129,6 +134,16 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-antrun-plugin</artifactId>
+          <version>3.2.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.codehaus.mojo</groupId>
+          <artifactId>exec-maven-plugin</artifactId>
+          <version>3.5.0</version>
+        </plugin>
+        <plugin>
+          <groupId>org.asciidoctor</groupId>
+          <artifactId>asciidoctor-maven-plugin</artifactId>
           <version>3.2.0</version>
         </plugin>
         <plugin>
@@ -545,6 +560,8 @@
                      needed in the class files, so the bytecode analysis cannot see the usage. -->
                 <ignoredUnusedDeclaredDependency>org.projectlombok:lombok</ignoredUnusedDeclaredDependency>
                 <ignoredUnusedDeclaredDependency>org.jspecify:jspecify</ignoredUnusedDeclaredDependency>
+                <!-- Generates the man page while the module is built; provided, so that it is not shaded. -->
+                <ignoredUnusedDeclaredDependency>info.picocli:picocli-codegen</ignoredUnusedDeclaredDependency>
                 <!-- junit-jupiter is an aggregator without classes of its own ... -->
                 <ignoredUnusedDeclaredDependency>org.junit.jupiter:junit-jupiter</ignoredUnusedDeclaredDependency>
                 <!-- asciidoctorj is the implementation the tests run against ... -->

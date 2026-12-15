@@ -407,7 +407,8 @@ The `.deb` and `.rpm` packages (built by `nfpm.yaml`) follow FHS 3.0 and the Deb
 - **CLI-PKG-5** A system-wide default configuration, if one ever exists, goes to `/etc/xdg/adocfmt/` and is marked as
   a configuration file. adocfmt keeps no data in `/var`. [FHS, XDG]
 - **CLI-PKG-6** Homebrew installs the jar into the formula's `libexec` and generates the launcher with
-  `write_jar_script`, which is Homebrew's equivalent of the layout above.
+  `write_jar_script`, which is Homebrew's equivalent of the layout above, and installs the
+  man page, which the release publishes as the asset `adocfmt.1`, with `man1.install`.
 - **CLI-PKG-7** Installation instructions in the README are paired with uninstall instructions. [clig]
 
 ### 3.14 Launcher and wrapper scripts (`CLI-SH`)
@@ -490,13 +491,12 @@ Measured against version 0.3.2 and the `main` branch at the time of writing. Eac
 it is changed; items marked **breaking** change behavior that scripts can observe and need a commit marked as breaking
 (`!` / `BREAKING CHANGE:`), from which the changelog is generated.
 
-|         Rule          |                                                             Current behavior                                                             |                               Target                               |  Breaking?  |
-|-----------------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|-------------|
-| CLI-IO-2              | `adocfmt -` fails with `File not found: -`                                                                                               | `-` reads stdin                                                    | no          |
-| CLI-IO-3              | Without operands and with a terminal on stdin, adocfmt waits silently                                                                    | One-line hint on stderr                                            | no          |
-| CLI-HELP-9, CLI-PKG-4 | No man page, no `copyright` or changelog file in the `.deb`/`.rpm`                                                                       | Generate and install them                                          | no          |
-| CLI-ARG-4             | Multi-character short aliases (`-nsh`, `-tc`, `-tmlw`, …) conflict with POSIX grouping                                                   | Keep for compatibility; no new ones                                | (no change) |
-| CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no          |
+|    Rule     |                                                             Current behavior                                                             |                               Target                               |  Breaking?  |
+|-------------|------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|-------------|
+| CLI-IO-2    | `adocfmt -` fails with `File not found: -`                                                                                               | `-` reads stdin                                                    | no          |
+| CLI-IO-3    | Without operands and with a terminal on stdin, adocfmt waits silently                                                                    | One-line hint on stderr                                            | no          |
+| CLI-ARG-4   | Multi-character short aliases (`-nsh`, `-tc`, `-tmlw`, …) conflict with POSIX grouping                                                   | Keep for compatibility; no new ones                                | (no change) |
+| CLI-COLOR-2 | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no          |
 
 ## 7. Review checklist for CLI changes
 

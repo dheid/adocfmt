@@ -26,6 +26,13 @@
       <artifactId>picocli</artifactId>
     </dependency>
     <dependency>
+      <!-- Only for the build: generates the man page (ManPageGenerator). "provided" keeps it out of
+           the shaded jar and the runtime class path (CLI-PRIV-2). -->
+      <groupId>info.picocli</groupId>
+      <artifactId>picocli-codegen</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
       <!-- Only for the compiler: the nullness annotations are not needed at run time. -->
       <groupId>org.jspecify</groupId>
       <artifactId>jspecify</artifactId>
@@ -83,6 +90,62 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-pmd-plugin</artifactId>
+      </plugin>
+      <plugin>
+        <!-- Writes target/man-source/adocfmt.adoc from the picocli model, so that the man page cannot drift
+             from the help output (CLI-HELP-9). -->
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>generate-man-page-source</id>
+            <goals>
+              <goal>exec</goal>
+            </goals>
+            <phase>process-classes</phase>
+            <configuration>
+              <executable>${java.home}/bin/java</executable>
+              <!-- compile includes the provided picocli-codegen. -->
+              <classpathScope>compile</classpathScope>
+              <arguments>
+                <argument>-cp</argument>
+                <classpath/>
+                <argument>picocli.codegen.docgen.manpage.ManPageGenerator</argument>
+                <argument>--outdir=${project.build.directory}/man-source</argument>
+                <argument>org.drjekyll.adocfmt.cli.AsciidocFormatterCli</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <!-- Converts it to target/man/adocfmt.1, which the packages and the Homebrew formula ship. -->
+        <groupId>org.asciidoctor</groupId>
+        <artifactId>asciidoctor-maven-plugin</artifactId>
+        <dependencies>
+          <dependency>
+            <groupId>org.asciidoctor</groupId>
+            <artifactId>asciidoctorj</artifactId>
+            <version>${asciidoctorj.version}</version>
+          </dependency>
+        </dependencies>
+        <executions>
+          <execution>
+            <id>convert-man-page</id>
+            <goals>
+              <goal>process-asciidoc</goal>
+            </goals>
+            <phase>prepare-package</phase>
+            <configuration>
+              <sourceDirectory>${project.build.directory}/man-source</sourceDirectory>
+              <outputDirectory>${project.build.directory}/man</outputDirectory>
+              <backend>manpage</backend>
+              <attributes>
+                <reproducible>true</reproducible>
+              </attributes>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

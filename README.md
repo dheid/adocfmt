@@ -326,6 +326,9 @@ sudo dnf install ./adocfmt-<version>.noarch.rpm
 brew install drjekyll-org/tap/adocfmt
 ```
 
+The `.deb`, `.rpm` and Homebrew packages install a man page: `man adocfmt`. It is generated from the same model as
+`--help`.
+
 ### Windows
 
 Download `adocfmt.exe` from the latest release. Ensure Java 17+ is on your PATH.
