@@ -24,7 +24,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
+        # macos-latest is switched off for pull requests until the maintainer re-enables it (no macOS runners
+        # available, the job hangs). To re-enable: add "macos-latest" here and restore it in the `main` ruleset.
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     permissions:
       checks: write
       pull-requests: write
