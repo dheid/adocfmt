@@ -59,8 +59,16 @@
     <resources>
       <resource>
         <filtering>true</filtering>
-        <!-- Filtered for version.properties, the source of the version output. -->
+        <!-- Filtered, so that the notices name the versions that are shaded into the jar, and
+             version.properties is the source of the version output. -->
         <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <targetPath>META-INF</targetPath>
+        <directory>${project.basedir}/..</directory>
+        <includes>
+          <include>LICENSE</include>
+        </includes>
       </resource>
     </resources>
     <plugins>
@@ -87,6 +95,18 @@
             <phase>package</phase>
             <configuration>
               <filters>
+                <filter>
+                  <!-- The jar is no multi-release jar and no module, and a signature of a library
+                       would not match the shaded jar. -->
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>module-info.class</exclude>
+                    <exclude>META-INF/versions/*/module-info.class</exclude>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
                 <filter>
                   <!-- The jar's manifest is the cli module's own (with Main-Class); the manifests of
                        the dependencies were dropped anyway, with an "overlapping resource" warning. -->
