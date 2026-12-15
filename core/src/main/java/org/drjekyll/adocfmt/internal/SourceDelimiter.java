@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
+import org.drjekyll.adocfmt.internal.block.FormattingOffRegions;
 import org.drjekyll.adocfmt.internal.block.VerbatimBlocks;
 import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
@@ -103,10 +104,12 @@ public class SourceDelimiter implements Runnable {
     return i;
   }
 
-  // Open blocks, extracted verbatim content and further attribute lines need no delimiters.
+  // Open blocks, extracted verbatim content, regions not to be formatted and further attribute
+  // lines need no delimiters.
   private static boolean isLeftAlone(String line) {
     return "--".equals(AsciiWhitespace.stripTrailing(line))
         || VerbatimBlocks.isPlaceholder(line)
+        || FormattingOffRegions.isPlaceholder(line)
         || AsciiWhitespace.isBlank(line)
         || line.startsWith("[");
   }

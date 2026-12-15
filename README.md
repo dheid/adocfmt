@@ -34,7 +34,8 @@ The following transformations are available (default state shown):
 **Invariants guaranteed by every run:**
 
 - **Idempotent:** `format(format(x)) == format(x)`.
-- **Safe:** The content of [verbatim blocks](#verbatim-blocks), comment blocks, directives, and YAML front matter is never modified.
+- **Safe:** The content of [verbatim blocks](#verbatim-blocks), comment blocks, directives, YAML front matter and
+  [formatting off regions](#formatting-off-regions) is never modified.
 - **Semantic:** Input and output render to identical normalised HTML (verified via AsciidoctorJ in tests).
 - **Trailing Newline:** Formatted output always ends with exactly one newline.
 
@@ -187,6 +188,46 @@ comes out byte for byte: no transformation applies to it, not even trailing whit
 `--` and `____` blocks styled `source`, `listing`, `literal`, `verse`, `pass`, `stem` or `comment`, and for verbatim
 blocks nested in other blocks or in table cells. An unclosed block reaches to the end of the enclosing block or of the
 document. The content of other blocks, such as example or sidebar blocks, is formatted like normal text.
+
+### Formatting Off Regions
+
+A region between the line comments `// adocfmt-off` and `// adocfmt-on` comes out byte for byte, both comment lines
+included. Use it for hand-wrapped prose, ASCII art in a paragraph or syntax of a preprocessor adocfmt does not know.
+
+- A marker is a whole line: `//`, optional spaces or tabs, `adocfmt-off` or `adocfmt-on`, optional trailing spaces or
+  tabs (so `//adocfmt-off` works too). Any other line, such as `// adocfmt: off` or an indented one, is an ordinary
+  comment.
+- Without an `adocfmt-on`, the region reaches to the end of the document.
+- Markers inside [verbatim blocks](#verbatim-blocks) and front matter are content, not markers. An `adocfmt-off` inside
+  a region and an `adocfmt-on` outside of one are ordinary comments.
+- The lines around a region are formatted as usual, with the region treated like a single comment line: blank lines
+  before and after it are still collapsed, and headings still get their blank lines. As after any comment line, text
+  that directly follows a region continues the paragraph or list item the region ends in; leave a blank line after
+  `// adocfmt-on` to start a new block.
+
+```asciidoc
+// Before
+First.   Second.
+
+
+
+// adocfmt-off
+Keep.   This.   As.   Is.
+// adocfmt-on
+
+Third.   Fourth.
+
+// After
+First.
+Second.
+
+// adocfmt-off
+Keep.   This.   As.   Is.
+// adocfmt-on
+
+Third.
+Fourth.
+```
 
 ### Block Delimiters
 

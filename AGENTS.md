@@ -239,7 +239,7 @@ regular expression, and before optimizing anything; it holds the budgets and how
 **Architectural patterns:**
 - `VerbatimBlocks` takes the content of verbatim blocks out of the document before the first
 transformation and puts it back after the last one, so a transformation never sees it; a new verbatim block kind
-belongs there, not in the transformers.
+belongs there, not in the transformers. `FormattingOffRegions` does the same, after it, for `// adocfmt-off` regions.
 - Each transformation is its own small, single-responsibility class under
 `core/.../internal/` (e.g. `TrailingWhitespaceRemover`, `TitleCaseTransformer`,
 `BlankLinesCollapser`), composed together in `AsciidocFormatter`. Follow this pattern for new
