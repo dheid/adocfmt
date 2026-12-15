@@ -319,17 +319,18 @@ java -jar adocfmt.jar [args]
 
 ### Verifying a Download
 
-Every release after 0.3.2 carries `checksums.txt`, [SLSA Build Level 3](https://slsa.dev) provenance (`adocfmt.intoto.jsonl`) and a GitHub artifact attestation for all of its files.
-Download the file you need and `adocfmt.intoto.jsonl` from the same release, then check that the file was built from this repository by the release workflow:
+Every release after 0.3.2 carries `checksums.txt`, [SLSA Build Level 3](https://slsa.dev) provenance (`attestations.intoto.jsonl`) and a GitHub artifact attestation for all of its files.
+Download the file you need and `attestations.intoto.jsonl` from the same release, then check with [`slsa-verifier`](https://github.com/slsa-framework/verifier) that the file was built from `main` of this repository by its release workflow:
 
 ```bash
-slsa-verifier verify-artifact adocfmt.jar \
-  --provenance-path adocfmt.intoto.jsonl \
-  --source-uri github.com/dheid/adocfmt \
-  --source-tag v<version>
+slsa-verifier build attestations.intoto.jsonl adocfmt.jar \
+  --param expected_source:github.com/dheid/adocfmt \
+  --param expected_branch:main \
+  --param 'trusted_builders:[https://github.com/dheid/adocfmt/.github/workflows/release-please.yml]' \
+  --require-signatures --level 3
 ```
 
-[`slsa-verifier`](https://github.com/slsa-framework/slsa-verifier#installation) accepts several files at once.
+`slsa-verifier` accepts several files after the attestation.
 With the GitHub CLI, `gh attestation verify adocfmt.jar --repo dheid/adocfmt` checks the attestation instead, and `sha256sum --ignore-missing -c checksums.txt` checks only the checksums.
 
 ## Usage

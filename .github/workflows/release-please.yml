@@ -136,24 +136,50 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
 
-  # SLSA Build Level 3 provenance for every release asset, attached as adocfmt.intoto.jsonl; it is
-  # what `slsa-verifier verify-artifact` checks and what Scorecard's Signed-Releases check looks for.
-  # The generator is referenced by tag, not by SHA: it verifies its own ref and refuses to run from a
-  # commit SHA. Dependabot keeps the tag current. A job that calls a reusable workflow cannot set
-  # timeout-minutes; the generator's own jobs set theirs.
+  # SLSA Build Level 3 provenance for every release asset: the SLSA attester observes this run from a
+  # reusable workflow of its own and signs what the assets job produced (the lines of checksums.txt).
+  # It replaces the archived slsa-github-generator. Renaming a job named in watch-jobs means updating
+  # the list. A job that calls a reusable workflow cannot set
+  # timeout-minutes; the attester waits at most its `timeout` (20 minutes) for the other jobs.
   provenance:
     name: Generate SLSA provenance
     needs: [ release-please, assets ]
     permissions:
-      actions: read # read the workflow run that built the assets
+      actions: read # read the jobs of this run
       id-token: write # sign the provenance with Sigstore
-      contents: write # upload the provenance to the release
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+      contents: read
+    uses: slsa-framework/actions/.github/workflows/attest_actions.yml@319b4deaa17afa912337a6f797b78fbe611eaf0a # v0.2.3
     with:
+      # Display names of the jobs that build the assets. Without this list the attester would wait
+      # for every other job, provenance-upload included, which waits for the attester.
+      watch-jobs: Publish to Maven Central,Attach assets to the GitHub release
+      collect-artifacts: false
       base64-subjects: ${{ needs.assets.outputs.hashes }}
-      upload-assets: true
-      upload-tag-name: ${{ needs.release-please.outputs.tag_name }}
-      provenance-name: adocfmt.intoto.jsonl
+      # A released attester, verified against its own provenance before it runs. Dependabot does not
+      # see this version; raise it together with the attest_actions.yml pin above.
+      build-from-source: false
+      version: v0.1.2
+
+  # Named as the SLSA tools expect it and as Scorecard's Signed-Releases check looks for it.
+  provenance-upload:
+    name: Attach the provenance to the GitHub release
+    needs: [ release-please, provenance ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: slsa-attestations
+
+      - name: Upload provenance
+        run: |
+          mv provenance.intoto.json attestations.intoto.jsonl
+          gh release upload "$TAG_NAME" --repo "$GITHUB_REPOSITORY" attestations.intoto.jsonl
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
 
   homebrew:
     name: Update the Homebrew formula

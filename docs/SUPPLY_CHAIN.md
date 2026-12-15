@@ -25,10 +25,7 @@ or release files.
 - **Pinned-Dependencies** ([#57](https://github.com/dheid/adocfmt/issues/57)): pin every `uses:`, first- and
   third-party, to the full 40-character commit SHA with the version as trailing comment
   (`gh api repos/OWNER/REPO/commits/TAG --jq .sha`). Pin downloaded tools and verify their checksum; no `curl | sh`, no
-  `[trusted=yes]` package sources. The one exception is the SLSA generator in `release-please.yml`: it refuses to run
-  from a commit SHA, so it is referenced by its release tag
-  ([why](https://github.com/slsa-framework/slsa-github-generator#referencing-slsa-builders-and-generators)), as
-  Scorecard's own release workflow does.
+  `[trusted=yes]` package sources.
 - **Dangerous-Workflow**: no `pull_request_target` or `workflow_run` workflow that checks out or runs pull request code.
   Never put `${{ github.event.* }}` or `${{ github.head_ref }}` into `run:` – pass such values through `env:`.
 - **SAST**: CodeQL (`Analyze (java-kotlin)`, `Analyze (actions)`) stays a required check on every pull request. Fix its alerts; dismiss one only
@@ -53,7 +50,8 @@ or release files.
   (see "Dependabot pull requests" in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 - **Signed-Releases** ([#60](https://github.com/dheid/adocfmt/issues/60)): releases are built only by the release
   workflows. Never upload hand-built artifacts and never replace files of a published release. Every release asset is
-  listed in `checksums.txt`, whose lines are the subjects of the SLSA provenance (`adocfmt.intoto.jsonl`) and of the
+  listed in `checksums.txt`, whose lines are the subjects of the SLSA provenance (`attestations.intoto.jsonl`, by the
+  [SLSA attester](https://github.com/slsa-framework/actions); the older slsa-github-generator is archived) and of the
   GitHub artifact attestation; a new asset goes into `dist/` of the `assets` job, so it is covered automatically. How
   users verify a download is described in [README.md](../README.md#verifying-a-download).
 - **SBOM** ([#61](https://github.com/dheid/adocfmt/issues/61)): a release asset or build change must not drop
