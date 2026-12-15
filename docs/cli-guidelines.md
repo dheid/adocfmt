@@ -15,11 +15,11 @@ Every rule has an ID (for example `CLI-OUT-2`) so reviews, issues and specs can 
 **Relation to the rest of the process.**
 These guidelines do not replace the spec-driven workflow in [`AGENTS.md`](../AGENTS.md).
 The CLI is a public interface: any change to options, output, exit status or environment variables still needs an
-approved spec, must be announced in the changelog (through its Conventional Commit, see CLI-CMP), and is breaking when existing invocations or scripts would behave
+spec, must be announced in the changelog (through its Conventional Commit, see CLI-CMP), and is breaking when existing invocations or scripts would behave
 differently (see [Compatibility](#315-compatibility-and-deprecation-cli-cmp)).
 The current implementation does not yet meet every rule; known gaps are tracked in
 [Known deviations](#6-known-deviations-of-the-current-implementation).
-New code MUST follow these rules; existing deviations are fixed only through an approved spec, never as a drive-by change.
+New code MUST follow these rules; existing deviations are fixed only through a spec, never as a drive-by change.
 
 ## 1. Sources
 
@@ -486,7 +486,7 @@ These parts of the sources were considered and deliberately not adopted:
 
 ## 6. Known deviations of the current implementation
 
-Measured against version 0.3.2 and the `main` branch at the time of writing. Each item needs an approved spec before
+Measured against version 0.3.2 and the `main` branch at the time of writing. Each item needs a spec before
 it is changed; items marked **breaking** change behavior that scripts can observe and need a commit marked as breaking
 (`!` / `BREAKING CHANGE:`), from which the changelog is generated.
 
