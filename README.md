@@ -337,6 +337,23 @@ With `--list-bullet=HYPHEN` (`listBullet(ListBullet.HYPHEN)`), `*` items become 
 
 A list that already uses the target bullet keeps all its bullets, because there the other bullet starts a nested
 level.
+This holds for the whole list as Asciidoctor reads it, including its nested ordered and description lists, its indented
+items and its items after blank lines.
+A list ends only at a line that is not a list item and follows a blank line (paragraph text, a section title, a block
+attribute or title line, a `//` comment), or at a delimited block that is not attached with `+`.
+
+```asciidoc
+// Before: c is nested below b, and b below a
+* a
+** b
+- c
+
+// After: unchanged, since the list already uses *
+* a
+** b
+- c
+```
+
 So does a list with a line such as `- - -` or `* * *`, which Asciidoctor may render as a thematic break.
 A `-` or `*` line that only continues a paragraph is not a list item and stays unchanged.
 

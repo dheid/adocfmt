@@ -1,23 +1,17 @@
 package org.drjekyll.adocfmt.internal;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.ListBullet;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
-import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 @RequiredArgsConstructor
 public class ListBulletsNormalizer implements Runnable {
 
   private static final String ASTERISK = "* ";
   private static final String HYPHEN = "- ";
-
-  // Asciidoctor renders a line such as '- - -' or '* * *' as a thematic break where a block starts.
-  private static final Pattern THEMATIC_BREAK = Pattern.compile("([-*])( +)\\1\\2\\1");
 
   private final List<String> lines;
 
@@ -27,56 +21,40 @@ public class ListBulletsNormalizer implements Runnable {
   public void run() {
     BlockTracker bt = new BlockTracker();
     List<String> result = new ArrayList<>(lines.size());
-    List<String> listBuffer = new ArrayList<>();
+    BulletList list =
+        switch (bullet) {
+          case ASTERISK -> new BulletList(ASTERISK, HYPHEN, result);
+          case HYPHEN -> new BulletList(HYPHEN, ASTERISK, result);
+        };
     ListContextTracker context = new ListContextTracker();
 
     for (String line : lines) {
       if (bt.isOpen()) {
-        flushListBuffer(result, listBuffer);
-        result.add(line);
+        list.addVerbatim(line);
         if (bt.tryClose(line) != null) {
           context.startBlock();
         }
-        continue;
-      }
-      if (BlockDelimiter.isBlockDelimiter(line)) {
-        flushListBuffer(result, listBuffer);
-        result.add(line);
+      } else if (BlockDelimiter.isBlockDelimiter(line)) {
+        list.addBlockDelimiter(line);
         bt.open(line);
-        continue;
-      }
-      if ((line.startsWith(HYPHEN) || line.startsWith(ASTERISK)) && !context.isParagraph()) {
-        listBuffer.add(line);
-        context.startListItem();
       } else {
-        flushListBuffer(result, listBuffer);
-        result.add(line);
-        context.follow(line);
+        addLine(line, list, context);
       }
     }
-    flushListBuffer(result, listBuffer);
+    list.flush();
 
     lines.clear();
     lines.addAll(result);
   }
 
-  // A list that uses the target bullet somewhere keeps its bullets, since the other one marks a
-  // nested level there; so does one with a thematic break that would change with its bullet.
-  private void flushListBuffer(Collection<String> result, Collection<String> buffer) {
-    String target =
-        switch (bullet) {
-          case ASTERISK -> ASTERISK;
-          case HYPHEN -> HYPHEN;
-        };
-    String replaced = ASTERISK.equals(target) ? HYPHEN : ASTERISK;
-    boolean keep =
-        buffer.stream()
-            .anyMatch(line ->
-                line.startsWith(target)
-                    || THEMATIC_BREAK.matcher(AsciiWhitespace.stripTrailing(line)).matches());
-    for (String line : buffer) {
-      result.add(!keep && line.startsWith(replaced) ? target + line.substring(2) : line);
+  private static void addLine(String line, BulletList list, ListContextTracker context) {
+    boolean blockStart = !context.isParagraph();
+    boolean bulletItem = blockStart && (line.startsWith(HYPHEN) || line.startsWith(ASTERISK));
+    list.add(line, bulletItem, blockStart);
+    if (bulletItem) {
+      context.startListItem();
+    } else {
+      context.follow(line);
     }
-    buffer.clear();
   }
 }

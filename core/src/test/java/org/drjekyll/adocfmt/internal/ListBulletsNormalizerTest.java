@@ -69,6 +69,36 @@ class ListBulletsNormalizerTest {
   }
 
   @Test
+  void hyphenAfterNestedAsteriskItemKeptAsDeeperLevel() {
+    String input = "* a\n** b\n- c\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void listContinuedAfterBlankLineWithAsteriskKeepsHyphen() {
+    String input = "- a\n\n* b\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void indentedTargetBulletKeepsListBullets() {
+    String input = "- a\n  * b\n- c\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void continuationAfterBlankLineKeepsList() {
+    String input = "- a\n\n+\ntext\n\n* b\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
+  void blockAttachedWithAttributeLineKeepsList() {
+    String input = "- a\n+\n[source]\n----\nx\n----\n* b\n";
+    assertThat(apply(input)).isEqualTo(input);
+  }
+
+  @Test
   void dashInsideCodeBlockUntouched() {
     String input = "----\n- not a list item\n----\n";
     assertThat(apply(input)).isEqualTo(input);
@@ -146,6 +176,18 @@ class ListBulletsNormalizerTest {
   @Test
   void listWithHyphenKeepsAsteriskItems() {
     String input = "* one\n- nested by the other bullet\n* two\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void asteriskAfterNestedItemKeptAsDeeperLevelWhenConvertingToHyphen() {
+    String input = "- a\n** b\n* c\n";
+    assertThat(applyHyphen(input)).isEqualTo(input);
+  }
+
+  @Test
+  void listContinuedAfterBlankLineWithHyphenKeepsAsterisk() {
+    String input = "* a\n\n- b\n";
     assertThat(applyHyphen(input)).isEqualTo(input);
   }
 

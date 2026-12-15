@@ -1,0 +1,70 @@
+= List Nesting
+
+== Hyphen After a Nested Item
+
+* a
+** b
+- c
+
+== Asterisk After a Nested Item
+
+- a
+** b
+* c
+
+== Asterisk After a Blank Line
+
+- a
+
+* b
+
+== Hyphen After a Blank Line
+
+* a
+
+- b
+
+== Ordered Item Between
+
+* a
+. b
+- c
+
+== Indented Item
+
+* a
+  - b
+- c
+
+== Attached Block
+
+* a
++
+----
+- verbatim
+----
+- b
+
+== Lists Separated by a Paragraph
+
+- a
+
+A paragraph.
+
+- b
+
+== Lists Separated by a Comment
+
+- a
+
+//
+
+- b
+
+== Lists Separated by a Block
+
+- first list
+----
+code
+----
+- second list
