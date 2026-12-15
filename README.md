@@ -461,7 +461,7 @@ Requires Java 17+. Add the core module to your project:
 <dependency>
     <groupId>org.drjekyll</groupId>
     <artifactId>adocfmt</artifactId>
-    <version>0.3.2</version>
+    <version>0.4.0</version>
     </dependency>
 ```
 
@@ -674,7 +674,7 @@ Add the following to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/dheid/adocfmt
-    rev: v0.3.2
+    rev: v0.4.0
     hooks:
       - id: adocfmt        # formats .adoc/.asciidoc files in place
       - id: adocfmt-check  # CI mode: fails if any file would change
@@ -710,7 +710,7 @@ Directories are walked recursively.
 ```yaml
 steps:
   - uses: actions/checkout@v6
-  - uses: dheid/adocfmt@v0.3.2
+  - uses: dheid/adocfmt@v0.4.0
     with:
       mode: check    # default — can be omitted
       paths: .       # default — whole repo
@@ -730,7 +730,7 @@ or [peter-evans/create-pull-request](https://github.com/peter-evans/create-pull-
 ```yaml
 steps:
   - uses: actions/checkout@v6
-  - uses: dheid/adocfmt@v0.3.2
+  - uses: dheid/adocfmt@v0.4.0
     with:
       mode: write
       paths: docs     # limit to a subdirectory
@@ -747,7 +747,7 @@ steps:
 |-----------|---------|--------------------------------------------------------------------------|
 | `mode`    | `check` | `check` or `write`                                                       |
 | `paths`   | `.`     | Space-separated files or directories; directories are walked recursively |
-| `version` | `0.3.2` | adocfmt version to download; override to pin to a specific release       |
+| `version` | `0.4.0` | adocfmt version to download; override to pin to a specific release       |
 
 <!-- x-release-please-end -->
 
