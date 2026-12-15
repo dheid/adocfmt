@@ -17,18 +17,21 @@ release, and it stays **fast** on large documents. Every change leaves the code 
 clearer, better tested, safer or faster – never worse in any of these.
 
 This repository follows **Spec-Driven Development (SDD)**. adocfmt formats other people's
-source-controlled documents and gates CI pipelines (`--check` mode); an unreviewed behavioral
+source-controlled documents and gates CI pipelines (`--check` mode); an undocumented behavioral
 change silently breaks every downstream `--check` build. Specs exist to prevent that.
 
-- **Primary Rule:** WRITING CODE WITHOUT AN APPROVED SPECIFICATION IS STRICTLY FORBIDDEN.
-  This applies to new transformations, CLI flags, config options, and any change to formatting
-  output — not to pure refactors, typo fixes, or dependency bumps with no behavioral change.
-- **Workflow Sequence:** Every non-trivial task MUST follow:
-  `Draft/Update Spec` -> `User Review & Approval` -> `Write Tests (TDD)` -> `Implement` -> `Verify`
+- **Primary Rule:** WRITING CODE WITHOUT A SPECIFICATION IS FORBIDDEN. The agent writes the spec itself
+  and **does not wait for approval**: the maintainer reviews it in the pull request (maintainer decision: a
+  separate approval step before every change costs more than it protects). This applies to new
+  transformations, CLI flags, config options, and any change to formatting output — not to pure refactors,
+  typo fixes, or dependency bumps with no behavioral change.
+- **Workflow Sequence:** Every non-trivial task follows:
+  `Draft/Update Spec` -> `Write Tests (TDD)` -> `Implement` -> `Verify` -> `Pull request with the spec for review`
   (section 4).
-- **No Speculation:** Do not guess at ambiguous requirements (e.g., "should this rule apply
-  inside tables?", "does this option interact with `oneSentencePerLine`?"). Ask a clarifying
-  question instead of assuming.
+- **No Speculation:** Do not guess at requirements that are ambiguous in a way that changes the output (e.g.,
+  "should this rule apply inside tables?", "does this option interact with `oneSentencePerLine`?"). Ask a
+  clarifying question in those cases; otherwise choose the conventional behaviour and state the assumption in the
+  spec.
 
 ## 2. Strict Constraints & Guardrails
 
@@ -102,9 +105,10 @@ is, in order of authority:
    clig.dev, 12 Factor CLI Apps, the Heroku CLI Style Guide, the Thoughtworks CLI guidelines, the
    XDG Base Directory Specification, FHS/Debian Policy and the ANSI/`NO_COLOR`/`FORCE_COLOR`
    conventions as numbered rules (`CLI-…`). Its section 6 lists where the current implementation
-   still deviates; fix those only through an approved spec, never as a drive-by change.
+   still deviates; fix those only through a spec, never as a drive-by change.
 
-**For any new feature, draft a `spec_draft.md`** (scratch, not committed) containing:
+**For any new feature, draft a `spec_draft.md`** (scratch, not committed; its content goes into the pull request
+description and into `README.md` and the fixtures) containing:
 - **User Story:** who wants this and why.
 - **Given/When/Then acceptance criteria**, expressed in terms of Before/After AsciiDoc snippets
 (matching the README's existing style) — this project's natural "Given/When/Then" is literal
@@ -119,7 +123,9 @@ section 7.
 - **Invariant impact:** explicitly confirm the change preserves idempotence, protected regions,
 and semantic equivalence, or explain why an exception is justified.
 
-Pause after drafting and wait for human review before writing any implementation code.
+Do not pause after drafting: continue with the tests and the implementation. Stop and ask only for what section 2
+reserves for explicit approval (public API, CLI flags, exit codes, new runtime dependencies) or when a requirement
+is ambiguous as described under "No Speculation".
 
 ## 4. Agent Workflow
 
@@ -127,7 +133,7 @@ Pause after drafting and wait for human review before writing any implementation
    `git log` for context. Do not read the whole repository without need. Check the issue's labels and milestone
    (section 7).
 2. **Check the spec:** look for the requested behavior in `README.md`'s Code Style section and the fixtures. If no
-   spec covers it, draft `spec_draft.md` (section 3) and pause for human review — do not proceed to implementation.
+   spec covers it, draft `spec_draft.md` (section 3) and continue; the maintainer reviews the spec in the pull request.
 3. **Analyse the impact** (read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a package or a
    transformer, or when unsure where a class belongs; a transformation is a class of its own): transformations live in `core/src/main/java/org/drjekyll/adocfmt/internal/` (grouped into
    `block/`, `line/`, `setext/`, and top-level per-transformer classes), are wired together in `AsciidocFormatter`,
@@ -340,8 +346,8 @@ and a change must never lower the OpenSSF Scorecard. Broken most easily:
 A task is considered complete ONLY when:
 
 - [ ] A specification (`spec_draft.md`, or an update to `README.md`'s Code Style section) was
-  drafted and approved by the user before implementation began, for any behavior-affecting
-  change.
+  drafted before implementation began and put into the pull request description for review, for any
+  behavior-affecting change.
 - [ ] Implementation covers 100% of the spec's acceptance criteria, expressed as passing
   Before/After fixtures and/or unit tests that were written first and seen failing (section 4).
 - [ ] `./mvnw -B verify` passes locally with zero test failures, zero Spotless violations, and
