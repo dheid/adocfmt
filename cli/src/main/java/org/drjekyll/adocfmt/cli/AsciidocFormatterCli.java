@@ -41,7 +41,8 @@ import picocli.CommandLine.Spec;
  * stdout}.
  *
  * <p>Use {@code -c} / {@code --check} to verify formatting without modifying files, or {@code -w} /
- * {@code --write} to write changes back in place.
+ * {@code --write} to write changes back in place. {@code -d} / {@code --debug} adds stack traces
+ * and diagnostic details for bug reports.
  */
 @Command(
     name = "adocfmt",
@@ -62,6 +63,11 @@ public class AsciidocFormatterCli implements Callable<Integer> {
       names = {"-w", "--write"},
       description = "Write formatted content back to files.")
   private boolean write;
+
+  @Option(
+      names = {"-d", "--debug"},
+      description = "Print stack traces and diagnostic details to stderr.")
+  private boolean debug;
 
   @Mixin private final TransformationOptions transformations = new TransformationOptions();
 
@@ -104,11 +110,18 @@ public class AsciidocFormatterCli implements Callable<Integer> {
   @SuppressWarnings({"java:S1181", "PMD.AvoidCatchingGenericException"})
   static int run(AsciidocFormatterCli cli, String... args) {
     try {
-      return new CommandLine(cli).execute(args);
+      return new CommandLine(cli)
+          .setExecutionExceptionHandler(
+              (failure, commandLine, parseResult) -> cli.internalError(failure))
+          .execute(args);
     } catch (Error e) {
-      e.printStackTrace(System.err);
-      return 2;
+      return cli.internalError(e);
     }
+  }
+
+  private int internalError(Throwable failure) {
+    new Diagnostics(debug).internalError(failure);
+    return 2;
   }
 
   /**
@@ -125,21 +138,22 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     }
     AsciidocFormatterConfig config = createConfig(maxLineWidth);
 
+    Diagnostics diagnostics = new Diagnostics(debug);
     if (files.isEmpty()) {
-      return handleStdin(config);
+      return handleStdin(config, diagnostics);
     }
 
     boolean anyChanged = false;
     try {
       List<Path> resolvedFiles = AsciidocFiles.expand(files);
-      FileProcessor processor = new FileProcessor(config, check, write, fileWriter);
+      FileProcessor processor = new FileProcessor(config, check, write, fileWriter, diagnostics);
       for (Path file : resolvedFiles) {
         if (processor.process(file, resolvedFiles.size())) {
           anyChanged = true;
         }
       }
     } catch (FileProcessingException e) {
-      System.err.println(e.errorLine());
+      diagnostics.expectedError(e.errorLine(), e.getCause());
       return 2;
     }
 
@@ -158,16 +172,16 @@ public class AsciidocFormatterCli implements Callable<Integer> {
     return builder.build();
   }
 
-  private static int handleStdin(AsciidocFormatterConfig config) {
+  private static int handleStdin(AsciidocFormatterConfig config, Diagnostics diagnostics) {
     try {
       new AsciidocFormatter(config).format(System.in, System.out);
     } catch (IOException e) {
-      System.err.println(
-          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.readFailure(e)));
+      diagnostics.expectedError(
+          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.readFailure(e)), e);
       return 2;
     } catch (UnsupportedLineEndingException e) {
-      System.err.println(
-          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.MIXED_LINE_ENDINGS));
+      diagnostics.expectedError(
+          ErrorMessages.format(ErrorMessages.STANDARD_INPUT, ErrorMessages.MIXED_LINE_ENDINGS), e);
       return 2;
     }
     return 0;

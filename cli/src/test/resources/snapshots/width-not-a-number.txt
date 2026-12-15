@@ -2,8 +2,8 @@ exit status: 2
 --- stdout ---
 --- stderr ---
 Invalid value for option '--table-max-line-width': 'wide' is not an int
-Usage: adocfmt [-chVw] [-cbl] [-ehlb] [-esd] [-ft] [-nbd] [-nlb] [-nolm] [-nsh]
-               [-ols] [-rthe] [-rtrw] [-tc] [-tbl=<tableBlankLines>]
+Usage: adocfmt [-cdhVw] [-cbl] [-ehlb] [-esd] [-ft] [-nbd] [-nlb] [-nolm]
+               [-nsh] [-ols] [-rthe] [-rtrw] [-tc] [-tbl=<tableBlankLines>]
                [-tl=<tableLayout>] [-tmlw=<tableMaxLineWidth>] [<files>...]
 An opinionated AsciiDoc formatter.
       [<files>...]           Files to format. If empty, reads from stdin.
@@ -12,6 +12,8 @@ An opinionated AsciiDoc formatter.
                                would change.
       -cbl, --collapse-blank-lines
                              Collapse consecutive blank lines. Default: true
+  -d, --debug                Print stack traces and diagnostic details to
+                               stderr.
       -ehlb, --ensure-heading-blank-lines
                              Ensure blank lines around headings. Default: true
       -esd, --ensure-source-delimiters
