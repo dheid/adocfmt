@@ -1,0 +1,6 @@
+= Doc
+
+[source]
+// adocfmt-off
+puts   1
+// adocfmt-on

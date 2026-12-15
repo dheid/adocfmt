@@ -1,0 +1,25 @@
+= Doc
+
+Some text.   Second sentence.
+
+
+
+// adocfmt-off
+Keep.   This.   As.   Is.   
+== a heading ==
+|===
+|a|b
+|===
+- item
+// adocfmt-on
+
+After.   Again.
+
+//adocfmt-off	
+  ASCII    art
+   in a paragraph
+
+//   adocfmt-on
+
+
+- second

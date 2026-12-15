@@ -1,0 +1,12 @@
+= Doc
+
+First.
+Second.
+
+// adocfmt-off
+Keep.   As   is.   
+- item
+
+
+
+Last.   Line.

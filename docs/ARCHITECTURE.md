@@ -11,21 +11,23 @@ Read this before adding a package, a transformer or an option, or when unsure wh
 
 ## Packages
 
-| Package (below `org.drjekyll.adocfmt`) |                                       Contains                                        |
-|----------------------------------------|---------------------------------------------------------------------------------------|
-| (root)                                 | Public API of `core`: `AsciidocFormatter`, its configuration, enums and exceptions.   |
-| `internal`                             | Transformers that look at the whole document, and `FrontMatter`.                      |
-| `internal.block`                       | Block and setext underline detection, verbatim blocks and `BlockNormalizer`.          |
-| `internal.line`                        | Transformers that change one line at a time, run by `PerLineTransformer`.             |
-| `internal.setext`                      | Conversion of setext headings to ATX headings.                                        |
-| `cli`                                  | Option parsing, file handling, `--check` diff and error messages (module `cli` only). |
+| Package (below `org.drjekyll.adocfmt`) |                                               Contains                                               |
+|----------------------------------------|------------------------------------------------------------------------------------------------------|
+| (root)                                 | Public API of `core`: `AsciidocFormatter`, its configuration, enums and exceptions.                  |
+| `internal`                             | Transformers that look at the whole document, and `FrontMatter`.                                     |
+| `internal.block`                       | Block and setext underline detection, verbatim blocks, formatting off regions and `BlockNormalizer`. |
+| `internal.line`                        | Transformers that change one line at a time, run by `PerLineTransformer`.                            |
+| `internal.setext`                      | Conversion of setext headings to ATX headings.                                                       |
+| `cli`                                  | Option parsing, file handling, `--check` diff and error messages (module `cli` only).                |
 
 `internal` packages are not part of the public API.
 
 ## Transformer pipeline
 
-`AsciidocFormatter.format` detects the line ending, sets a front matter block aside (`FrontMatter`) and runs the
-enabled transformers on the remaining lines, in this order:
+`AsciidocFormatter.format` detects the line ending, sets a front matter block aside (`FrontMatter`), replaces the
+content of verbatim blocks (`VerbatimBlocks`) and then each `// adocfmt-off` region (`FormattingOffRegions`) by a
+placeholder line, runs the enabled transformers on the remaining lines in the order below and puts the regions and
+the verbatim content back.
 
 | #  |               Class               | Config field (`AsciidocFormatterConfig`) |                What it does                |
 |----|-----------------------------------|------------------------------------------|--------------------------------------------|
@@ -60,7 +62,9 @@ library enables only `formatTables`.
 
 ## Protected regions
 
-Front matter never reaches the pipeline. Delimited blocks are detected by each transformer itself: it feeds every
+Front matter, the content of verbatim blocks and formatting off regions never reach the transformers; they see a
+placeholder line that looks like a line comment instead. `FormattingOffRegions` runs after `VerbatimBlocks`, so that
+markers inside verbatim blocks stay content. Other delimited blocks are detected by each transformer itself: it feeds every
 line to its own `BlockTracker`, which remembers the delimiter character of the open block. Comment lines and
 directives are recognised by the transformers that would otherwise join or move them.
 

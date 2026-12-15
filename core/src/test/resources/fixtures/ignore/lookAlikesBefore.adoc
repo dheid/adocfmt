@@ -1,0 +1,15 @@
+= Doc
+
+// adocfmt: off
+First.   Second.
+
+// ADOCFMT-OFF
+Third.   Fourth.
+
+// adocfmt-off because of art
+Fifth.   Sixth.
+
+ // adocfmt-off
+
+// adocfmt-on
+Seventh.   Eighth.

@@ -1,0 +1,16 @@
+= Doc
+
+----
+// adocfmt-off
+----
+
+Formatted.   Again.
+
+// adocfmt-off
+Kept.   As is.
+....
+// adocfmt-on
+....
+Still.   Kept.
+// adocfmt-on
+Formatted.   Too.
