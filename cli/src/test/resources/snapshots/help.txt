@@ -1,8 +1,9 @@
 exit status: 0
 --- stdout ---
-Usage: adocfmt [-cdhVw] [-cbl] [-ehlb] [-esd] [-ft] [-nbd] [-nlb] [-nolm]
-               [-nsh] [-ols] [-rthe] [-rtrw] [-tc] [-tbl=<tableBlankLines>]
-               [-tl=<tableLayout>] [-tmlw=<tableMaxLineWidth>] [<files>...]
+Usage: adocfmt [-dhV] [-cbl] [-ehlb] [-esd] [-ft] [-nbd] [-nlb] [-nolm] [-nsh]
+               [-ols] [-rthe] [-rtrw] [-tc] [-tbl=<tableBlankLines>]
+               [-tl=<tableLayout>] [-tmlw=<tableMaxLineWidth>] [-c | -w]
+               [<files>...]
 An opinionated AsciiDoc formatter.
       [<files>...]           Files to format. If empty, reads from stdin.
   -c, --check                Check if files are formatted without modifying
