@@ -38,6 +38,7 @@ final class FileProcessor {
   private final boolean check;
   private final boolean write;
   private final AtomicFileWriter fileWriter;
+  private final Diagnostics diagnostics;
 
   /**
    * Formats {@code file}.
@@ -54,6 +55,7 @@ final class FileProcessor {
     try {
       original = Files.readAllBytes(file);
       charset = toCharset(new CharsetDetector().setText(original).detect());
+      diagnostics.detectedCharset(file, charset);
     } catch (IOException e) {
       throw new FileProcessingException(
           ErrorMessages.fileOf(e, file), ErrorMessages.readFailure(e), e);

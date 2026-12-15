@@ -23,6 +23,9 @@ import java.nio.file.FileSystemLoopException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import org.drjekyll.adocfmt.UnsupportedLineEndingException;
 
 /**
  * Builds error messages in the GNU format for non-interactive programs: {@code adocfmt: FILE:
@@ -50,7 +53,33 @@ final class ErrorMessages {
   /** Message for input that mixes line ending styles. */
   static final String MIXED_LINE_ENDINGS = "mixed line endings";
 
+  /** Line that follows an internal error. */
+  static final String REPORT_REQUEST =
+      PROGRAM + ": please report this at https://github.com/dheid/adocfmt/issues";
+
+  private static final Pattern LINE_BREAKS = Pattern.compile("\\R+");
+
   private ErrorMessages() {}
+
+  /** Returns {@code adocfmt: internal error: TYPE: MESSAGE} on a single line. */
+  static String internalError(Throwable failure) {
+    String line = PROGRAM + ": internal error: " + failure.getClass().getSimpleName();
+    String message = failure.getMessage();
+    return message == null ? line : line + ": " + LINE_BREAKS.matcher(message).replaceAll(" ");
+  }
+
+  /** Returns the {@code adocfmt: hint: …} line for an expected error with an obvious fix. */
+  static Optional<String> hint(Throwable cause) {
+    String hint = null;
+    if (cause instanceof UnsupportedLineEndingException) {
+      hint = "convert all line endings to either LF or CRLF";
+    } else if (cause instanceof UndetectableCharsetException) {
+      hint = "only text files can be formatted; save the file as UTF-8";
+    } else if (cause instanceof UnsupportedEncodingException) {
+      hint = "save the file as UTF-8";
+    }
+    return Optional.ofNullable(hint).map(text -> PROGRAM + ": hint: " + text);
+  }
 
   /** Returns {@code adocfmt: FILE: MESSAGE}. */
   static String format(String file, String message) {
