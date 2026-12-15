@@ -41,8 +41,9 @@ public class SourceDelimiter implements Runnable {
 
   // Source / listing block attribute lines: [source], [source,java], [listing],
   // [source%linenums,java], [source#id,java], etc.
+  // DOTALL: U+2028, U+2029 and U+0085 are ordinary characters for Asciidoctor, not line ends.
   private static final Pattern SOURCE_BLOCK_ATTR =
-      Pattern.compile("^\\[(source|listing)[,\\]%#].*");
+      Pattern.compile("^\\[(source|listing)[,\\]%#].*", Pattern.DOTALL);
 
   /** Performs the source-delimiter insertion transformation. */
   @Override

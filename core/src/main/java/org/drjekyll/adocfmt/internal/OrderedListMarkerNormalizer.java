@@ -17,17 +17,22 @@ public class OrderedListMarkerNormalizer implements Runnable {
 
   private static final Pattern EXPLICIT_MARKER = Pattern.compile("[0-9]+\\.[ \t]");
 
+  // DOTALL in all patterns: U+2028, U+2029 and U+0085 are ordinary characters for Asciidoctor,
+  // not line ends.
+
   // Bullets, numbers, callouts and description list terms
   private static final Pattern LIST_ITEM =
       Pattern.compile(
           "[ \t]*(?:\\*{1,5}|\\.{1,5}|-|[0-9]+\\.|<(?:[0-9]+|\\.)>)[ \t]+[^ \t].*"
-              + "|(?!//|[=:\\[.]).*?(?::{2,4}|;;)(?:[ \t].*)?");
+              + "|(?!//|[=:\\[.]).*?(?::{2,4}|;;)(?:[ \t].*)?",
+          Pattern.DOTALL);
 
-  private static final Pattern DIRECTIVE = Pattern.compile("(?:ifdef|ifndef|ifeval|endif)::.*");
+  private static final Pattern DIRECTIVE =
+      Pattern.compile("(?:ifdef|ifndef|ifeval|endif)::.*", Pattern.DOTALL);
 
   // Block macros and breaks are complete blocks of one line.
   private static final Pattern ONE_LINE_BLOCK =
-      Pattern.compile("(?:image|video|audio|toc|include)::[^ ]*\\[.*]|'''|<<<");
+      Pattern.compile("(?:image|video|audio|toc|include)::[^ ]*\\[.*]|'''|<<<", Pattern.DOTALL);
 
   private static final String OPEN_BLOCK_DELIMITER = "--";
 

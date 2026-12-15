@@ -26,12 +26,15 @@ final class VerbatimOpenings {
   private static final String OPEN_BLOCK_DELIMITER = "--";
   private static final Pattern VERBATIM_DELIMITER = Pattern.compile("-{4,}|\\.{4,}|\\+{4,}|/{4,}");
   private static final Pattern QUOTE_DELIMITER = Pattern.compile("_{4,}");
+  // DOTALL: U+2028, U+2029 and U+0085 are ordinary characters for Asciidoctor, not line ends.
   // [source], [verse, author], [literal%nowrap] and the source shorthand [,java]
   private static final Pattern VERBATIM_STYLE =
       Pattern.compile(
-          "\\[(?:(?:source|listing|literal|verse|pass|stem|latexmath|asciimath|comment)[,\\]%#.]|,).*");
+          "\\[(?:(?:source|listing|literal|verse|pass|stem|latexmath|asciimath|comment)[,\\]%#.]|,).*",
+          Pattern.DOTALL);
 
-  private static final Pattern BLOCK_METADATA = Pattern.compile("\\[.*]|\\.[^. ].*");
+  private static final Pattern BLOCK_METADATA =
+      Pattern.compile("\\[.*]|\\.[^. ].*", Pattern.DOTALL);
 
   private VerbatimOpenings() {}
 

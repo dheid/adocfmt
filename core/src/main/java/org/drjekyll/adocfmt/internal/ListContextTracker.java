@@ -11,9 +11,9 @@ import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
  */
 class ListContextTracker {
 
-  // DOTALL: U+2028, U+2029 and U+0085 are title characters for Asciidoctor, not line ends.
+  // DOTALL: U+2028, U+2029 and U+0085 are ordinary characters for Asciidoctor, not line ends.
   private static final Pattern SECTION_TITLE = Pattern.compile("=+ .*", Pattern.DOTALL);
-  private static final Pattern BLOCK_TITLE = Pattern.compile("\\.[^. ].*");
+  private static final Pattern BLOCK_TITLE = Pattern.compile("\\.[^. ].*", Pattern.DOTALL);
 
   private ListContext context = ListContext.BLOCK_START;
 

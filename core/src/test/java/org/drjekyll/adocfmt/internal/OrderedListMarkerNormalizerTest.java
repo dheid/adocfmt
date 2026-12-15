@@ -155,4 +155,38 @@ class OrderedListMarkerNormalizerTest {
 
     assertThat(apply(heading + "1. item")).isEqualTo(heading + ". item\n");
   }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void numberedItemAfterBlockTitleWithLineSeparatorConverted(int codePoint) {
+    String title = ".Title" + Character.toString(codePoint) + "more\n";
+
+    assertThat(apply(title + "1. item")).isEqualTo(title + ". item\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void numberedItemAfterDirectiveWithLineSeparatorConverted(int codePoint) {
+    String operand = "\"a" + Character.toString(codePoint) + "b\"";
+    String directive = "ifeval::[" + operand + " == " + operand + "]\n";
+
+    assertThat(apply(directive + "1. item")).isEqualTo(directive + ". item\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void numberedItemAfterBlockMacroWithLineSeparatorConverted(int codePoint) {
+    String image = "image::a.png[Alt" + Character.toString(codePoint) + "text]\n";
+
+    assertThat(apply(image + "1. item")).isEqualTo(image + ". item\n");
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0x2028, 0x2029, 0x0085})
+  void numberedItemWithLineSeparatorConverted(int codePoint) {
+    String separator = Character.toString(codePoint);
+
+    assertThat(apply("1. one" + separator + "more\n2. two"))
+        .isEqualTo(". one" + separator + "more\n. two\n");
+  }
 }
