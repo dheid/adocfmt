@@ -405,6 +405,12 @@ may be added on top.
 - **Choosing values:** base size and model on the issue's acceptance criteria, not on its
   title. Any change to formatting output is breaking (§2), so give those issues at least
   `claude-model: opus` and `claude-effort: high`.
+- **Splitting for smaller models** (maintainer decision, 2026-12-15: cheaper models wherever the risk allows):
+  split an issue so that every decision that changes formatting output lands in one spec sub-issue, which keeps the
+  floor above and ends with the spec as a comment on the parent issue, including complete Before/After fixture
+  files. Implementation sub-issues that only apply such a settled spec may carry a smaller model and effort; they are
+  blocked by the spec sub-issue and ask on the parent instead of deciding anything the spec leaves open. The parent
+  becomes a tracking issue with `claude-model: haiku` and `claude-effort: low`.
 - **Agents running on a cheaper model or lower effort** than an issue recommends should say so
   to the user before starting the work.
 - Check with `gh issue list --search "no:milestone"` and by label category that no open issue
