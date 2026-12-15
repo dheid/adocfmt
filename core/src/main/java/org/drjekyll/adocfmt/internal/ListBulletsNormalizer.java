@@ -6,6 +6,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 @RequiredArgsConstructor
 public class ListBulletsNormalizer implements Runnable {
@@ -50,7 +51,7 @@ public class ListBulletsNormalizer implements Runnable {
   }
 
   private static BulletContext next(BulletContext context, String line) {
-    if (line.isBlank() || line.matches("=+ .*")) {
+    if (AsciiWhitespace.isBlank(line) || line.matches("=+ .*")) {
       return BulletContext.BLOCK_START;
     }
     if (context == BulletContext.BLOCK_START && isBlockMetadata(line)) {

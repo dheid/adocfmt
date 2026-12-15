@@ -1,5 +1,20 @@
 = Unicode spaces and separators
 
+== Heading 1680 with space U+1680
+
+ Starts with it. Then. Between sentences.
+Ends with it. 
+Next line.
+
+*  Item. Second sentence.
+* Plain item.
+
+|===
+|Cell. More. |x
+
+|y |z
+|===
+
 == Heading 2000 with space U+2000
 
  Starts with it. Then. Between sentences.
@@ -211,3 +226,483 @@ Next line.
 |===
 
 Last paragraph.
+
+== Positions 1680
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x1680: value 
+Uses {x1680}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2000
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2000: value 
+Uses {x2000}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2001
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2001: value 
+Uses {x2001}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2002
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2002: value 
+Uses {x2002}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2003
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2003: value 
+Uses {x2003}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2004
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2004: value 
+Uses {x2004}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2005
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2005: value 
+Uses {x2005}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2006
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2006: value 
+Uses {x2006}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2008
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2008: value 
+Uses {x2008}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2009
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2009: value 
+Uses {x2009}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 200A
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x200A: value 
+Uses {x200A}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 205F
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x205F: value 
+Uses {x205F}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 3000
+
+== Trailing heading　
+
+== Closing sign =　
+
+One!　Two. Three.
+
+First line　
+second line.
+
+Above.
+　
+Below.
+
+----　
+code.
+----　
+
+* Item　
+* Other.
+
+:x3000: value　
+Uses {x3000}.
+
+.Title　
+|===
+|a |b　
+|===
+
+|===　
+
+== Positions 2028
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2028: value 
+Uses {x2028}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 
+
+== Positions 2029
+
+== Trailing heading 
+
+== Closing sign = 
+
+One! Two. Three.
+
+First line 
+second line.
+
+Above.
+ 
+Below.
+
+---- 
+code.
+---- 
+
+* Item 
+* Other.
+
+:x2029: value 
+Uses {x2029}.
+
+.Title 
+|===
+|a |b 
+|===
+
+|=== 

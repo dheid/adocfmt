@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /** Splits the text of a paragraph into its sentences, never inside a template tag. */
 final class SentenceSplitter {
@@ -247,7 +248,7 @@ final class SentenceSplitter {
 
   private static int skipWhitespace(String text, int from) {
     int i = from;
-    while (i < text.length() && Character.isWhitespace(text.charAt(i))) {
+    while (i < text.length() && AsciiWhitespace.isWhitespace(text.charAt(i))) {
       i++;
     }
     return i;

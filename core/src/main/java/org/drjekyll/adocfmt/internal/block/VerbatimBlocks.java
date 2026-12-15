@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /**
  * Takes the content of verbatim blocks out of a document and puts it back afterwards, so that no
@@ -174,10 +175,10 @@ public final class VerbatimBlocks {
       return false;
     }
     String shortForm = delimiter.substring(0, DELIMITER_LENGTH);
-    return content.stream().anyMatch(line -> shortForm.equals(line.stripTrailing()));
+    return content.stream().anyMatch(line -> shortForm.equals(AsciiWhitespace.stripTrailing(line)));
   }
 
   private static String strip(List<String> lines, int index) {
-    return lines.get(index).stripTrailing();
+    return AsciiWhitespace.stripTrailing(lines.get(index));
   }
 }

@@ -18,6 +18,7 @@ package org.drjekyll.adocfmt.internal.block;
 import java.util.Collection;
 import java.util.List;
 import java.util.regex.Pattern;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /** Recognises the lines that open a verbatim block. */
 final class VerbatimOpenings {
@@ -35,7 +36,7 @@ final class VerbatimOpenings {
   private VerbatimOpenings() {}
 
   static boolean opens(List<String> lines, int index, Collection<String> enclosing) {
-    String line = lines.get(index).stripTrailing();
+    String line = AsciiWhitespace.stripTrailing(lines.get(index));
     if (line.startsWith(VerbatimBlocks.FENCE)) {
       return true;
     }
@@ -52,15 +53,16 @@ final class VerbatimOpenings {
     if (index == 0) {
       return false;
     }
-    String previous = lines.get(index - 1).stripTrailing();
+    String previous = AsciiWhitespace.stripTrailing(lines.get(index - 1));
     return !BlockDelimiter.isBlockDelimiter(previous)
-        && SetextUnderlineDetector.detectSetextUnderline(previous, lines.get(index).stripTrailing())
+        && SetextUnderlineDetector.detectSetextUnderline(
+                previous, AsciiWhitespace.stripTrailing(lines.get(index)))
             != null;
   }
 
   private static boolean hasVerbatimStyle(List<String> lines, int index) {
     for (int i = index - 1; i >= 0; i--) {
-      String line = lines.get(i).stripTrailing();
+      String line = AsciiWhitespace.stripTrailing(lines.get(i));
       if (!BLOCK_METADATA.matcher(line).matches()) {
         return false;
       }

@@ -24,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.drjekyll.adocfmt.internal.block.BlockDelimiter;
 import org.drjekyll.adocfmt.internal.block.BlockTracker;
 import org.drjekyll.adocfmt.internal.block.SetextUnderlineDetector;
+import org.drjekyll.adocfmt.internal.text.AsciiWhitespace;
 
 /**
  * Reflows paragraph text so that each sentence occupies exactly one line.
@@ -93,7 +94,7 @@ public class OneSentencePerLineApplier implements Runnable {
         continue;
       }
 
-      if (line.isBlank() || isSpecialLine(line)) {
+      if (AsciiWhitespace.isBlank(line) || isSpecialLine(line)) {
         flushParagraph(paragraphBuffer, result);
         result.add(line);
         continue;
@@ -114,7 +115,7 @@ public class OneSentencePerLineApplier implements Runnable {
       return false;
     }
     String text = line.substring(marker.end());
-    return !text.isBlank()
+    return !AsciiWhitespace.isBlank(text)
         && !LIST_ITEM_MARKER.matcher(text).find()
         && !CHECKLIST_BOX.matcher(text).find();
   }
