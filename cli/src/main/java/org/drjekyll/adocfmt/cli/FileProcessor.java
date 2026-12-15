@@ -49,6 +49,19 @@ final class FileProcessor {
    * @throws FileProcessingException if the file cannot be read, formatted or written
    */
   boolean process(Path file, int totalFiles) throws FileProcessingException {
+    return apply(prepare(file), totalFiles);
+  }
+
+  /**
+   * Reads and formats {@code file} without changing anything, so that every problem of a run can be
+   * found before the first file is written.
+   *
+   * @param file the file to format
+   * @return the formatted file
+   * @throws FileProcessingException if the file cannot be read or formatted, or, with {@code
+   *     --write}, not be written
+   */
+  PreparedFile prepare(Path file) throws FileProcessingException {
     checkAccess(file);
     byte[] original;
     Charset charset;
@@ -68,18 +81,30 @@ final class FileProcessor {
     } catch (UnsupportedLineEndingException e) {
       throw new FileProcessingException(file.toString(), ErrorMessages.MIXED_LINE_ENDINGS, e);
     }
-    byte[] formatted = formattedText.getBytes(charset);
+    boolean changed = !Arrays.equals(original, formattedText.getBytes(charset));
+    return new PreparedFile(file, charset, originalText, formattedText, changed);
+  }
 
-    boolean changed = !Arrays.equals(original, formatted);
-    if (!changed) {
+  /**
+   * Writes, compares or prints a prepared file, depending on the mode.
+   *
+   * @param prepared the file returned by {@link #prepare(Path)}
+   * @param totalFiles the number of files of this run
+   * @return whether formatting changes the file
+   * @throws FileProcessingException if the file cannot be written
+   */
+  boolean apply(PreparedFile prepared, int totalFiles) throws FileProcessingException {
+    if (!prepared.changed()) {
       return false;
     }
+    Path file = prepared.file();
+    byte[] formatted = prepared.formattedText().getBytes(prepared.charset());
     if (write) {
       writeBack(file, formatted);
     } else if (check) {
       System.out.print(
           new DiffRenderer(CommandLine.Help.Ansi.AUTO.enabled())
-              .render(file.toString(), originalText, formattedText));
+              .render(file.toString(), prepared.originalText(), prepared.formattedText()));
     } else {
       preview(file, formatted, totalFiles);
     }

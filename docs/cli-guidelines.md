@@ -496,7 +496,6 @@ it is changed; items marked **breaking** change behavior that scripts can observ
 | CLI-IO-3              | Without operands and with a terminal on stdin, adocfmt waits silently                                                                    | One-line hint on stderr                                            | no          |
 | CLI-HELP-9, CLI-PKG-4 | No man page, no `copyright` or changelog file in the `.deb`/`.rpm`                                                                       | Generate and install them                                          | no          |
 | CLI-ARG-4             | Multi-character short aliases (`-nsh`, `-tc`, `-tmlw`, …) conflict with POSIX grouping                                                   | Keep for compatibility; no new ones                                | (no change) |
-| CLI-EXIT-5            | The first failing file aborts the run                                                                                                    | Process all files, report all errors                               | no          |
 | CLI-COLOR-2           | Color uses picocli's `Ansi.AUTO` heuristic (honors `NO_COLOR`, `CLICOLOR`, `CLICOLOR_FORCE`, but not `FORCE_COLOR`; no `--color` option) | Implement the precedence of CLI-COLOR-2 and `--color`/`--no-color` | no          |
 
 ## 7. Review checklist for CLI changes
