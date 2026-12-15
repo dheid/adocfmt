@@ -45,6 +45,14 @@ jobs:
           ref: ${{ needs.release-please.outputs.tag_name }}
           persist-credentials: false
 
+      # Scorecard's Packaging check only looks at the steps of this job itself, so it needs an
+      # `actions/setup-java` step here; the composite action below is not inspected (see SUPPLY_CHAIN.md).
+      - name: Install JDK for Scorecard detection
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '21'
+          distribution: temurin
+
       - name: Set up JDK
         uses: ./.github/actions/setup-java-maven
         with:

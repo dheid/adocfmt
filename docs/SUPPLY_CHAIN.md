@@ -82,7 +82,9 @@ or release files.
   gh run list --workflow <file> --json databaseId,createdAt,updatedAt
   ```
 - Set up Java and the caches only through `.github/actions/setup-java-maven`; `cache-warm.yml` fills the Linux, Windows and
-  macOS caches that pull requests read. Coverage and formatting run once, on Linux.
+  macOS caches that pull requests read. Coverage and formatting run once, on Linux. The one exception is the `publish`
+  job of `release-please.yml`: Scorecard's Packaging check (#62) matches `actions/setup-java` only among the steps of
+  the job itself, so that job keeps a direct `actions/setup-java` step before the composite action.
 - Dependency snapshots are submitted by `dependency-submission.yml`. Keep GitHub's "Automatic Dependency Submission"
   disabled; it cannot use these caches.
 
