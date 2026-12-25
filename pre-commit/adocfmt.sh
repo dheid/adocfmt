@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-ADOCFMT_VERSION="${ADOCFMT_VERSION:-0.4.0}" # x-release-please-version
+ADOCFMT_VERSION="${ADOCFMT_VERSION:-0.4.1}" # x-release-please-version
 ADOCFMT_RELEASE_URL="https://github.com/dheid/adocfmt/releases/download/v${ADOCFMT_VERSION}"
 
 die() {
